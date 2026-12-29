@@ -1,0 +1,14 @@
+# Nine batters in order, then the starter and any relievers.
+name: Moderns
+bat: Shohei Ohtani 2024
+bat: Juan Soto 2024
+bat: Aaron Judge 2024
+bat: Barry Bonds 2000
+bat: Alex Rodriguez 2000
+bat: Vladimir Guerrero 2000
+bat: Bobby Witt 2024
+bat: Derek Jeter 2000
+bat: Mike Piazza 2000
+pit: Pedro Martinez 2000
+pit: Emmanuel Clase 2024
+pit: Mariano Rivera 2000

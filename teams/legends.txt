@@ -1,0 +1,13 @@
+# Nine batters in order, then the starter and any relievers.
+name: Legends
+bat: Rogers Hornsby 1927
+bat: Babe Ruth 1927
+bat: Lou Gehrig 1927
+bat: Willie Mays 1968
+bat: Hank Aaron 1968
+bat: Frank Robinson 1968
+bat: Carl Yastrzemski 1968
+bat: Roberto Clemente 1968
+bat: Johnny Bench 1968
+pit: Bob Gibson 1968
+pit: Hoyt Wilhelm 1968
