@@ -70,6 +70,27 @@ Rates matchup(const Player& batter, const Player& pitcher, double park) {
     return r;
 }
 
+namespace {
+
+// Batters a pitcher faces before leaving a game.
+int battersPerGame(const Player& pitcher) {
+    const double perGame = pitcher.games ? double(pitcher.pa) / pitcher.games : 0;
+    return std::max(3, std::min(36, static_cast<int>(std::lround(perGame))));
+}
+
+}  // namespace
+
+double runsPerGame(const Player& p) {
+    const bool bats = p.kind == Kind::Batter;
+    const Player other = averagePlayer(bats ? Kind::Pitcher : Kind::Batter, "average");
+    const Rates mine = bats ? matchup(p, other) : matchup(other, p), base = baseRates();
+    double runs = 0;
+    for (int e = 0; e < NUM_EVENTS; ++e) runs += (mine[e] - base[e]) * kRunValue[e] / 1000;
+    // The 0.9 comes from simulating games: runs saved bunch up less than runs
+    // scored. With it, this is within about 0.02 runs of full simulations.
+    return bats ? runs * 4.3 : -runs * battersPerGame(p) * 0.9;
+}
+
 EventTable::EventTable(const Rates& rates) {
     double cumulative = 0;
     for (int e = 0; e < NUM_EVENTS - 1; ++e) {
@@ -179,23 +200,27 @@ std::array<int, 9> assignPositions(const Database& db, const std::vector<const P
     return slots;
 }
 
-// Fills in who plays where and how error-prone that makes the team.
+// Works out how error-prone the fielders are, after filling in who plays where
+// unless the team already says.
 void setDefense(const Database& db, Team& team, const std::string& code) {
-    team.positions.assign(9, "");
-    std::vector<const Player*> players;
-    for (const Player& p : team.batters) {
-        if (!db.hasFielding(p.year)) return;
-        players.push_back(&p);
+    if (team.positions.empty()) {
+        team.positions.assign(9, "");
+        std::vector<const Player*> players;
+        for (const Player& p : team.batters) {
+            if (!db.hasFielding(p.year)) return;
+            players.push_back(&p);
+        }
+        const auto slots = assignPositions(db, players, code);
+        for (int s = 0; s < 9; ++s)
+            if (slots[s] >= 0) team.positions[slots[s]] = kSlots[s];
     }
-    const auto slots = assignPositions(db, players, code);
     team.errors = 1;
-    for (int s = 0; s < 9; ++s) {
-        if (slots[s] < 0) continue;
-        const Player& p = *players[slots[s]];
-        team.positions[slots[s]] = kSlots[s];
-        if (s == 8) continue;
-        const double share = db.errorShare(p.year, kSlots[s]) / (s >= 5 ? 3 : 1);
-        team.errors += share * (db.errorRatio(p, kSlots[s]) - 1);
+    for (int b = 0; b < 9; ++b) {
+        const std::string& position = team.positions[b];
+        if (position.empty() || position == "DH") continue;
+        const Player& p = team.batters[b];
+        const double share = db.errorShare(p.year, position) / (position == "OF" ? 3 : 1);
+        team.errors += share * (db.errorRatio(p, position) - 1);
     }
 }
 
@@ -218,6 +243,13 @@ Team parseTeam(const Database& db, std::istream& in, const std::string& source) 
         const std::string value = line.substr(start, line.find_last_not_of(" \t\r") - start + 1);
         if (key == "name") team.name = value;
         else if (key == "bat") team.batters.push_back(db.find(value, Kind::Batter));
+        else if (std::find(std::begin(kSlots), std::end(kSlots), key) != std::end(kSlots)) {
+            const auto wanted = std::count(std::begin(kSlots), std::end(kSlots), key);
+            if (std::count(team.positions.begin(), team.positions.end(), key) == wanted)
+                throw std::runtime_error(source + ":" + std::to_string(number) + ": too many at " + key);
+            team.batters.push_back(db.find(value, Kind::Batter));
+            team.positions.push_back(key);
+        }
         else if (key == "pit") team.pitchers.push_back(db.find(value, Kind::Pitcher));
         else if (key == "park") {
             const size_t space = value.find(' ');
@@ -230,6 +262,8 @@ Team parseTeam(const Database& db, std::istream& in, const std::string& source) 
     }
     if (team.batters.size() != 9)
         throw std::runtime_error(source + ": need 9 batters, found " + std::to_string(team.batters.size()));
+    if (!team.positions.empty() && team.positions.size() != 9)
+        throw std::runtime_error(source + ": use 'bat:' for all nine batters or a position for all nine");
     if (team.pitchers.empty()) throw std::runtime_error(source + ": need at least one pitcher");
     setDefense(db, team, "");
     return team;
@@ -300,8 +334,7 @@ Matchup::Matchup(const Team& away, const Team& home) : teams_{&away, &home} {
             std::array<EventTable, 9> row;
             for (int b = 0; b < 9; ++b) row[b] = EventTable(matchup(teams_[side]->batters[b], pitcher, home.park));
             tables_[side].push_back(row);
-            const double perGame = pitcher.games ? double(pitcher.pa) / pitcher.games : 0;
-            limits_[side].push_back(std::max(3, std::min(36, static_cast<int>(std::lround(perGame)))));
+            limits_[side].push_back(battersPerGame(pitcher));
         }
         limits_[side].back() = 1 << 30;
     }

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>PlateRunner</title>
-<meta name="claude:search" content="A retro pixel-art baseball game that simulates real teams from the 1920s to 2024 against each other. Pick an away and a home club, see the win odds, and watch the game play out at bat by at bat on an 8-bit field with a live line score, play log and box score. An old-school console style baseball simulator.">
+<meta name="claude:search" content="A retro pixel-art baseball game that simulates real teams from the 1920s to 2024 against each other. Pick an away and a home club, see the win odds, and watch the game play out at bat by at bat on an 8-bit field with a live line score, play log and box score. Or draft your own team player by player, against the computer or a friend. An old-school console style baseball simulator.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap">
 <style>
@@ -60,12 +60,56 @@ tr.up{background:#ffd23e;color:var(--ink)}tr.up small{color:var(--ink)}
 #log{height:270px;overflow-y:auto;margin:0;padding:10px;list-style:none;background:#2c7434}
 #log li{padding:3px 0}#log .run{color:#ffe37a}#log .inn{color:#bfe8ba;border-bottom:2px solid #57ae5c}
 .note{font-size:19px;margin:0}
-@media(max-width:640px){.lower>div{grid-template-columns:minmax(0,1fr)}form{grid-template-columns:minmax(0,1fr)}form>button{justify-self:start}.console{padding:10px 10px 22px}.tv{padding:6px}button{padding-inline:10px;font-size:12px}}
+[hidden]{display:none!important}
+.tabs{margin-bottom:14px}
+input{height:46px;width:100%;font:21px VT323,"Courier New",monospace;color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:0;padding:0 8px}
+#deal{grid-template-columns:repeat(2,minmax(0,1fr))}
+#turn{font:15px/1.5 "Press Start 2P","Courier New",monospace;color:#fff;padding:12px;margin:0}
+#news{margin:8px 0;min-height:1.25em}
+.rosters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+.rosters h3{font:12px/1.4 "Press Start 2P","Courier New",monospace;color:#fff;margin:0;padding:8px;overflow-wrap:anywhere}
+.rosters ul{list-style:none;margin:0;padding:4px 8px;background:#fff;border:3px solid var(--ink)}
+.rosters li{display:flex;gap:8px;line-height:1.3}.rosters li b{flex:0 0 2em;font-weight:400;color:#5a6a80}
+.rosters li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#where button{min-height:44px;min-width:44px;font-size:12px;padding:6px 9px;box-shadow:none}
+#where{gap:6px;margin-bottom:10px}
+#pool{list-style:none;margin:10px 0 0;padding:0;max-height:470px;overflow-y:auto;border:3px solid var(--ink);background:#fff}
+#pool li{display:grid;grid-template-columns:minmax(0,1fr) 4.2em auto;gap:10px;align-items:center;padding:6px 8px}
+#pool li+li{border-top:2px solid var(--edge)}
+#pool small{display:block;font-size:18px;color:#46566c;line-height:1.1}
+#pool .worth{text-align:right;font-size:26px;line-height:1}
+#pool button{box-shadow:none;font-size:12px}
+.console .note{margin-top:8px}
+@media(max-width:640px){#deal{grid-template-columns:minmax(0,1fr)}.rosters{gap:8px}.rosters ul{padding:4px}.rosters li{font-size:18px;gap:4px}#pool li{grid-template-columns:minmax(0,1fr) auto auto;gap:7px;padding:6px}#pool button{padding:6px}#pool .worth{font-size:22px}.lower>div{grid-template-columns:minmax(0,1fr)}form{grid-template-columns:minmax(0,1fr)}form>button{justify-self:start}.console{padding:10px 10px 22px}.tv{padding:6px}button{padding-inline:10px;font-size:12px}}
 </style>
 </head>
 <body>
-<header><h1>PlateRunner</h1><p>Real teams, real season stats, any era. Pick two and watch them play.</p></header>
+<header><h1>PlateRunner</h1><p>Real players, real season stats, any era. Pick two teams, or draft your own.</p></header>
 <main><div class="console">
+<div class="row tabs"><button id="tabplay" aria-pressed="true">Matchup</button><button id="tabdraft" aria-pressed="false">Draft teams</button></div>
+<div id="draft" hidden>
+  <form id="deal">
+    <label for="foe">Opponent<select id="foe"><option value="cpu">The computer</option><option value="friend">A friend, same screen</option></select></label>
+    <label for="deck">Players<select id="deck"><option value="board">Random board, new every time</option><option value="all">Everyone, all seasons</option></select></label>
+    <label for="name0">Your team<input id="name0" maxlength="18" value="Red Rockets" autocomplete="off"></label>
+    <label for="name1">Their team<input id="name1" maxlength="18" value="Blue Barons" autocomplete="off"></label>
+    <div class="row start"><button class="go" id="begin">Start draft</button></div>
+  </form>
+  <div id="room" hidden>
+    <p id="turn" aria-live="polite"></p>
+    <p id="news"></p>
+    <div class="row"><button id="auto">Pick for me</button><button id="rest">Finish for me</button><button id="undo">Undo</button><button id="quit">Start over</button></div>
+    <div class="rosters"><div><h3 id="r0"></h3><ul id="s0"></ul></div><div><h3 id="r1"></h3><ul id="s1"></ul></div></div>
+    <div id="choose">
+      <div class="row" id="where" role="group" aria-label="Position"></div>
+      <label for="find">Search<input id="find" type="search" placeholder="Name, club or year" autocomplete="off"></label>
+      <ul id="pool" aria-label="Available players"></ul>
+      <p class="note">The big number is runs per game better than an average player in that role.</p>
+    </div>
+    <div class="row" id="ready" hidden><button class="go" id="playdraft">Play ball</button></div>
+  </div>
+</div>
+<div id="matchup">
 <form id="setup">
   <label for="away">Away<select id="away"></select></label>
   <button type="button" id="swap">Swap</button>
@@ -79,8 +123,9 @@ tr.up{background:#ffd23e;color:var(--ink)}tr.up small{color:var(--ink)}
   <div id="call" aria-live="off">Warming up...</div>
 </div>
 <div class="row pad"><button id="pause">Pause</button><button id="speed" aria-label="Game speed">Speed 1x</button><button id="skip">Skip to end</button><button id="sound" aria-pressed="false">Sound off</button></div>
+</div>
 </div></main>
-<section class="lower"><div>
+<section class="lower" id="lower"><div>
   <div class="wide scroll line" id="line"></div>
   <div class="wide"><h2>Play by play</h2><ul id="log" tabindex="0" aria-label="Play by play"></ul></div>
   <div><h2 id="t0"></h2><div id="b0"></div></div>
@@ -338,11 +383,12 @@ function final() {
   const stars = box.flatMap((t, s) => t.map((b, i) => ({...b, name: game.teams[s].lineup[i].name, v: b.h + 2 * b.hr + b.rbi + (s === won)}))).sort((a, b) => b.v - a.v);
   hud(p); shout('Final'); drawField(won, [1, 2, 3].map(b => ({from: b, to: b})), null, -1);
   const s = stars[0];
-  say(`${match[won].name} win ${p.runs[won]}-${p.runs[1 - won]}.`, `Star of the game: ${s.name}, ${s.h} for ${s.ab}${s.hr ? `, ${s.hr} HR` : ''}${s.rbi ? `, ${s.rbi} RBI` : ''}`);
+  say(`${match[won].name} win ${p.runs[won]}-${p.runs[1 - won]}.`, `Star of the game: ${s.name}, ${s.h} for ${s.ab}${s.hr ? `, ${s.hr} HR` : ''}${s.rbi ? `, ${s.rbi} RBI` : ''}${series(won)}`);
 }
 
 // ---- Running the game -----------------------------------------------------------
 let engine, match = [team('teams/legends.txt'), team('teams/moderns.txt')], game = null;
+let drafting = false;
 let done = 0, scenes = [], clock = 0, begun = false, paused = false, over = false, speed = 1, lastFrame = 0;
 const call = (name, types, ...args) => { const r = JSON.parse(engine.cwrap(name, 'string', types)(...args)); if (r.error) throw Error(r.error); return r; };
 
@@ -368,7 +414,7 @@ function startGame(seed, from = 0) {
 function tick(now) {
   requestAnimationFrame(tick);
   const dt = Math.min(.1, (now - lastFrame) / 1000); lastFrame = now;
-  if (!game || paused || over) return;
+  if (!game || paused || over || drafting) return;
   if (!scenes.length) { if (done >= game.plays.length) return final(); scenes = scenesFor(done); clock = 0; begun = false; }
   const [length, draw, start] = scenes[0];
   if (!begun) { begun = true; if (start) start(); }
@@ -389,6 +435,137 @@ function beep(freq, len, delay = 0) {
 // ---- Controls ------------------------------------------------------------------------
 const newSeed = () => Math.random() * 2 ** 31 | 0;
 const save = () => { try { localStorage.setItem('platerunner', JSON.stringify([$('away').value, $('home').value])); } catch {} };
+// ---- Draft ------------------------------------------------------------------------------
+const SLOTS = ['C', '1B', '2B', '3B', 'SS', 'OF', 'OF', 'OF', 'DH', 'SP', 'RP', 'RP'], PLACES = [...new Set(SLOTS)];
+const DRAFTED = ['teams/draft-0.txt', 'teams/draft-1.txt'], TEAM_COLORS = ['#c22a34', '#1d62b8'];
+let pool = null, draft = null, drafted = null, tally = [0, 0], counted = null, place = 'All', timer = 0;
+
+function loadPool() {
+  if (pool) return;
+  pool = call('pr_pool', []).map(([id, year, role, name, club, at, line, worth]) => ({key: `${role === 'bat' ? 'b' : 'p'}|${id}|${year}`, id, year, name, club, line, worth,
+    places: role === 'bat' ? [...at.split(' ').filter(Boolean), 'DH'] : [role], text: `${name} ${club} ${year}`.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()}));
+  pool.sort((a, b) => b.worth - a.worth);
+  pool.byKey = new Map(pool.map(p => [p.key, p]));
+}
+function dealBoard() {   // a dozen or so good players for each position, each person once
+  const used = new Set(), keys = [];
+  for (const [slot, count] of [['C', 10], ['SS', 10], ['2B', 10], ['3B', 10], ['1B', 10], ['OF', 26], ['SP', 14], ['RP', 14]]) {
+    const all = pool.filter(p => p.places[0] === slot), good = all.slice(0, Math.max(count * 3, all.length * .45 | 0));
+    for (let n = 0; n < count && good.length;) { const [p] = good.splice(Math.random() * good.length | 0, 1); if (used.has(p.id)) continue; used.add(p.id); keys.push(p.key); n++; }
+  }
+  return keys;
+}
+const sideAt = n => (Math.floor(n / 2) % 2 ? 1 - n % 2 : n % 2) ^ draft.first;   // snake order: 1 2 2 1 1 2 ...
+const isDone = () => draft.picks.length === SLOTS.length * 2;
+const isCpu = side => side === 1 && draft.foe === 'cpu';
+function openPlaces(side) {
+  const left = SLOTS.slice();
+  for (const p of draft.picks) if (p.side === side) left.splice(left.indexOf(p.slot), 1);
+  return left;
+}
+function available() {
+  const gone = new Set(draft.picks.map(p => pool.byKey.get(p.key).id));
+  return (draft.board ? draft.board.map(k => pool.byKey.get(k)).filter(Boolean).sort((a, b) => b.worth - a.worth) : pool).filter(p => !gone.has(p.id));
+}
+// Best pick: the biggest step down to whoever would be left at that position.
+function suggest(side) {
+  const free = available(), open = openPlaces(side), others = openPlaces(1 - side);
+  let best = null;
+  for (const slot of new Set(open)) {
+    const seen = new Set(), here = free.filter(p => p.places.includes(slot) && !seen.has(p.id) && seen.add(p.id));
+    if (!here.length) continue;
+    const need = [...open, ...others].filter(s => s === slot).length, spare = here[Math.min(need, here.length - 1)];
+    const edge = here[0].worth - spare.worth - (slot === 'DH' ? .15 : 0);
+    if (!best || edge > best.edge) best = {edge, key: here[0].key, slot};
+  }
+  return best;
+}
+function take(key, slot, by) { draft.picks.push({key, slot, side: sideAt(draft.picks.length), by}); }
+function step() {   // let the computer pick when it is its turn
+  clearTimeout(timer); showDraft();
+  if (!isDone() && drafting && isCpu(sideAt(draft.picks.length))) timer = setTimeout(() => { const s = suggest(1); take(s.key, s.slot, 'cpu'); step(); }, 650);
+}
+const signed = n => (n < 0 ? '-' : '+') + Math.abs(n).toFixed(2);
+function showDraft() {
+  $('deal').hidden = !!draft; $('room').hidden = !draft;
+  if (!draft) return;
+  const over = isDone(), side = over ? 0 : sideAt(draft.picks.length), mine = !over && !isCpu(side), last = draft.picks[draft.picks.length - 1];
+  $('turn').textContent = over ? 'Rosters are set!' : `${draft.names[side]}: pick ${SLOTS.length - openPlaces(side).length + 1} of ${SLOTS.length}`;
+  $('turn').style.background = over ? 'var(--ink)' : TEAM_COLORS[side];
+  if (last) { const p = pool.byKey.get(last.key); $('news').textContent = `${draft.names[last.side]} took ${p.name} ${p.year} at ${last.slot}.`; }
+  else $('news').textContent = `${draft.names[side]} won the coin toss and picks first.`;
+  for (const s of [0, 1]) {
+    const own = draft.picks.filter(p => p.side === s), total = own.reduce((n, p) => n + pool.byKey.get(p.key).worth, 0);
+    $('r' + s).textContent = `${draft.names[s]} ${signed(total)}`; $('r' + s).style.background = TEAM_COLORS[s];
+    $('s' + s).innerHTML = SLOTS.map(slot => { const i = own.findIndex(p => p.slot === slot), p = i < 0 ? null : pool.byKey.get(own.splice(i, 1)[0].key);
+      return `<li><b>${slot}</b><span>${p ? esc(`${p.name} ${p.year}`) : '...'}</span></li>`; }).join('');
+  }
+  for (const id of ['auto', 'rest']) $(id).disabled = !mine;
+  $('undo').disabled = !draft.picks.some(p => p.by !== 'cpu');
+  $('choose').hidden = over; $('ready').hidden = !over;
+  if (!over) showPool(side, mine);
+}
+function showPool(side, mine) {
+  const open = openPlaces(side);
+  if (place !== 'All' && !open.includes(place)) place = 'All';
+  $('where').innerHTML = ['All', ...PLACES].map(s => `<button type="button" data-place="${s}" aria-pressed="${s === place}"${s !== 'All' && !open.includes(s) ? ' disabled' : ''}>${s}</button>`).join('');
+  const words = $('find').value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().split(/\s+/).filter(Boolean);
+  const list = available().filter(p => (place === 'All' ? p.places.some(s => open.includes(s)) : p.places.includes(place)) && words.every(w => p.text.includes(w)));
+  $('pool').innerHTML = list.slice(0, 80).map(p => `<li><div>${esc(p.name)} ${p.year}<small>${esc(p.club)}, ${p.places.length > 1 ? p.places.filter(s => s !== 'DH').join('/') : p.places[0]}. ${esc(p.line)}</small></div><span class="worth">${signed(p.worth)}</span><button type="button" data-key="${esc(p.key)}" aria-label="Draft ${esc(p.name)} ${p.year}"${mine ? '' : ' disabled'}>Draft</button></li>`).join('')
+    + (list.length > 80 ? `<li>${list.length - 80} more. Search or choose a position to narrow it down.</li>` : list.length ? '' : '<li>Nobody left matches that.</li>');
+}
+function saveDraft() {   // turn the picks into two team files the engine can read
+  const files = [0, 1].map(s => {
+    const own = draft.picks.filter(p => p.side === s).map(p => ({...pool.byKey.get(p.key), slot: p.slot}));
+    const bats = own.filter(p => !/P$/.test(p.slot)).sort((a, b) => b.worth - a.worth), arms = own.filter(p => /P$/.test(p.slot)).sort((a, b) => (b.slot === 'SP') - (a.slot === 'SP') || b.worth - a.worth);
+    return `name: Drafted team ${s + 1}\n` + bats.map(p => `${p.slot}: id:${p.id} ${p.year}\n`).join('') + arms.map(p => `pit: id:${p.id} ${p.year}\n`).join('');
+  });
+  const codes = draft.names.map(n => (n.replace(/[^\p{L}\p{N}]/gu, '').slice(0, 3) || 'TM').toUpperCase());
+  if (codes[0] === codes[1]) codes[1] = codes[1].slice(0, 2) + '2';
+  useDrafted({names: draft.names, codes, files}); tally = [0, 0]; counted = null;
+  try { localStorage.setItem('platerunner-draft', JSON.stringify(drafted)); } catch {}
+}
+function useDrafted(d) {   // makes the two teams selectable like any other
+  if (!d || !d.files) return;
+  drafted = d;
+  const group = document.createElement('optgroup'); group.label = 'Your draft';
+  DRAFTED.forEach((spec, s) => { engine.FS.writeFile(spec, d.files[s]); SAMPLES[spec] = [d.names[s], d.codes[s], TEAM_COLORS[s]]; group.append(new Option(d.names[s], spec)); });
+  for (const id of ['away', 'home']) { const old = $(id).value; $(id).querySelector('[label="Your draft"]')?.remove(); $(id).prepend(group.cloneNode(true)); if (old) $(id).value = old; }
+}
+function series(won) {   // running score between the two drafted teams
+  if (!match.every(t => DRAFTED.includes(t.spec)) || match[0].spec === match[1].spec) return '';
+  if (counted !== game.seed) { counted = game.seed; tally[DRAFTED.indexOf(match[won].spec)]++; }
+  return `. Games won: ${drafted.names[0]} ${tally[0]}, ${drafted.names[1]} ${tally[1]}`;
+}
+function tab(toDraft) {
+  if (toDraft && !engine) return;
+  drafting = toDraft; $('draft').hidden = !toDraft; $('matchup').hidden = $('lower').hidden = toDraft;
+  $('tabdraft').setAttribute('aria-pressed', toDraft); $('tabplay').setAttribute('aria-pressed', !toDraft);
+  if (toDraft) { loadPool(); if (draft) step(); else showDraft(); } else clearTimeout(timer);
+}
+$('tabplay').addEventListener('click', () => tab(false));
+$('tabdraft').addEventListener('click', () => tab(true));
+$('deal').addEventListener('submit', e => {
+  e.preventDefault();
+  const names = [0, 1].map(s => $('name' + s).value.trim() || ['Red Rockets', 'Blue Barons'][s]);
+  if (names[0] === names[1]) names[1] += ' 2';
+  draft = {foe: $('foe').value, names, first: Math.random() * 2 | 0, board: $('deck').value === 'board' ? dealBoard() : null, picks: []};
+  place = 'All'; $('find').value = ''; step();
+});
+$('where').addEventListener('click', e => { const b = e.target.closest('[data-place]'); if (b) { place = b.dataset.place; showDraft(); $('where').querySelector(`[data-place="${place}"]`).focus(); $('pool').scrollTop = 0; } });
+$('find').addEventListener('input', showDraft);
+$('pool').addEventListener('click', e => {
+  const b = e.target.closest('[data-key]'); if (!b || isDone()) return;
+  const p = pool.byKey.get(b.dataset.key), open = openPlaces(sideAt(draft.picks.length));
+  take(p.key, place !== 'All' ? place : p.places.find(s => open.includes(s)), 'me'); step();
+});
+const pickForMe = () => { const s = suggest(sideAt(draft.picks.length)); take(s.key, s.slot, 'me'); };
+$('auto').addEventListener('click', () => { pickForMe(); step(); });
+$('rest').addEventListener('click', () => { while (!isDone()) pickForMe(); step(); });
+$('undo').addEventListener('click', () => { while (draft.picks.length && draft.picks.pop().by === 'cpu'); step(); });
+$('quit').addEventListener('click', () => { clearTimeout(timer); draft = null; showDraft(); });
+$('playdraft').addEventListener('click', () => { saveDraft(); $('away').value = DRAFTED[1]; $('home').value = DRAFTED[0]; tab(false); fresh(); });
+
 const fresh = () => { save(); startGame(newSeed()); };
 $('setup').addEventListener('submit', e => { e.preventDefault(); fresh(); });
 $('swap').addEventListener('click', () => { const a = $('away').value; $('away').value = $('home').value; $('home').value = a; fresh(); });
@@ -409,15 +586,19 @@ function start(state) {
     const clubs = call('pr_clubs', []).map(([spec, name]) => { CLUBS[spec] = name; return spec; }), years = [...new Set(clubs.map(c => c.slice(-4)))].sort().reverse();
     const options = `<optgroup label="All-time teams">${Object.keys(SAMPLES).map(k => `<option value="${k}">${SAMPLES[k][0]}</option>`).join('')}</optgroup>` + years.map(y =>
       `<optgroup label="${y}">${clubs.filter(c => c.endsWith(y)).map(team).sort((a, b) => a.name.localeCompare(b.name)).map(t => `<option value="${esc(t.spec)}">${esc(t.name)}</option>`).join('')}</optgroup>`).join('');
+    let kept = old.drafted; if (!kept) try { kept = JSON.parse(localStorage.getItem('platerunner-draft')); } catch {}
     let saved; try { saved = JSON.parse(localStorage.getItem('platerunner')); } catch {}
     const pick = old.teams || saved || [];
     [['away', 'NYY 1927'], ['home', 'LAD 2024']].forEach(([id, fallback], n) => { $(id).innerHTML = options; $(id).value = pick[n] || fallback; if ($(id).selectedIndex < 0) $(id).value = fallback; });
+    useDrafted(kept); if (old.tally) tally = old.tally;
+    [['away', 0], ['home', 1]].forEach(([id, n]) => { if (DRAFTED.includes(pick[n]) && drafted) $(id).value = pick[n]; });
     if (old.speed) setSpeed(old.speed);
     startGame(old.seed ?? newSeed(), old.done || 0);
+    if (old.drafting) { loadPool(); if (old.draft && old.draft.picks.every(p => pool.byKey.has(p.key))) draft = old.draft; tab(true); }
   }).catch(err => say('The game could not start.', err.message));
 }
 const hot = window.claude?.hot;
-hot?.snapshot?.(() => game ? {teams: match.map(t => t.spec), seed: game.seed, done, speed} : {});
+hot?.snapshot?.(() => game ? {teams: match.map(t => t.spec), seed: game.seed, done, speed, drafted, tally, drafting, draft} : {});
 if (hot?.ready) hot.ready(start); else start(hot?.data ?? {});
 }
 </script>

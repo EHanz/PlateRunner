@@ -2,6 +2,7 @@
 // until the next call.
 #include <emscripten.h>
 
+#include <functional>
 #include <map>
 #include <stdexcept>
 
@@ -97,6 +98,35 @@ EMSCRIPTEN_KEEPALIVE const char* pr_game(const char* away, const char* home, uns
             out += std::to_string(p.runs[1]) + "]";
         }
         return out + "]}";
+    });
+}
+
+// Everyone good enough to draft: [id, year, role, name, club, positions, stats,
+// runs per game above average]. Role is "bat", "SP" or "RP"; positions are
+// most-played first and leave out DH, which any batter can fill.
+EMSCRIPTEN_KEEPALIVE const char* pr_pool() {
+    return answer([] {
+        std::string out = "[";
+        for (const Player& p : db().players()) {
+            if (p.id.empty()) continue;
+            std::string role = "bat", positions;
+            if (p.kind == Kind::Pitcher) {
+                role = p.starts * 2 >= p.games ? "SP" : "RP";
+                if (p.pa < (role == "SP" ? 400 : 150)) continue;
+            } else {
+                if (p.pa < 300) continue;
+                std::multimap<int, std::string, std::greater<int>> played;
+                for (const char* at : {"C", "1B", "2B", "3B", "SS", "OF"}) {
+                    const int games = db().gamesAt(p, at);
+                    if (games >= 15) played.emplace(games, at);
+                }
+                for (const auto& entry : played) positions += (positions.empty() ? "" : " ") + entry.second;
+            }
+            out += (out.size() > 1 ? ",[" : "[") + quote(p.id) + "," + std::to_string(p.year) + "," + quote(role) +
+                   "," + quote(p.name) + "," + quote(p.team) + "," + quote(positions) + "," + quote(p.line) + "," +
+                   std::to_string(runsPerGame(p)) + "]";
+        }
+        return out + "]";
     });
 }
 

@@ -38,6 +38,10 @@ struct DuelResult {
     bool direct = false;  // batter vs pitcher, facing each other
 };
 
+// Runs per game this player is worth compared with an average one in his role:
+// a full game at bat, or his usual number of batters faced.
+double runsPerGame(const Player& p);
+
 // Runs `sims` duels of `pa` plate appearances each. A batter and a pitcher face
 // each other; two of a kind each face league-average opposition.
 DuelResult duel(const Player& a, const Player& b, uint64_t sims, int pa, uint64_t seed);
