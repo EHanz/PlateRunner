@@ -72,12 +72,6 @@ struct Row {
     int num(const char* name) const { return std::atoi(text(name).c_str()); }
 };
 
-// "2TM", "3TM" or, on older exports, "TOT".
-bool isTotalRow(const std::string& team) {
-    return team == "TOT" || (team.size() == 3 && std::isdigit(static_cast<unsigned char>(team[0])) &&
-                             team.compare(1, 2, "TM") == 0);
-}
-
 std::string rate3(double x) {
     char buf[16];
     std::snprintf(buf, sizeof buf, "%.3f", x);
@@ -135,6 +129,11 @@ void poolHits(Rates& r) {
 }
 
 }  // namespace
+
+bool isTotalRow(const std::string& team) {
+    return team == "TOT" || (team.size() == 3 && std::isdigit(static_cast<unsigned char>(team[0])) &&
+                             team.compare(1, 2, "TM") == 0);
+}
 
 double parkHitFactor(double bpf, double share) {
     // The published factor already averages home and road, half and half.
@@ -227,13 +226,20 @@ void Database::loadFielding(const std::vector<std::string>& cells,
     f.position = row.text("Pos");
     f.games = row.num("G");
     f.errors = row.num("E");
+    f.file = files_;
+    auto& mine = fielding_[{id, year}];
+    // Rows can repeat within a file, for two spells with one club, but a match in
+    // another file is the same season loaded again.
+    for (const Fielding& old : mine)
+        if (old.file != files_ && old.team == f.team && old.league == f.league && old.position == f.position) return;
     auto& total = fieldingYears_[year][{f.league, f.position}];
     total.first += f.games;
     total.second += f.errors;
-    fielding_[{id, year}].push_back(f);
+    mine.push_back(f);
 }
 
 void Database::read(std::istream& in, const std::string& source) {
+    ++files_;
     int year = 0;
     if (source.size() >= 4 && allDigits(source.substr(0, 4))) year = std::stoi(source.substr(0, 4));
 
@@ -343,7 +349,18 @@ void Database::read(std::istream& in, const std::string& source) {
             for (int e = 0; e < NUM_EVENTS; ++e) combined[e] += league.counts[e];
     }
     if (sum(combined) == 0) combined = kBaseCounts;
+    int repeats = 0;
+    std::vector<std::string> added;
     for (Player& p : loaded) {
+        // Two files may cover the same season. Without a year there is no telling.
+        const std::string who = p.id.empty() ? p.name + "/" + std::to_string(p.pa) : p.id;
+        const std::string row = who + "/" + std::to_string(p.year) + "/" + p.team +
+                                (p.kind == Kind::Batter ? "/bat" : "/pit");
+        if (p.year && loaded_.count(row)) {
+            ++repeats;
+            continue;
+        }
+        added.push_back(row);
         const auto it = baselines.find(p.league);
         p.leagueRates = it == baselines.end() ? combined : it->second;
         if (p.kind == Kind::Pitcher) poolHits(p.leagueRates);
@@ -351,6 +368,10 @@ void Database::read(std::istream& in, const std::string& source) {
         for (double& r : p.leagueRates) r /= total;
         players_.push_back(p);
     }
+    loaded_.insert(added.begin(), added.end());
+    if (repeats)
+        std::fprintf(stderr, "note: %s: skipped %d players already loaded for %d from another file\n",
+                     source.c_str(), repeats, year);
 }
 
 void Database::estimateSkills() {
@@ -500,7 +521,19 @@ const Player& Database::pick(const std::string& query, const Kind* kind) const {
         }
         throw std::runtime_error(msg);
     }
-    // Same name: latest season first, then the role he played most.
+    // Different people can share a name. Hits come latest season first.
+    std::map<std::string, const Player*> people;
+    for (const Player* p : hits)
+        if (!p->id.empty()) people.emplace(p->id, p);
+    if (people.size() > 1) {
+        std::string msg = "'" + query + "' is the name of " + std::to_string(people.size()) +
+                          " players; use an id instead:";
+        for (const auto& entry : people)
+            msg += (entry.first == people.begin()->first ? " id:" : ", id:") + entry.first + " (" +
+                   entry.second->team + " " + std::to_string(entry.second->year) + ")";
+        throw std::runtime_error(msg);
+    }
+    // One person: latest season first, then the role he played most.
     return *hits.front();
 }
 

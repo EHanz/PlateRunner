@@ -2,6 +2,7 @@
 #include <array>
 #include <istream>
 #include <map>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -42,6 +43,8 @@ struct Player {
 Player averagePlayer(Kind kind, const std::string& name);
 
 std::vector<std::string> splitCsv(const std::string& line);
+// "2TM", "3TM" or "TOT": the combined row of a player traded that season.
+bool isTotalRow(const std::string& team);
 std::string fold(const std::string& s);  // lower-case, accents stripped
 
 // How much a home park changes hits and homers, from its yearly run factor
@@ -82,7 +85,7 @@ public:
     std::vector<const Player*> search(const std::string& query) const;
 
 private:
-    struct Fielding { std::string team, league, position; int games = 0, errors = 0; };
+    struct Fielding { std::string team, league, position; int games = 0, errors = 0, file = 0; };
     using Season = std::pair<std::string, int>;  // player id and year
 
     const Player& pick(const std::string& query, const Kind* kind) const;
@@ -96,4 +99,6 @@ private:
     // Games and errors by year, league and position.
     std::map<int, std::map<std::pair<std::string, std::string>, std::pair<double, double>>> fieldingYears_;
     std::vector<Player> players_;
+    std::set<std::string> loaded_;  // one key per row in players_, to spot repeats
+    int files_ = 0;
 };

@@ -633,10 +633,11 @@ function tab(to) {
   if (drafting) { loadPool(); if (draft) step(); else showDraft(); return; }
   if (was === to) return;
   // Put this game aside and pick the other one up where it was.
-  if (was !== 'cup') kept[was] = {seed: game.seed, done, teams: match.map(t => t.spec)};
-  if (wantDuel) { loadPool(); startDuel(kept.duel?.seed ?? newSeed(), kept.duel?.done || 0); }
+  if (was !== 'cup') kept[was] = was === 'duel' ? keepDuel() : {seed: game.seed, done, teams: match.map(t => t.spec)};
+  if (wantDuel) { loadPool(); const k = kept.duel; if (k?.what?.picked.every(p => pool.byKey.has(p))) startDuel(k.seed, k.done, k.what); else startDuel(newSeed()); }
   else { const k = kept.play; if (k?.teams) { $('away').value = k.teams[0]; $('home').value = k.teams[1]; } startGame(k?.seed ?? newSeed(), k?.done || 0); }
 }
+const keepDuel = () => ({seed: game.seed, done, what: {picked: game.duel.picked, turns: game.duel.turns}});
 const TABS = ['play', 'draft', 'duel', 'cup', 'room'];
 for (const id of TABS) $('tab' + id).addEventListener('click', () => tab(id));
 
@@ -645,16 +646,18 @@ const query = key => { const [kind, id, year] = key.split('|'); return `${kind =
 const surname = name => name.replace(/ (Jr\.|Sr\.|II|III)$/, '').split(' ').pop();
 const alike = (a, b) => [1, 3, 5].reduce((n, i) => n + Math.abs(parseInt(a.slice(i, i + 2), 16) - parseInt(b.slice(i, i + 2), 16)), 0) < 120;
 const worthText = p => `${signed(p.gain)} runs`;
-function startDuel(seed, from = 0) {
+// `what` is a duel already played, to show it again even if the form has changed since.
+function startDuel(seed, from = 0, what = {picked, turns: +$('turns').value}) {
+  const {picked: pair, turns} = what;
   $('cupline').hidden = $('tobracket').hidden = $('nextgame').hidden = true;
-  const chosen = picked.map(k => pool.byKey.get(k)), turns = +$('turns').value;
-  const raw = call('pr_duel', ['string', 'string', 'number', 'number'], query(picked[0]), query(picked[1]), turns, seed);
-  const bats = picked.map(k => k[0] === 'b'), direct = bats[0] !== bats[1];
+  const chosen = pair.map(k => pool.byKey.get(k));
+  const raw = call('pr_duel', ['string', 'string', 'number', 'number'], query(pair[0]), query(pair[1]), turns, seed);
+  const bats = pair.map(k => k[0] === 'b'), direct = bats[0] !== bats[1];
   match = chosen.map(p => ({spec: p.key, name: `${p.name} ${p.year}`, code: surname(p.name), color: COLORS[p.club] || '#5b3f8c'}));
   if (match[0].code === match[1].code) match.forEach((t, s) => { t.code += `'${String(chosen[s].year).slice(-2)}`; });
   if (alike(match[0].color, match[1].color)) TEAM_COLORS.forEach((c, s) => { match[s].color = c; });
   const nobody = {name: 'An average hitter', hand: 'R', line: ''}, arm = {name: 'an average pitcher', hand: 'R', line: ''};
-  game = {seed, duel: {turns, direct, bats, picked: picked.slice()}, plays: [],
+  game = {seed, duel: {turns, direct, bats, picked: pair.slice()}, plays: [],
     teams: raw.players.map((p, s) => bats[s] ? {lineup: [p], staff: [arm]} : {lineup: [nobody], staff: [p]})};
   let runs = [0, 0];
   raw.events.forEach((kind, i) => {
@@ -666,7 +669,7 @@ function startDuel(seed, from = 0) {
       outs: +(kind === OUT || kind === SO), outsBefore: 0, scored: 0, turn: direct ? i + 1 : (i >> 1) + 1});
   });
   const [a, b] = raw.odds; showOdds(a + b ? a / (a + b) * 100 : 50, '10,000 simulated duels');
-  chosen.forEach((p, s) => { $('p' + s).value = `${p.name} ${p.year}`; });
+  picked.forEach((k, s) => { const p = pool.byKey.get(k); $('p' + s).value = `${p.name} ${p.year}`; });
   begin(from);
 }
 function hudDuel(p, fresh) {
@@ -708,7 +711,11 @@ function choosePlayer(s, key) { const p = pool.byKey.get(key); picked[s] = key; 
   list.addEventListener('click', e => { const b = e.target.closest('[data-key]'); if (b) { choosePlayer(s, b.dataset.key); input.focus(); } });
   list.addEventListener('mousedown', e => e.preventDefault());   // keep focus in the box until the click lands
   input.closest('.find').addEventListener('keydown', e => { if (e.key === 'Escape') { restore(); input.focus(); } });
-  input.closest('.find').addEventListener('focusout', e => { if (!input.closest('.find').contains(e.relatedTarget)) restore(); });
+  input.closest('.find').addEventListener('focusout', e => { 
+    if (input.closest('.find').contains(e.relatedTarget)) return;
+    const typed = !list.hidden && input.value.trim() && list.querySelector('[data-key]');   // leaving takes the best match
+    if (typed) choosePlayer(s, typed.dataset.key); else restore();
+  });
 });
 const freshDuel = () => { try { localStorage.setItem('platerunner-duel', JSON.stringify(picked)); } catch {} startDuel(newSeed()); };
 $('duelform').addEventListener('submit', e => { e.preventDefault(); freshDuel(); });
@@ -799,7 +806,7 @@ function standing(s) {
 function watchCup(i) {
   const s = cup.series[i], {home, specs} = cupSpecs(i), n = s.games.length;
   if (!game.duel && !game.cup) kept.play = {seed: game.seed, done, teams: match.map(t => t.spec)};
-  else if (game.duel) kept.duel = {seed: game.seed, done};
+  else if (game.duel) kept.duel = keepDuel();
   $('cup').hidden = true; $('matchup').hidden = $('lower').hidden = false; $('setup').hidden = $('duelform').hidden = true; drafting = false;
   startGame(s.seeds[n], 0, specs, {i, n, home});
   $('cupline').textContent = `${roundName(roundOf(i)).replace(/s$/, '')}${cup.len > 1 ? `, game ${n + 1} of ${cup.len}. ${n ? standing(s) : 'Series opener'}` : ''}`;
@@ -861,12 +868,15 @@ const BADGES = [
 const titles = () => ofKind('run').filter(r => r.title);
 const earned = () => { const t = titles(); return BADGES.map(b => !!b[2](t)); };
 
-function saveRoom() { try { localStorage.setItem('platerunner-trophies', JSON.stringify(trophies)); } catch {} }
+function readRoom() { try { mergeRoom(JSON.parse(localStorage.getItem('platerunner-trophies'))); } catch {} }
+// Reading first keeps what another tab has added.
+function saveRoom() { readRoom(); try { localStorage.setItem('platerunner-trophies', JSON.stringify(trophies)); } catch {} }
 function pruneRoom() { for (const [id, t] of Object.entries(trophies.items)) if (!(t.at > trophies.reset)) delete trophies.items[id]; }
 function award(id, record) {
+  readRoom();
   if (trophies.items[id]) return;
   const before = earned().filter(Boolean).length;
-  trophies.items[id] = {...record, at: Date.now()};
+  trophies.items[id] = {...record, at: Math.max(Date.now(), trophies.reset + 1)};
   saveRoom(); push(id);
   unseen += earned().filter(Boolean).length - before + (record.title ? 1 : 0);
   roomTab(); if (mode === 'room') showRoom();
@@ -937,7 +947,7 @@ function mergeRoom(from) {
   pruneRoom();
 }
 async function openRoom(old) {
-  mergeRoom(old); try { mergeRoom(JSON.parse(localStorage.getItem('platerunner-trophies'))); } catch {}
+  mergeRoom(old); readRoom();
   const use = window.claude?.use; if (!use) return;
   try {
     const [db, user] = await Promise.all([use('db'), use('user')]), id = db && await user?.id();
@@ -965,12 +975,14 @@ const fresh = () => { save(); startGame(newSeed()); };
 $('setup').addEventListener('submit', e => { e.preventDefault(); fresh(); });
 $('swap').addEventListener('click', () => { const a = $('away').value; $('away').value = $('home').value; $('home').value = a; fresh(); });
 $('random').addEventListener('click', () => { for (const id of ['away', 'home']) $(id).selectedIndex = Math.random() * $(id).options.length | 0; if ($('away').value === $('home').value) $('home').selectedIndex = ($('home').selectedIndex + 1) % $('home').options.length; fresh(); });
-$('pause').addEventListener('click', () => { if (!game) return; if (over) return game.duel ? startDuel(game.seed) : startGame(game.seed, 0, match.map(t => t.spec), game.cup); paused = !paused; $('pause').textContent = paused ? 'Resume' : 'Pause'; });
+$('pause').addEventListener('click', () => { if (!game) return; if (over) return game.duel ? startDuel(game.seed, 0, game.duel) : startGame(game.seed, 0, match.map(t => t.spec), game.cup); paused = !paused; $('pause').textContent = paused ? 'Resume' : 'Pause'; });
 const setSpeed = s => { speed = s; $('speed').textContent = `Speed ${s}x`; };
 $('speed').addEventListener('click', () => setSpeed(speed === 4 ? 1 : speed * 2));
 $('skip').addEventListener('click', () => { if (!game || over) return; const was = loud; loud = false; while (done < game.plays.length) finish(done); loud = was; scenes = []; final(); });
 $('sound').addEventListener('click', () => { loud = !loud; if (loud) { try { audio = audio || new AudioContext(); audio.resume(); } catch { loud = false; } } $('sound').textContent = loud ? 'Sound on' : 'Sound off'; $('sound').setAttribute('aria-pressed', loud); beep(660, .08); });
 
+// A saved team is no use once one of its players has left the data.
+function playable(spec, file) { try { engine.FS.writeFile(spec, file); call('pr_strength', ['string'], spec); return true; } catch { return false; } }
 function start(state) {
   const old = state || {};
   g.drawImage(fieldView, 0, 0); requestAnimationFrame(tick);
@@ -981,11 +993,13 @@ function start(state) {
     const clubs = call('pr_clubs', []).map(([spec, name, worth]) => { CLUBS[spec] = name; strength[spec] = worth; return spec; }), years = [...new Set(clubs.map(c => c.slice(-4)))].sort().reverse();
     const options = `<optgroup label="All-time teams">${Object.keys(SAMPLES).map(k => `<option value="${k}">${SAMPLES[k][0]}</option>`).join('')}</optgroup>` + years.map(y =>
       `<optgroup label="${y}">${clubs.filter(c => c.endsWith(y)).map(team).sort((a, b) => a.name.localeCompare(b.name)).map(t => `<option value="${esc(t.spec)}">${esc(t.name)}</option>`).join('')}</optgroup>`).join('');
+    openRoom(old.trophies);   // before anything that could fail or earn a trophy
     let teams = old.drafted; if (!teams) try { teams = JSON.parse(localStorage.getItem('platerunner-draft')); } catch {}
+    if (teams && !DRAFTED.every((spec, s) => playable(spec, teams.files?.[s]))) teams = null;
     let saved; try { saved = JSON.parse(localStorage.getItem('platerunner')); } catch {}
     const pick = old.teams || saved || [];
     [['away', 'NYY 1927'], ['home', 'LAD 2024']].forEach(([id, fallback], n) => { $(id).innerHTML = options; $(id).value = pick[n] || fallback; if ($(id).selectedIndex < 0) $(id).value = fallback; });
-    useDrafted(teams); if (old.tally) tally = old.tally;
+    useDrafted(teams); if (old.tally && drafted) { tally = old.tally; counted = old.counted ?? null; }
     [['away', 0], ['home', 1]].forEach(([id, n]) => { if (DRAFTED.includes(pick[n]) && drafted) $(id).value = pick[n]; });
     if (old.speed) setSpeed(old.speed);
     startGame(old.seed ?? newSeed(), old.done || 0);
@@ -993,8 +1007,7 @@ function start(state) {
     if (old.turns) $('turns').value = old.turns;
     if (old.kept) kept = old.kept;
     cup = old.cup || null; if (!cup) try { cup = JSON.parse(localStorage.getItem('platerunner-cup')); } catch {}
-    if (cup) { if (cup.teams.every(t => t.file || t.spec in strength)) useCup(); else cup = null; }
-    openRoom(old.trophies);
+    if (cup) { if (cup.teams?.every(t => t.file ? playable(t.spec, t.file) : t.spec in strength)) useCup(); else cup = null; }
     if (cup && !cup.counted) { noteRun(); try { localStorage.setItem('platerunner-cup', JSON.stringify(cup)); } catch {} }
     loadPool();
     if (!Array.isArray(picked) || !picked.every(k => pool.byKey.has(k))) picked = ['b|judgeaa01|2024', 'p|skubata01|2024'];
@@ -1005,12 +1018,12 @@ function start(state) {
 }
 // What to restore if the page reloads: the team game as the base, a duel on top.
 function current() {
-  const now = {seed: game.seed, done, teams: match.map(t => t.spec)};
+  const now = game.duel ? keepDuel() : {seed: game.seed, done, teams: match.map(t => t.spec)};
   if (game.cup) return {...kept.play, kept: {duel: kept.duel}};
   return game.duel ? {...kept.play, kept: {duel: now}} : {...now, kept: {duel: kept.duel}};
 }
 const hot = window.claude?.hot;
-hot?.snapshot?.(() => game ? {...current(), speed, drafted, tally, draft, cup, trophies, mode, picked, turns: $('turns').value} : {});
+hot?.snapshot?.(() => game ? {...current(), speed, drafted, tally, counted, draft, cup, trophies, mode, picked, turns: $('turns').value} : {});
 if (hot?.ready) hot.ready(start); else start(hot?.data ?? {});
 }
 </script>

@@ -68,6 +68,7 @@ EMSCRIPTEN_KEEPALIVE const char* pr_clubs() {
     return answer([] {
         std::map<std::string, std::string> seen;
         for (const Player& p : db().players()) {
+            if (isTotalRow(p.team)) continue;  // traded players, not a club
             std::string& name = seen[p.team + " " + std::to_string(p.year)];
             if (name.empty()) name = db().club(p.team, p.year).name;
         }
