@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <cctype>
 #include <cmath>
 #include <fstream>
 #include <functional>
@@ -56,12 +57,15 @@ void parallelChunks(uint64_t total, uint64_t seed,
 
 }  // namespace
 
-Rates matchup(const Player& batter, const Player& pitcher) {
+Rates matchup(const Player& batter, const Player& pitcher, double park) {
     // Log5, generalised to many outcomes: league rate x batter ratio x
     // pitcher ratio, rescaled to sum to one.
     Rates r = baseRates();
     double total = 0;
-    for (int e = 0; e < NUM_EVENTS; ++e) total += r[e] *= batter.ratio[e] * pitcher.ratio[e];
+    for (int e = 0; e < NUM_EVENTS; ++e) {
+        r[e] *= batter.ratio[e] * pitcher.ratio[e] * (e >= B1 ? park : 1.0);
+        total += r[e];
+    }
     for (double& x : r) x /= total;
     return r;
 }
@@ -125,6 +129,78 @@ DuelResult duel(const Player& a, const Player& b, uint64_t sims, int pa, uint64_
     return out;
 }
 
+namespace {
+
+const char* const kSlots[] = {"C", "1B", "2B", "3B", "SS", "OF", "OF", "OF", "DH"};
+
+// Picks a player for each slot, favouring those who batted most and then the
+// positions they played most. Returns an index into `players` per slot, or -1 where nobody fits.
+// `code` limits it to games for one club.
+std::array<int, 9> assignPositions(const Database& db, const std::vector<const Player*>& players,
+                                   const std::string& code) {
+    const int kFull = 1 << 9;
+    // best[mask]: top score with those slots filled, considering players so far.
+    std::vector<double> best(kFull, -1);
+    best[0] = 0;
+    std::vector<std::vector<int>> took(players.size(), std::vector<int>(kFull, -1));
+    for (size_t i = 0; i < players.size(); ++i) {
+        const Player& p = *players[i];
+        double worth[9], fielded = 0;
+        for (int s = 0; s < 8; ++s) {
+            worth[s] = db.gamesAt(p, kSlots[s], code);
+            if (s < 6) fielded += worth[s];
+        }
+        // For a traded player, count only the part of the season spent here.
+        const bool elsewhere = !code.empty() && p.team != code;
+        const double pa = elsewhere && p.games ? p.pa * std::min(1.0, fielded / p.games) : p.pa;
+        for (int s = 0; s < 8; ++s)
+            if (worth[s] >= 15) worth[s] = pa * (0.5 + 0.5 * worth[s] / fielded);
+        worth[8] = pa * 0.5;  // anyone can DH, but regulars belong in the field
+        for (int mask = kFull - 1; mask >= 0; --mask) {
+            for (int s = 0; s < 9; ++s) {
+                if (!(mask >> s & 1) || worth[s] <= 0) continue;
+                const double before = best[mask ^ (1 << s)];
+                if (before >= 0 && before + worth[s] > best[mask]) {
+                    best[mask] = before + worth[s];
+                    took[i][mask] = s;
+                }
+            }
+        }
+    }
+    std::array<int, 9> slots;
+    slots.fill(-1);
+    int mask = static_cast<int>(std::max_element(best.begin(), best.end()) - best.begin());
+    for (size_t i = players.size(); i-- > 0;) {
+        const int s = took[i][mask];
+        if (s < 0) continue;
+        slots[s] = static_cast<int>(i);
+        mask ^= 1 << s;
+    }
+    return slots;
+}
+
+// Fills in who plays where and how error-prone that makes the team.
+void setDefense(const Database& db, Team& team, const std::string& code) {
+    team.positions.assign(9, "");
+    std::vector<const Player*> players;
+    for (const Player& p : team.batters) {
+        if (!db.hasFielding(p.year)) return;
+        players.push_back(&p);
+    }
+    const auto slots = assignPositions(db, players, code);
+    team.errors = 1;
+    for (int s = 0; s < 9; ++s) {
+        if (slots[s] < 0) continue;
+        const Player& p = *players[slots[s]];
+        team.positions[slots[s]] = kSlots[s];
+        if (s == 8) continue;
+        const double share = db.errorShare(p.year, kSlots[s]) / (s >= 5 ? 3 : 1);
+        team.errors += share * (db.errorRatio(p, kSlots[s]) - 1);
+    }
+}
+
+}  // namespace
+
 Team parseTeam(const Database& db, std::istream& in, const std::string& source) {
     Team team;
     team.name = source;
@@ -143,11 +219,19 @@ Team parseTeam(const Database& db, std::istream& in, const std::string& source) 
         if (key == "name") team.name = value;
         else if (key == "bat") team.batters.push_back(db.find(value, Kind::Batter));
         else if (key == "pit") team.pitchers.push_back(db.find(value, Kind::Pitcher));
+        else if (key == "park") {
+            const size_t space = value.find(' ');
+            const std::string code = value.substr(0, space);
+            const Club club = db.club(code, space == std::string::npos ? 0 : std::atoi(value.c_str() + space));
+            if (club.name == code) throw std::runtime_error(source + ": unknown park '" + value + "'");
+            team.park = parkHitFactor(club.bpf, 1);
+        }
         else throw std::runtime_error(source + ":" + std::to_string(number) + ": unknown key '" + key + "'");
     }
     if (team.batters.size() != 9)
         throw std::runtime_error(source + ": need 9 batters, found " + std::to_string(team.batters.size()));
     if (team.pitchers.empty()) throw std::runtime_error(source + ": need at least one pitcher");
+    setDefense(db, team, "");
     return team;
 }
 
@@ -155,17 +239,24 @@ Team loadTeam(const Database& db, const std::string& spec) {
     if (std::ifstream in{spec}) {
         if (in.peek() != EOF) return parseTeam(db, in, spec);
     }
-    // Real club: nine busiest hitters, busiest starter, three busiest relievers.
+    // Real club: its regulars by position (or, without fielding stats, the nine
+    // busiest hitters), busiest starter, three busiest relievers.
     const size_t space = spec.find(' ');
     const std::string code = fold(spec.substr(0, space));
     const int year = space == std::string::npos ? 0 : std::atoi(spec.c_str() + space);
-    std::vector<const Player*> bats, starters, relievers;
+    std::vector<const Player*> bats, traded, starters, relievers;
     int latest = year;
     if (!year)
         for (const Player& p : db.players())
             if (fold(p.team) == code) latest = std::max(latest, p.year);
     for (const Player& p : db.players()) {
-        if (fold(p.team) != code || p.year != latest) continue;
+        if (p.year != latest) continue;
+        if (fold(p.team) != code) {
+            // Traded during the season: he counts if he played regularly here.
+            if (p.kind == Kind::Batter && !p.team.empty() &&
+                std::isdigit(static_cast<unsigned char>(p.team[0]))) traded.push_back(&p);
+            continue;
+        }
         if (p.kind == Kind::Batter) bats.push_back(&p);
         else (p.starts * 2 >= p.games ? starters : relievers).push_back(&p);
     }
@@ -177,7 +268,24 @@ Team loadTeam(const Database& db, const std::string& spec) {
     std::stable_sort(relievers.begin(), relievers.end(), busier);
     Team team;
     team.name = bats[0]->team + (latest ? " " + std::to_string(latest) : "");
-    for (int i = 0; i < 9; ++i) team.batters.push_back(*bats[i]);
+    std::vector<const Player*> lineup(bats.begin(), bats.begin() + 9);
+    if (db.hasFielding(latest)) {
+        for (const Player* p : traded) {
+            int games = 0;
+            for (const char* position : {"C", "1B", "2B", "3B", "SS", "OF"})
+                games += db.gamesAt(*p, position, bats[0]->team);
+            if (games >= 40) bats.push_back(p);
+        }
+        const auto slots = assignPositions(db, bats, bats[0]->team);
+        if (std::find(slots.begin(), slots.end(), -1) == slots.end()) {
+            lineup.clear();
+            for (int i : slots) lineup.push_back(bats[i]);
+            std::stable_sort(lineup.begin(), lineup.end(), busier);
+        }
+    }
+    for (const Player* p : lineup) team.batters.push_back(*p);
+    team.park = parkHitFactor(db.club(bats[0]->team, latest).bpf, 1);
+    setDefense(db, team, bats[0]->team);
     team.pitchers.push_back(*starters[0]);
     for (size_t i = 0; i < relievers.size() && i < 3; ++i) team.pitchers.push_back(*relievers[i]);
     return team;
@@ -190,7 +298,7 @@ Matchup::Matchup(const Team& away, const Team& home) : teams_{&away, &home} {
         staff.push_back(averagePlayer(Kind::Pitcher, "the bullpen"));
         for (const Player& pitcher : staff) {
             std::array<EventTable, 9> row;
-            for (int b = 0; b < 9; ++b) row[b] = EventTable(matchup(teams_[side]->batters[b], pitcher));
+            for (int b = 0; b < 9; ++b) row[b] = EventTable(matchup(teams_[side]->batters[b], pitcher, home.park));
             tables_[side].push_back(row);
             const double perGame = pitcher.games ? double(pitcher.pa) / pitcher.games : 0;
             limits_[side].push_back(std::max(3, std::min(36, static_cast<int>(std::lround(perGame)))));
@@ -331,7 +439,7 @@ GameResult Matchup::play(Rng& rng, std::ostream* log, std::vector<Play>* plays) 
                     ++outs;
                     break;
                 default:  // OUT: a ball in play
-                    if (rng.chance(kErrorOnOut)) {  // everyone moves up one
+                    if (rng.chance(kErrorOnOut * teams_[1 - side]->errors)) {  // everyone moves up one
                         note = " - no, reaches on an error";
                         kind = ERROR;
                         scored += base[2] >= 0;

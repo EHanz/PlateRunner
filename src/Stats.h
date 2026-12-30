@@ -1,6 +1,7 @@
 #pragma once
 #include <array>
 #include <istream>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -23,9 +24,11 @@ struct Player {
     int games = 0, starts = 0, saves = 0;
     int pa = 0;        // plate appearances, or batters faced for a pitcher
     Rates counts{};    // for pitchers B1 holds all non-homer hits
+    Rates leagueRates{};  // his league that year, per plate appearance
     std::string line;  // stat line for display
 
-    // How often each event happens relative to the player's own league
+    // Estimated skill: how often each event happens relative to the player's
+    // own league. Blends up to three seasons and corrects for his home park.
     // (1 = average), adjusted for era. This is what lets eras meet fairly.
     Rates ratio{};
 
@@ -41,6 +44,15 @@ Player averagePlayer(Kind kind, const std::string& name);
 std::vector<std::string> splitCsv(const std::string& line);
 std::string fold(const std::string& s);  // lower-case, accents stripped
 
+// How much a home park changes hits and homers, from its yearly run factor
+// (100 = neutral). `share` is the share of games played there.
+double parkHitFactor(double bpf, double share);
+
+struct Club {
+    std::string name;
+    double bpf = 100;  // run factor over the club's whole season, half at home
+};
+
 class Database {
 public:
     // Loads every .csv in dir; throws std::runtime_error if there are none.
@@ -49,6 +61,19 @@ public:
 
     const std::vector<Player>& players() const { return players_; }
 
+    // Never fails: an unknown club is named by its code and has a neutral park.
+    Club club(const std::string& code, int year) const;
+
+    // Games at a position ("C", "1B", "2B", "3B", "SS", "OF") that season, for
+    // one club or, with an empty code, for all of them.
+    int gamesAt(const Player& p, const std::string& position, const std::string& code = "") const;
+    bool hasFielding(int year) const { return fieldingYears_.count(year) > 0; }
+
+    // Errors at a position relative to the league, 1 = average.
+    double errorRatio(const Player& p, const std::string& position) const;
+    // Share of a season's errors made at a position; the six add up to 1.
+    double errorShare(int year, const std::string& position) const;
+
     // "Aaron Judge", "judge 2024", "bat:ohtani". Throws with a helpful message
     // when nothing, or more than one person, matches.
     const Player& find(const std::string& query) const;
@@ -56,6 +81,18 @@ public:
     std::vector<const Player*> search(const std::string& query) const;
 
 private:
+    struct Fielding { std::string team, league, position; int games = 0, errors = 0; };
+    using Season = std::pair<std::string, int>;  // player id and year
+
     const Player& pick(const std::string& query, const Kind* kind) const;
+    void read(std::istream& in, const std::string& source);
+    void loadFielding(const std::vector<std::string>& cells,
+                      const std::map<std::string, size_t>& columns, int year);
+    void estimateSkills();
+
+    std::map<std::pair<std::string, int>, Club> clubs_;
+    std::map<Season, std::vector<Fielding>> fielding_;
+    // Games and errors by year, league and position.
+    std::map<int, std::map<std::pair<std::string, std::string>, std::pair<double, double>>> fieldingYears_;
     std::vector<Player> players_;
 };

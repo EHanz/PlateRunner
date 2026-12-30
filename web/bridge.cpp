@@ -30,11 +30,13 @@ std::string quote(const std::string& s) {
     return out + '"';
 }
 
-std::string playersJson(const std::vector<Player>& players) {
+std::string playersJson(const std::vector<Player>& players, const std::vector<std::string>& positions) {
     std::string out = "[";
-    for (const Player& p : players)
+    for (size_t i = 0; i < players.size(); ++i) {
+        const Player& p = players[i];
         out += (out.size() > 1 ? "," : "") + ("{\"name\":" + quote(p.name)) + ",\"hand\":\"" + p.hand +
-               "\",\"line\":" + quote(p.line) + "}";
+               "\",\"pos\":" + quote(i < positions.size() ? positions[i] : "") + ",\"line\":" + quote(p.line) + "}";
+    }
     return out + "]";
 }
 
@@ -52,11 +54,14 @@ const char* answer(F f) {
 
 extern "C" {
 
-// Clubs with enough players to field a side: ["NYY 1927", ...].
+// Clubs with enough players to field a side: [["NYY 1927", "New York Yankees"], ...].
 EMSCRIPTEN_KEEPALIVE const char* pr_clubs() {
     return answer([] {
-        std::map<std::string, bool> seen;
-        for (const Player& p : db().players()) seen[p.team + " " + std::to_string(p.year)] = true;
+        std::map<std::string, std::string> seen;
+        for (const Player& p : db().players()) {
+            std::string& name = seen[p.team + " " + std::to_string(p.year)];
+            if (name.empty()) name = db().club(p.team, p.year).name;
+        }
         std::string out = "[";
         for (const auto& entry : seen) {
             try {
@@ -64,7 +69,7 @@ EMSCRIPTEN_KEEPALIVE const char* pr_clubs() {
             } catch (const std::runtime_error&) {
                 continue;
             }
-            out += (out.size() > 1 ? "," : "") + quote(entry.first);
+            out += (out.size() > 1 ? ",[" : "[") + quote(entry.first) + "," + quote(entry.second) + "]";
         }
         return out + "]";
     });
@@ -80,8 +85,8 @@ EMSCRIPTEN_KEEPALIVE const char* pr_game(const char* away, const char* home, uns
         Matchup(teams[0], teams[1]).play(rng, nullptr, &plays);
         std::string out = "{\"teams\":[";
         for (int s = 0; s < 2; ++s)
-            out += (s ? ",{\"lineup\":" : "{\"lineup\":") + playersJson(teams[s].batters) +
-                   ",\"staff\":" + playersJson(teams[s].pitchers) + "}";
+            out += (s ? ",{\"lineup\":" : "{\"lineup\":") + playersJson(teams[s].batters, teams[s].positions) +
+                   ",\"staff\":" + playersJson(teams[s].pitchers, {}) + "}";
         out += "],\"plays\":[";
         for (size_t i = 0; i < plays.size(); ++i) {
             const Play& p = plays[i];

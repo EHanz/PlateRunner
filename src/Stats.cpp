@@ -16,9 +16,21 @@ const Rates kBaseCounts = {84480, 41197, 14929, 2020, 25902, 7771, 697, 5453};
 
 namespace {
 
-// League-average plate appearances blended into every player, so somebody who
-// went 2-for-3 all year is not treated as a .667 hitter.
-const double kPriorPa = 50;
+// How many league-average plate appearances to blend into each stat. Stats that
+// barely repeat from year to year, such as doubles or homers allowed, need the
+// most. Chosen to best predict the following season over 2009-2018.
+//                            OUT SO   BB   HBP  1B   2B    3B   HR
+const Rates kBatterPrior = {0, 100, 200, 200, 200, 1600, 800, 200};
+const Rates kPitcherPrior = {0, 200, 400, 800, 800, 0, 0, 1600};
+
+// Weight of this season and the two before it, when they are loaded.
+const double kSeasonWeight[] = {1.0, 0.8, 0.6};
+
+// League-average games blended into a fielder's error rate.
+const double kErrorPriorGames = 75;
+
+// Hits and homers move by about the square root of a park's effect on runs.
+const double kParkExponent = 0.5;
 
 // With fewer plate appearances or teams than this, the rows are a team page or
 // a hand-picked list, and their totals are no use as a league average.
@@ -122,27 +134,13 @@ void poolHits(Rates& r) {
     r[B2] = r[B3] = 0;
 }
 
-void computeRatios(Player& p, Rates league) {
-    Rates base = baseRates();
-    if (p.kind == Kind::Pitcher) {
-        poolHits(league);
-        poolHits(base);
-    }
-    const double leagueTotal = sum(league);
-    for (int e = 0; e < NUM_EVENTS; ++e) {
-        const double lg = league[e] / leagueTotal;
-        const double mine = (p.counts[e] + kPriorPa * lg) / (p.pa + kPriorPa);
-        // It is easier to be many times better than average at something rare:
-        // Ruth homered at 9x the 1927 rate, but nobody could at 9x the 2024
-        // rate. Relative spread falls roughly with the square root of how
-        // common an event is, so ratios from rarer eras are pulled in by that.
-        const double era = std::min(1.0, std::sqrt(lg / base[e]));
-        p.ratio[e] = lg > 0 ? std::pow(mine / lg, era) : 1.0;
-    }
-    if (p.kind == Kind::Pitcher) p.ratio[B2] = p.ratio[B3] = p.ratio[B1];
-}
-
 }  // namespace
+
+double parkHitFactor(double bpf, double share) {
+    // The published factor already averages home and road, half and half.
+    const double runs = 1 + (bpf / 100 - 1) * share / 0.5;
+    return std::pow(std::max(0.25, runs), kParkExponent);
+}
 
 Rates baseRates() {
     Rates r = kBaseCounts;
@@ -208,16 +206,40 @@ void Database::loadDirectory(const std::string& dir) {
     for (const auto& path : files) {
         std::ifstream in(path);
         if (!in) throw std::runtime_error("cannot read " + path.string());
-        load(in, path.filename().string());
+        read(in, path.filename().string());
     }
+    estimateSkills();
 }
 
 void Database::load(std::istream& in, const std::string& source) {
+    read(in, source);
+    estimateSkills();
+}
+
+void Database::loadFielding(const std::vector<std::string>& cells,
+                            const std::map<std::string, size_t>& columns, int year) {
+    const Row row{columns, cells};
+    const std::string id = row.text("Player-additional", "Name-additional");
+    if (id.empty() || !row.num("G")) return;
+    Fielding f;
+    f.team = row.text("Team", "Tm");
+    f.league = row.text("Lg");
+    f.position = row.text("Pos");
+    f.games = row.num("G");
+    f.errors = row.num("E");
+    auto& total = fieldingYears_[year][{f.league, f.position}];
+    total.first += f.games;
+    total.second += f.errors;
+    fielding_[{id, year}].push_back(f);
+}
+
+void Database::read(std::istream& in, const std::string& source) {
     int year = 0;
     if (source.size() >= 4 && allDigits(source.substr(0, 4))) year = std::stoi(source.substr(0, 4));
 
     std::map<std::string, size_t> columns;
     bool pitching = false;
+    enum { Stats, Clubs, Gloves } table = Stats;
     std::vector<Player> loaded;
     std::string line, totalName;
 
@@ -227,11 +249,14 @@ void Database::load(std::istream& in, const std::string& source) {
 
         // Exports start with a notice and may repeat the header mid-table.
         const bool isHeader = std::any_of(cells.begin(), cells.end(), [](const std::string& c) {
-            return c == "Player" || c == "Name";
+            return c == "Player" || c == "Name" || c == "BPF";
         });
         if (isHeader) {
             columns.clear();
             for (size_t i = 0; i < cells.size(); ++i) columns.emplace(cells[i], i);
+            table = columns.count("BPF") ? Clubs
+                    : columns.count("Pos") && columns.count("E") && !columns.count("AB") ? Gloves : Stats;
+            if (table != Stats) continue;
             pitching = columns.count("BF") > 0;
             const char* const batting[] = {"AB", "H", "2B", "3B", "HR", "BB", "SO"};
             const char* const pitchingCols[] = {"BF", "H", "HR", "BB", "SO"};
@@ -248,6 +273,17 @@ void Database::load(std::istream& in, const std::string& source) {
         if (columns.empty()) continue;
 
         const Row row{columns, cells};
+        if (table == Gloves) {
+            loadFielding(cells, columns, year);
+            continue;
+        }
+        if (table == Clubs) {
+            const double bpf = row.has("BPF") ? row.num("BPF") : 100;
+            if (bpf < 50 || bpf > 200)
+                throw std::runtime_error(source + ": impossible park factor for " + row.text("Team"));
+            clubs_[{row.text("Team"), year}] = {row.text("Club"), bpf};
+            continue;
+        }
         // Team totals, league averages and ranks have no rank number.
         if (columns.count("Rk") && !allDigits(row.text("Rk"))) continue;
 
@@ -275,11 +311,16 @@ void Database::load(std::istream& in, const std::string& source) {
         if (pitching) readPitcher(row, p);
         else readBatter(row, p);
         if (p.pa <= 0) continue;
-        if (std::any_of(p.counts.begin(), p.counts.end(), [](double c) { return c < 0; }))
-            throw std::runtime_error(source + ": impossible stat line for " + p.name);
+        // Old records can be incomplete, with more hits than batters faced.
+        if (std::any_of(p.counts.begin(), p.counts.end(), [](double c) { return c < 0; })) {
+            std::fprintf(stderr, "note: %s: skipped %s, whose numbers do not add up\n", source.c_str(),
+                         p.name.c_str());
+            continue;
+        }
         loaded.push_back(p);
     }
     if (columns.empty()) throw std::runtime_error(source + ": no header row with a Player column");
+    if (table != Stats) return;
 
     // Compare each player with his own league. Leagues in one file can differ a
     // lot, and some (the 1927 Negro Leagues) have no batter strikeouts recorded.
@@ -304,9 +345,107 @@ void Database::load(std::istream& in, const std::string& source) {
     if (sum(combined) == 0) combined = kBaseCounts;
     for (Player& p : loaded) {
         const auto it = baselines.find(p.league);
-        computeRatios(p, it == baselines.end() ? combined : it->second);
+        p.leagueRates = it == baselines.end() ? combined : it->second;
+        if (p.kind == Kind::Pitcher) poolHits(p.leagueRates);
+        const double total = sum(p.leagueRates);
+        for (double& r : p.leagueRates) r /= total;
         players_.push_back(p);
     }
+}
+
+void Database::estimateSkills() {
+    std::map<std::pair<std::string, Kind>, std::map<int, const Player*>> careers;
+    for (const Player& p : players_)
+        if (!p.id.empty()) careers[{p.id, p.kind}][p.year] = &p;
+
+    for (Player& p : players_) {
+        Rates base = baseRates();
+        if (p.kind == Kind::Pitcher) poolHits(base);
+        const Rates& prior = p.kind == Kind::Pitcher ? kPitcherPrior : kBatterPrior;
+        const Rates& league = p.leagueRates;
+
+        // Add up how far each season was above or below its own league.
+        Rates above{}, weight{};
+        for (int back = 0; back < 3; ++back) {
+            const Player* season = back ? nullptr : &p;
+            if (back && !p.id.empty()) {
+                const auto& career = careers[{p.id, p.kind}];
+                const auto it = career.find(p.year - back);
+                if (it != career.end()) season = it->second;
+            }
+            if (!season) continue;
+            const double park = parkHitFactor(club(season->team, season->year).bpf, 0.5);
+            for (int e = SO; e < NUM_EVENTS; ++e) {
+                const double lg = season->leagueRates[e];
+                if (lg <= 0) continue;  // not recorded that year
+                const double count = season->counts[e] / (e >= B1 ? park : 1.0);
+                above[e] += kSeasonWeight[back] * (count - season->pa * lg);
+                weight[e] += kSeasonWeight[back] * season->pa;
+            }
+        }
+
+        Rates mine{};
+        mine[OUT] = 1;
+        for (int e = SO; e < NUM_EVENTS; ++e) {
+            if (league[e] > 0)
+                mine[e] = std::max(league[e] / 10, league[e] + above[e] / (weight[e] + prior[e]));
+            mine[OUT] -= mine[e];
+        }
+        mine[OUT] = std::max(mine[OUT], league[OUT] / 10);
+
+        for (int e = 0; e < NUM_EVENTS; ++e) {
+            // It is easier to be many times better than average at something
+            // rare: Ruth homered at 9x the 1927 rate, but nobody could at 9x
+            // the 2024 rate. Relative spread falls roughly with the square root
+            // of how common an event is, so ratios from rarer eras are pulled
+            // in by that.
+            const double era = base[e] > 0 ? std::min(1.0, std::sqrt(league[e] / base[e])) : 1.0;
+            p.ratio[e] = league[e] > 0 ? std::pow(mine[e] / league[e], era) : 1.0;
+        }
+        if (p.kind == Kind::Pitcher) p.ratio[B2] = p.ratio[B3] = p.ratio[B1];
+    }
+}
+
+Club Database::club(const std::string& code, int year) const {
+    const auto it = clubs_.find({code, year});
+    return it == clubs_.end() ? Club{code, 100} : it->second;
+}
+
+int Database::gamesAt(const Player& p, const std::string& position, const std::string& code) const {
+    int games = 0;
+    const auto it = fielding_.find({p.id, p.year});
+    if (it != fielding_.end())
+        for (const Fielding& f : it->second)
+            if (f.position == position && (code.empty() || f.team == code)) games += f.games;
+    return games;
+}
+
+double Database::errorRatio(const Player& p, const std::string& position) const {
+    double errors = 0, expected = 0, games = 0;
+    for (int back = 0; back < 3; ++back) {
+        const auto it = fielding_.find({p.id, p.year - back});
+        if (it == fielding_.end()) continue;
+        for (const Fielding& f : it->second) {
+            if (f.position != position) continue;
+            const auto& league = fieldingYears_.at(p.year - back).at({f.league, position});
+            errors += kSeasonWeight[back] * f.errors;
+            expected += kSeasonWeight[back] * f.games * league.second / league.first;
+            games += kSeasonWeight[back] * f.games;
+        }
+    }
+    if (expected <= 0) return 1;
+    return 1 + (errors / expected - 1) * games / (games + kErrorPriorGames);
+}
+
+double Database::errorShare(int year, const std::string& position) const {
+    const auto it = fieldingYears_.find(year);
+    if (it == fieldingYears_.end()) return 0;
+    double mine = 0, all = 0;
+    for (const auto& entry : it->second) {
+        all += entry.second.second;
+        if (entry.first.second == position) mine += entry.second.second;
+    }
+    return all > 0 ? mine / all : 0;
 }
 
 std::vector<const Player*> Database::search(const std::string& query) const {
