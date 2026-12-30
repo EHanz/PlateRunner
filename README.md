@@ -34,6 +34,10 @@ computer, or a friend on the same screen, filling every position from any era,
 then play the two teams against each other or against any club. The number beside
 each player is how many runs per game better than average he is in his role.
 
+The **Player duel** tab is the terminal's `duel` command with pictures. A batter
+and a pitcher face each other; two batters or two pitchers take turns against
+average opposition. Every result is worth runs, and the higher total wins.
+
 It runs the same C++ engine, compiled to JavaScript. After changing the engine,
 the stats, the teams or `web/page.html`, rebuild it with `make web`, which needs
 [Emscripten](https://emscripten.org).

@@ -88,6 +88,10 @@ static void testDuel() {
     ace.ratio[SO] = 1.6;
     CHECK(duel(slugger, bat, 20000, 50, 1).wins[0] > 13000);
     CHECK(duel(ace, pit, 20000, 50, 1).wins[0] > 11000);
+    double average = 0;
+    for (int e = 0; e < NUM_EVENTS; ++e) average += baseRates()[e] * eventRuns(static_cast<Event>(e));
+    CHECK(near(average, 0, 1e-9) && eventRuns(HR) > 1 && eventRuns(SO) < 0);
+
     // Swapping the order must not change who is favoured.
     const DuelResult ab = duel(slugger, ace, 20000, 50, 1), ba = duel(ace, slugger, 20000, 50, 1);
     CHECK(ab.wins[0] == ba.wins[1] && ab.wins[1] == ba.wins[0]);

@@ -130,6 +130,26 @@ EMSCRIPTEN_KEEPALIVE const char* pr_pool() {
     });
 }
 
+// One duel of `pa` turns each: the result of every turn (A, B, A, B, ... or, for
+// a batter against a pitcher, their shared turns), what each kind of result is
+// worth in runs to the batter, and how often each player wins such a duel.
+EMSCRIPTEN_KEEPALIVE const char* pr_duel(const char* first, const char* second, int pa, unsigned seed) {
+    return answer([&] {
+        const Player &a = db().find(first), &b = db().find(second);
+        const EventTable tables[2] = {duelTable(a, b), duelTable(b, a)};
+        const DuelResult odds = duel(a, b, 10000, pa, 1);
+        Rng rng(seed);
+        std::string out = "{\"players\":" + playersJson({a, b}, {}) + ",\"events\":[";
+        for (int i = 0; i < pa * (odds.direct ? 1 : 2); ++i)
+            out += (i ? "," : "") + std::to_string(tables[odds.direct ? 0 : i % 2].roll(rng));
+        out += "],\"runs\":[";
+        for (int e = 0; e < NUM_EVENTS; ++e)
+            out += (e ? "," : "") + std::to_string(eventRuns(static_cast<Event>(e)));
+        return out + "],\"odds\":[" + std::to_string(odds.wins[0] / 10000.0) + "," +
+               std::to_string(odds.wins[1] / 10000.0) + "]}";
+    });
+}
+
 // Share of `games` that the away team wins, 0 to 1.
 EMSCRIPTEN_KEEPALIVE const char* pr_odds(const char* away, const char* home, int games) {
     return answer([&] {

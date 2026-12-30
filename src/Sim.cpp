@@ -99,15 +99,23 @@ EventTable::EventTable(const Rates& rates) {
     }
 }
 
+double eventRuns(Event e) {
+    const Rates base = baseRates();
+    double average = 0;
+    for (int i = 0; i < NUM_EVENTS; ++i) average += base[i] * kRunValue[i];
+    return (kRunValue[e] - average) / 1000;
+}
+
+EventTable duelTable(const Player& p, const Player& rival) {
+    const bool bats = p.kind == Kind::Batter;
+    const Player average = averagePlayer(bats ? Kind::Pitcher : Kind::Batter, "average");
+    const Player& other = p.kind == rival.kind ? average : rival;
+    return EventTable(bats ? matchup(p, other) : matchup(other, p));
+}
+
 DuelResult duel(const Player& a, const Player& b, uint64_t sims, int pa, uint64_t seed) {
     const bool direct = a.kind != b.kind;
-    const Player avgBatter = averagePlayer(Kind::Batter, "Average batter");
-    const Player avgPitcher = averagePlayer(Kind::Pitcher, "Average pitcher");
-    auto table = [&](const Player& p, const Player& other) {
-        if (direct) return EventTable(p.kind == Kind::Batter ? matchup(p, other) : matchup(other, p));
-        return EventTable(p.kind == Kind::Batter ? matchup(p, avgPitcher) : matchup(avgBatter, p));
-    };
-    const EventTable ta = table(a, b), tb = table(b, a);
+    const EventTable ta = duelTable(a, b), tb = duelTable(b, a);
 
     // In a direct duel the bar is what an average batter does off an average
     // pitcher over the same number of plate appearances.
