@@ -213,7 +213,9 @@ const SAMPLES = {'teams/legends.txt': ['Legends', 'LEG', '#7a3fa0'], 'teams/mode
 const COLORS = {NYY:'#26356e',BOS:'#c22a34',LAD:'#1d62b8',BRO:'#1d62b8',CHC:'#1b4fa8',STL:'#cc2440',SFG:'#ee6123',NYG:'#ee6123',
   NYM:'#f0702a',PHI:'#d43a46',PIT:'#e0a800',CIN:'#d42a2a',ATL:'#b92148',HOU:'#e06a1c',DET:'#1d3a66',CLE:'#c9304a',CHW:'#333333',
   BAL:'#e4572e',TEX:'#2450a4',SEA:'#0f7c80',OAK:'#1f7a4d',MIN:'#a32344',KCR:'#2d63b8',TOR:'#2b6cc4',TBR:'#4a90c8',MIA:'#0aa0c4',
-  FLA:'#0a8f98',SDP:'#6b4a2f',ARI:'#a5283c',COL:'#5b3f8c',MIL:'#c99a1e',WSN:'#b3202c',ANA:'#b3202c',LAA:'#b3202c'};
+  FLA:'#0a8f98',SDP:'#6b4a2f',ARI:'#a5283c',COL:'#5b3f8c',MIL:'#c99a1e',WSN:'#b3202c',CAL:'#b3202c',MON:'#2f7fc1',ANA:'#b3202c',LAA:'#b3202c'};
+const ERAS = [[1925, 1927], [1966, 1968], [1973, 1975], [1983, 1985], [1998, 2000], [2022, 2024]];
+const eraOf = year => ERAS.findIndex(([lo, hi]) => year >= lo && year <= hi);
 const CLUBS = {};   // filled in by the engine
 function team(spec) {
   if (SAMPLES[spec]) { const [name, code, color] = SAMPLES[spec]; return {spec, name, code, color}; }
@@ -767,9 +769,9 @@ function newCup(mine, size, len, field) {
   const add = spec => { used.add(spec.split(' ')[0]); teams.push({spec, worth: strength[spec]}); };
   if (field === 'best') {
     // The strongest from each era in turn, one season per club.
-    const eras = [[1998, 2000], [1925, 1927], [2022, 2024], [1966, 1968]].sort(() => Math.random() - .5);
+    const eras = ERAS.map((_, i) => i).sort(() => Math.random() - .5);
     clubs.sort((a, b) => strength[b] - strength[a]); used.add(mine.split(' ')[0]);
-    for (let n = 0; teams.length < size && n < 40; n++) { const [lo, hi] = eras[n % 4], c = clubs.find(c => +c.slice(-4) >= lo && +c.slice(-4) <= hi && !used.has(c.split(' ')[0])); if (c) add(c); }
+    for (let n = 0; teams.length < size && n < 40; n++) { const c = clubs.find(c => eraOf(+c.slice(-4)) === eras[n % eras.length] && !used.has(c.split(' ')[0])); if (c) add(c); }
   }
   while (teams.length < size) { const [c] = clubs.splice(Math.random() * clubs.length | 0, 1); if (!teams.some(t => t.spec === c)) add(c); }
   teams.sort((a, b) => b.worth - a.worth);
@@ -862,7 +864,7 @@ const BADGES = [
   ['Perfect run', 'Win a bracket of best of 3 or longer without losing', runs => runs.some(r => r.size > 2 && r.len > 1 && !r.lost)],
   ['The long road', 'Win 8 teams, best of 7', runs => runs.some(r => r.size === 8 && r.len === 7)],
   ['Dynasty', 'Win 3 titles with the same team', runs => runs.some(r => runs.filter(o => o.team === r.team).length > 2)],
-  ['Time traveler', 'Win with a club from the 1920s, 60s, turn of the century and 2020s', runs => new Set(runs.filter(r => r.year).map(r => r.year < 1950 ? 1 : r.year < 1980 ? 2 : r.year < 2010 ? 3 : 4)).size === 4],
+  ['Time traveler', 'Win with clubs from four different eras', runs => new Set(runs.map(r => eraOf(r.year)).filter(e => e >= 0)).size > 3],
   ['Shocker', 'See a team win with 30% odds or less', () => ofKind('upset').some(u => !u.duel && u.odds <= 30)],
 ];
 const titles = () => ofKind('run').filter(r => r.title);

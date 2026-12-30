@@ -52,8 +52,8 @@ the stats, the teams or `web/page.html`, rebuild it with `make web`, which needs
 
 ## Adding stats from baseball-reference.com
 
-The 1927, 1968, 2000 and 2024 seasons are included, each with the two seasons
-before it. To add another:
+The 1927, 1968, 1975, 1985, 2000 and 2024 seasons are included, each with the
+two seasons before it. To add another:
 
 1. Open that season's **Standard Batting** or **Standard Pitching** page.
 2. Above the player table choose *Share & Export > Get table as CSV*.
@@ -102,10 +102,10 @@ one unless you add a line such as `park: COL 2000`.
 
 ### How accurate is it?
 
-Asked to predict hitters and pitchers one season ahead (1926 to 1927, 1967 to
-1968, 1999 to 2000, 2023 to 2024), the typical miss in wOBA, an all-in-one
-hitting stat, is .033 for hitters and .025 for pitchers. Assuming everyone is
-average misses by .043 and .028.
+Asked to predict hitters and pitchers one season ahead (the last season of each
+era from the one before it), the typical miss in wOBA, an all-in-one hitting
+stat, is .032 for hitters and .025 for pitchers. Assuming everyone is average
+misses by .042 and .027.
 
 Not modelled: fielding range, platoon splits, home-field advantage, injuries.
 
