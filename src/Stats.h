@@ -74,7 +74,8 @@ public:
     // Share of a season's errors made at a position; the six add up to 1.
     double errorShare(int year, const std::string& position) const;
 
-    // "Aaron Judge", "judge 2024", "bat:ohtani". Throws with a helpful message
+    // "Aaron Judge", "judge 2024", "bat:ohtani", or an exact player id such as
+    // "id:judgeaa01 2024", which tells apart players who share a name. Throws with a helpful message
     // when nothing, or more than one person, matches.
     const Player& find(const std::string& query) const;
     const Player& find(const std::string& query, Kind kind) const;

@@ -186,6 +186,21 @@ static void testShippedData() {
     CHECK(legends.batters.size() == 9 && moderns.batters.size() == 9);
     CHECK(loadTeam(db, "nyy 1927").batters.size() == 9);
     CHECK(throws([&] { loadTeam(db, "XXX 2024"); }));
+    // Exact ids, positions set by hand, and what players are worth.
+    CHECK(db.find("id:judgeaa01 2023").name == "Aaron Judge" && db.find("id:judgeaa01 2023").year == 2023);
+    CHECK(throws([&] { db.find("id:judge"); }));
+    std::string nine = "DH: Mike Piazza 2000\nC: Johnny Bench 1968\n1B: Lou Gehrig 1927\n2B: Jose Altuve 2022\n"
+                       "3B: Ron Santo 1966\nSS: Derek Jeter 2000\nOF: Babe Ruth 1927\nOF: Aaron Judge 2024\n";
+    std::istringstream placed(nine + "OF: Juan Soto 2024\npit: Tarik Skubal 2024\n");
+    const Team team = parseTeam(db, placed, "placed");
+    CHECK(team.positions[0] == "DH" && team.positions[1] == "C" && team.errors > 0.3 && team.errors < 2);
+    std::istringstream twoCatchers(nine + "C: Mike Piazza 1999\npit: Tarik Skubal 2024\n");
+    CHECK(throws([&] { parseTeam(db, twoCatchers, "two"); }));
+    std::istringstream mixed(nine + "bat: Juan Soto 2024\npit: Tarik Skubal 2024\n");
+    CHECK(throws([&] { parseTeam(db, mixed, "mixed"); }));
+    CHECK(near(runsPerGame(averagePlayer(Kind::Batter, "b")), 0, 1e-9));
+    CHECK(runsPerGame(judge) > 0.4 && runsPerGame(pedro) > 1);
+
     std::istringstream shortTeam("name: Short\nbat: Aaron Judge\npit: Tarik Skubal\n");
     CHECK(throws([&] { parseTeam(db, shortTeam, "short"); }));
 }

@@ -456,10 +456,15 @@ std::vector<const Player*> Database::search(const std::string& query) const {
         year = std::stoi(q.substr(q.size() - 4));
         q = trim(q.substr(0, q.size() - 4));
     }
+    const bool byId = q.compare(0, 3, "id:") == 0;
     std::vector<const Player*> hits;
     bool exact = false;
     for (const Player& p : players_) {
         if (year && p.year != year) continue;
+        if (byId) {
+            if (!p.id.empty() && fold(p.id) == q.substr(3)) hits.push_back(&p);
+            continue;
+        }
         const std::string name = fold(p.name);
         if (name.find(q) == std::string::npos) continue;
         if (name == q && !exact) {  // a full name beats partial matches

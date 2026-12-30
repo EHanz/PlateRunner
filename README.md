@@ -29,6 +29,11 @@ a role. Without a year you get the player's latest loaded season.
 Open `web/platerunner.html` in any browser: pick two teams and watch the game in
 old-school pixel graphics. It is one file with nothing to install.
 
+The **Draft teams** tab lets you build a roster instead: take turns with the
+computer, or a friend on the same screen, filling every position from any era,
+then play the two teams against each other or against any club. The number beside
+each player is how many runs per game better than average he is in his role.
+
 It runs the same C++ engine, compiled to JavaScript. After changing the engine,
 the stats, the teams or `web/page.html`, rebuild it with `make web`, which needs
 [Emscripten](https://emscripten.org).
@@ -57,6 +62,10 @@ with the starter first. A real club such as `"NYY 1927"` also works; it uses the
 regulars at each position plus a designated hitter, the busiest starter and
 three relievers. A hitter traded mid-season can appear for a club he played 40
 games for; a traded pitcher can only be named in a team file.
+
+To choose who plays where, use positions in place of `bat:` for all nine: `C:`,
+`1B:`, `2B:`, `3B:`, `SS:`, three `OF:` and `DH:`. If two players share a name,
+use the id from the stats file, as in `bat: id:judgeaa01 2024`.
 
 Games are played in the home club's park. Teams from a file play in a neutral
 one unless you add a line such as `park: COL 2000`.
