@@ -253,7 +253,10 @@ void Database::load(std::istream& in, const std::string& source) {
 
         Player p;
         p.name = row.text("Player", "Name");
-        while (!p.name.empty() && (p.name.back() == '*' || p.name.back() == '#')) p.name.pop_back();
+        while (!p.name.empty() && (p.name.back() == '*' || p.name.back() == '#')) {
+            p.hand = p.name.back() == '*' ? 'L' : 'S';
+            p.name.pop_back();
+        }
         if (p.name.empty() || p.name == "League Average") continue;
         p.team = row.text("Team", "Tm");
         p.league = row.text("Lg");

@@ -56,11 +56,24 @@ struct GameResult {
     int innings = 0;
 };
 
+// One moment of a game, for front ends that draw it. `kind` is an Event or one
+// of these extras.
+enum PlayKind { STEAL = NUM_EVENTS, CAUGHT, WILD_PITCH, ERROR, DOUBLE_PLAY };
+struct Play {
+    int kind, inning, side;  // side 0 is the away team batting
+    int player;              // lineup index of the batter, or of the base stealer
+    int pitcher;             // index into the staff; one past the end is the bullpen
+    std::array<int, 3> bases;  // who is on base afterwards, -1 if empty
+    int outs;                  // afterwards
+    int runs[2];               // afterwards
+};
+
 class Matchup {
 public:
     Matchup(const Team& away, const Team& home);
-    // Plays one game; with `log` set, prints play-by-play and a box score.
-    GameResult play(Rng& rng, std::ostream* log = nullptr) const;
+    // Plays one game; with `log` set, prints play-by-play and a box score,
+    // and with `plays` set, records every play.
+    GameResult play(Rng& rng, std::ostream* log = nullptr, std::vector<Play>* plays = nullptr) const;
 
 private:
     const Team* teams_[2];

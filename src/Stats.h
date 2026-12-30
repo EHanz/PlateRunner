@@ -16,7 +16,8 @@ enum class Kind { Batter, Pitcher };
 
 struct Player {
     std::string name, team, league, id;
-    int year = 0;  // 0 when the file name carries no year
+    char hand = 'R';  // R, L, or S for a switch hitter
+    int year = 0;      // 0 when the file name carries no year
     Kind kind = Kind::Batter;
 
     int games = 0, starts = 0, saves = 0;

@@ -108,7 +108,10 @@ static void testGames() {
     for (uint64_t seed = 0; seed < 500; ++seed) {
         Rng quiet(seed), loud(seed);
         std::ostringstream log;
-        const GameResult x = m.play(quiet), y = m.play(loud, &log);
+        std::vector<Play> plays;
+        const GameResult x = m.play(quiet), y = m.play(loud, &log, &plays);
+        CHECK(plays.back().runs[0] == x.runs[0] && plays.back().runs[1] == x.runs[1]);
+        for (const Play& p : plays) CHECK(p.outs >= 0 && p.outs <= 3 && p.player >= 0 && p.player < 9);
         CHECK(x.runs[0] == y.runs[0] && x.runs[1] == y.runs[1] && x.runs[0] != x.runs[1]);
         CHECK(x.innings >= 9);
     }
@@ -119,6 +122,7 @@ static void testShippedData() {
     db.loadDirectory("data");
     const Player& judge = db.find("Aaron Judge 2024");
     CHECK(judge.counts[HR] == 58 && judge.ratio[HR] > 2);
+    CHECK(judge.hand == 'R' && db.find("Juan Soto 2024").hand == 'L');
     const Player& ruth = db.find("Babe Ruth 1927");
     CHECK(ruth.counts[HR] == 60);
     // 1.77x the 1927 AL strikeout rate, softened by sqrt(7.07% / 22.58%).
