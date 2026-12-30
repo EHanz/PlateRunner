@@ -1,4 +1,5 @@
 #include <cmath>
+#include <cstdlib>
 #include <iostream>
 #include <set>
 #include <sstream>
@@ -57,6 +58,17 @@ static void testImport() {
     CHECK(throws([&] { db.find("t"); }));  // ambiguous
     CHECK(throws([&] { db.find("jose test", Kind::Pitcher); }));
 
+    // The same season again adds nobody, but another year or club does.
+    const std::string head = "Player,Team,Lg,G,PA,AB,H,2B,3B,HR,BB,SO,Player-additional\n";
+    std::istringstream again(head + "Jose Test,AAA,AL,150,600,540,150,30,5,25,50,100,testjo01\n");
+    db.load(again, "2031-batting-copy.csv");
+    CHECK(db.players().size() == 3);
+    std::istringstream older(head + "Jose Test,AAA,AL,150,600,540,150,30,5,25,50,100,testjo01\n"
+                                    "Jose Test,BBB,AL,20,80,70,20,3,0,2,8,12,testjo01\n");
+    Database other;
+    other.load(older, "2030-batting.csv");
+    CHECK(other.players().size() == 2);
+
     std::istringstream bad("Rk,Player,WAR\n1,Someone,3\n");
     CHECK(throws([&] { db.load(bad, "bad.csv"); }));
     std::istringstream impossible("Player,PA,AB,H,2B,3B,HR,BB,SO\nX,10,10,2,3,0,0,0,1\n");
@@ -108,6 +120,13 @@ static void testGames() {
 
     const GamesResult again = simulateGames(a, b, 200000, 1);
     CHECK(again.scores == r.scores);
+
+    // Neighbouring seeds are separate simulations, not nearly the same one.
+    const GamesResult one = simulateGames(a, b, 6400, 1), two = simulateGames(a, b, 6400, 2);
+    int apart = 0;
+    for (size_t i = 0; i < one.scores.size(); ++i)
+        apart += std::abs(static_cast<int>(one.scores[i]) - static_cast<int>(two.scores[i]));
+    CHECK(apart > 500);
 
     // Printing a game must not change it.
     const Matchup m(a, b);
@@ -190,6 +209,11 @@ static void testShippedData() {
     CHECK(legends.batters.size() == 9 && moderns.batters.size() == 9);
     CHECK(loadTeam(db, "nyy 1927").batters.size() == 9);
     CHECK(throws([&] { loadTeam(db, "XXX 2024"); }));
+    CHECK(throws([&] { loadTeam(db, "2TM 2024"); }) && throws([&] { loadTeam(db, "2tm"); }));
+    // Two pitchers are called Luis Castillo; one man who bats and pitches is fine.
+    CHECK(throws([&] { db.find("Luis Castillo", Kind::Pitcher); }));
+    CHECK(db.find("id:castilu02", Kind::Pitcher).name == "Luis Castillo");
+    CHECK(db.find("Shohei Ohtani").name == "Shohei Ohtani");
     // Exact ids, positions set by hand, and what players are worth.
     CHECK(db.find("id:judgeaa01 2023").name == "Aaron Judge" && db.find("id:judgeaa01 2023").year == 2023);
     CHECK(throws([&] { db.find("id:judge"); }));

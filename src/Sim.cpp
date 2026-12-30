@@ -39,10 +39,12 @@ const int kChunks = 64;
 void parallelChunks(uint64_t total, uint64_t seed,
                     const std::function<void(int, uint64_t, Rng&)>& body) {
     std::atomic<int> next{0};
+    // Mixed first, so that seeds next to each other share no chunks.
+    const uint64_t start = Rng(seed).next();
     auto worker = [&] {
         for (int c; (c = next++) < kChunks;) {
             const uint64_t n = total / kChunks + (static_cast<uint64_t>(c) < total % kChunks);
-            Rng rng(Rng(seed + c).next());
+            Rng rng(Rng(start + c).next());
             body(c, n, rng);
         }
     };
@@ -290,13 +292,12 @@ Team loadTeam(const Database& db, const std::string& spec) {
     int latest = year;
     if (!year)
         for (const Player& p : db.players())
-            if (fold(p.team) == code) latest = std::max(latest, p.year);
+            if (!isTotalRow(p.team) && fold(p.team) == code) latest = std::max(latest, p.year);
     for (const Player& p : db.players()) {
         if (p.year != latest) continue;
-        if (fold(p.team) != code) {
+        if (isTotalRow(p.team) || fold(p.team) != code) {
             // Traded during the season: he counts if he played regularly here.
-            if (p.kind == Kind::Batter && !p.team.empty() &&
-                std::isdigit(static_cast<unsigned char>(p.team[0]))) traded.push_back(&p);
+            if (p.kind == Kind::Batter && isTotalRow(p.team)) traded.push_back(&p);
             continue;
         }
         if (p.kind == Kind::Batter) bats.push_back(&p);
