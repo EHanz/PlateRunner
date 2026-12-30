@@ -2,6 +2,7 @@
 // until the next call.
 #include <emscripten.h>
 
+#include <algorithm>
 #include <functional>
 #include <map>
 #include <stdexcept>
@@ -46,6 +47,63 @@ double worth(const Team& team) {
     for (const Player& p : team.batters) runs += runsPerGame(p);
     for (const Player& p : team.pitchers) runs += runsPerGame(p);
     return runs;
+}
+
+// Fewer plate appearances (or batters faced) than this say too little to list.
+constexpr int kListed = 100;
+
+std::string roleOf(const Player& p) {
+    return p.kind == Kind::Batter ? "bat" : p.starts * 2 >= p.games ? "SP" : "RP";
+}
+
+// Played enough to be drafted, and to be what others are measured against.
+bool isRegular(const Player& p) {
+    const std::string role = roleOf(p);
+    return p.pa >= (role == "bat" ? 300 : role == "SP" ? 400 : 150);
+}
+
+// What the simulation expects of a player against average opposition, one number
+// per skill, higher being better. Batters: hitting for average, power, drawing
+// walks, making contact, stealing. Pitchers: strikeouts, control, preventing
+// homers, preventing other hits.
+std::vector<double> skills(const Player& p) {
+    static const Player bat = averagePlayer(Kind::Batter, "bat"), arm = averagePlayer(Kind::Pitcher, "arm");
+    if (p.kind == Kind::Batter) {
+        const Rates r = matchup(p, arm);
+        const double atBats = 1 - r[BB] - r[HBP];
+        return {(r[B1] + r[B2] + r[B3] + r[HR]) / atBats, (r[B2] + 2 * r[B3] + 3 * r[HR]) / atBats,
+                r[BB] + r[HBP], -r[SO] / atBats, p.stealAttempt * p.stealSuccess};
+    }
+    const Rates r = matchup(bat, p);
+    const double inPlay = r[OUT] + r[B1] + r[B2] + r[B3];
+    return {r[SO], -r[BB] - r[HBP], -r[HR], -(r[B1] + r[B2] + r[B3]) / inPlay};
+}
+
+// The same skills as the share of regulars in his role he beats, 1 to 99.
+std::vector<int> grades(const Player& p) {
+    static const auto regulars = [] {
+        std::map<std::string, std::vector<std::vector<double>>> all;
+        for (const Player& q : db().players()) {
+            if (!isRegular(q)) continue;
+            const std::vector<double> s = skills(q);
+            auto& columns = all[roleOf(q)];
+            columns.resize(s.size());
+            for (size_t i = 0; i < s.size(); ++i) columns[i].push_back(s[i]);
+        }
+        for (auto& role : all)
+            for (auto& column : role.second) std::sort(column.begin(), column.end());
+        return all;
+    }();
+    std::vector<int> out;
+    const std::vector<double> s = skills(p);
+    const auto role = regulars.find(roleOf(p));
+    for (size_t i = 0; i < s.size(); ++i) {
+        if (role == regulars.end()) { out.push_back(50); continue; }
+        const auto& column = role->second[i];
+        const double below = std::lower_bound(column.begin(), column.end(), s[i]) - column.begin();
+        out.push_back(std::min(99, std::max(1, static_cast<int>(100 * below / column.size() + .5))));
+    }
+    return out;
 }
 
 template <class F>
@@ -117,20 +175,17 @@ EMSCRIPTEN_KEEPALIVE const char* pr_strength(const char* team) {
     return answer([&] { return std::to_string(worth(loadTeam(db(), team))); });
 }
 
-// Everyone good enough to draft: [id, year, role, name, club, positions, stats,
-// runs per game above average]. Role is "bat", "SP" or "RP"; positions are
+// Everyone worth listing: [id, year, role, name, club, positions, stats, runs per
+// game above average, whether he played enough to be drafted]. Role is "bat", "SP" or "RP"; positions are
 // most-played first and leave out DH, which any batter can fill.
 EMSCRIPTEN_KEEPALIVE const char* pr_pool() {
     return answer([] {
         std::string out = "[";
         for (const Player& p : db().players()) {
-            if (p.id.empty()) continue;
-            std::string role = "bat", positions;
-            if (p.kind == Kind::Pitcher) {
-                role = p.starts * 2 >= p.games ? "SP" : "RP";
-                if (p.pa < (role == "SP" ? 400 : 150)) continue;
-            } else {
-                if (p.pa < 300) continue;
+            if (p.id.empty() || p.pa < kListed) continue;
+            const std::string role = roleOf(p);
+            std::string positions;
+            if (p.kind == Kind::Batter) {
                 std::multimap<int, std::string, std::greater<int>> played;
                 for (const char* at : {"C", "1B", "2B", "3B", "SS", "OF"}) {
                     const int games = db().gamesAt(p, at);
@@ -140,7 +195,32 @@ EMSCRIPTEN_KEEPALIVE const char* pr_pool() {
             }
             out += (out.size() > 1 ? ",[" : "[") + quote(p.id) + "," + std::to_string(p.year) + "," + quote(role) +
                    "," + quote(p.name) + "," + quote(p.team) + "," + quote(positions) + "," + quote(p.line) + "," +
-                   std::to_string(runsPerGame(p)) + "]";
+                   std::to_string(runsPerGame(p)) + (isRegular(p) ? ",1]" : ",0]");
+        }
+        return out + "]";
+    });
+}
+
+// One person's listed seasons, oldest first: [year, role, club, hand, games,
+// starts, saves, plate appearances, [count of each Event], [grade of each skill]].
+EMSCRIPTEN_KEEPALIVE const char* pr_seasons(const char* id) {
+    return answer([&] {
+        std::vector<const Player*> own;
+        for (const Player& p : db().players())
+            if (p.id == id && p.pa >= kListed) own.push_back(&p);
+        std::stable_sort(own.begin(), own.end(), [](const Player* a, const Player* b) { return a->year < b->year; });
+        std::string out = "[";
+        for (const Player* p : own) {
+            out += (out.size() > 1 ? ",[" : "[") + std::to_string(p->year) + "," + quote(roleOf(*p)) + "," +
+                   quote(p->team) + "," + quote(std::string(1, p->hand));
+            for (int n : {p->games, p->starts, p->saves, p->pa}) out += "," + std::to_string(n);
+            out += ",[";
+            for (int e = 0; e < NUM_EVENTS; ++e)
+                out += (e ? "," : "") + std::to_string(static_cast<int>(p->counts[e] + .5));
+            out += "],[";
+            const std::vector<int> marks = grades(*p);
+            for (size_t i = 0; i < marks.size(); ++i) out += (i ? "," : "") + std::to_string(marks[i]);
+            out += "]]";
         }
         return out + "]";
     });

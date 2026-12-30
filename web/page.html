@@ -109,13 +109,35 @@ input{height:46px;width:100%;font:21px VT323,"Courier New",monospace;color:var(-
 .find ul button:hover,.find ul button:focus{background:#ffd23e}
 .find small{display:block;font-size:18px;color:#46566c}
 #duelbox{grid-column:1/-1}
-@media(max-width:640px){#bracket{grid-auto-flow:row;grid-auto-columns:auto}#deal,#cupform{grid-template-columns:minmax(0,1fr)}.rosters{gap:8px}.rosters ul{padding:4px}.rosters li{font-size:18px;gap:4px}#pool li{grid-template-columns:minmax(0,1fr) auto auto;gap:7px;padding:6px}#pool button{padding:6px}#pool .worth{font-size:22px}.lower>div{grid-template-columns:minmax(0,1fr)}form{grid-template-columns:minmax(0,1fr)}form>button{justify-self:start}.console{padding:10px 10px 22px}.tv{padding:6px}button{padding-inline:10px;font-size:12px}}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.card{border:3px solid var(--ink);background:#fff;padding:10px}
+.card h3{font:13px/1.4 "Press Start 2P","Courier New",monospace;margin:0;overflow-wrap:anywhere}
+.card p{margin:2px 0 8px;font-size:19px;line-height:1.1;color:#46566c}
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:6px 8px;margin:0 0 10px}
+.nums div{display:flex;flex-direction:column-reverse;line-height:1}.nums dt{font-size:18px;color:#46566c}.nums dd{margin:0;font-size:25px}
+.bars{list-style:none;margin:0;padding:0}
+.bars li{display:grid;grid-template-columns:6.2em minmax(0,1fr) 1.4em;gap:8px;align-items:center;line-height:1.15}
+.bars i{height:12px;border:2px solid var(--ink);background:linear-gradient(#ffb300,#ffb300) 0/var(--w) 100% no-repeat #fff}
+.bars b{font-weight:400;text-align:right}
+.corner{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--ink);color:#fff;padding:10px;margin-bottom:12px}
+.corner p{margin:0;line-height:1.1}.corner small{display:block;font-size:18px;color:#a9d8f0}.corner button{border-color:#fff;box-shadow:none}
+.filters{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));gap:10px}
+#ilist{list-style:none;margin:8px 0 12px;padding:0;border:3px solid var(--ink);background:#fff}
+#ilist>li+li{border-top:2px solid var(--edge)}
+#ilist>li>button{display:grid;grid-template-columns:minmax(0,1fr) auto 1em;gap:10px;align-items:center;width:100%;text-align:left;border:0;box-shadow:none;font:22px/1.1 VT323,"Courier New",monospace;padding:7px 8px}
+#ilist>li>button:active{transform:none}#ilist>li>button[aria-expanded=true]{background:#ffd23e;color:var(--ink)}
+#ilist small{display:block;font-size:18px;color:#46566c}#ilist [aria-expanded=true] small{color:var(--ink)}
+#ilist .key{font-size:25px;text-align:right}
+.more{padding:10px 8px 14px;border-top:2px solid var(--edge)}.more .card{border:0;padding:0}.more .scroll{margin:12px 0}
+.more thead{color:#fff}.more tbody tr+tr{border-color:var(--edge)}.more tr.now{background:#ffe37a}
+.empty{padding:10px 8px;margin:0}.find ul [data-browse]{border-top:2px solid var(--edge);background:#ffd23e}
+@media(max-width:640px){.cards{gap:8px}.card{padding:7px}.card h3{font-size:11px}.nums{grid-template-columns:repeat(3,auto);gap:5px}.nums dd{font-size:21px}.more .nums{grid-template-columns:repeat(auto-fill,minmax(54px,1fr))}.bars li{grid-template-columns:minmax(0,1fr) 1.4em;gap:0 6px}.bars i{grid-column:1/-1;grid-row:2;margin-bottom:4px}.more .bars li{grid-template-columns:6.2em minmax(0,1fr) 1.4em}.more .bars i{grid-column:auto;grid-row:auto;margin:0}.corner{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}.corner button{grid-column:1/-1}.filters{grid-template-columns:repeat(2,minmax(0,1fr))}#bracket{grid-auto-flow:row;grid-auto-columns:auto}#deal,#cupform{grid-template-columns:minmax(0,1fr)}.rosters{gap:8px}.rosters ul{padding:4px}.rosters li{font-size:18px;gap:4px}#pool li{grid-template-columns:minmax(0,1fr) auto auto;gap:7px;padding:6px}#pool button{padding:6px}#pool .worth{font-size:22px}.lower>div{grid-template-columns:minmax(0,1fr)}form{grid-template-columns:minmax(0,1fr)}form>button{justify-self:start}.console{padding:10px 10px 22px}.tv{padding:6px}button{padding-inline:10px;font-size:12px}}
 </style>
 </head>
 <body>
 <header><h1>PlateRunner</h1><p>Real players, real season stats, any era. Play a matchup, draft a team, duel one on one or chase a title.</p></header>
 <main><div class="console">
-<div class="row tabs"><button id="tabplay" aria-pressed="true">Matchup</button><button id="tabdraft" aria-pressed="false">Draft teams</button><button id="tabduel" aria-pressed="false">Player duel</button><button id="tabcup" aria-pressed="false">Playoffs</button><button id="tabroom" aria-pressed="false">Trophies</button></div>
+<div class="row tabs"><button id="tabplay" aria-pressed="true">Matchup</button><button id="tabdraft" aria-pressed="false">Draft teams</button><button id="tabduel" aria-pressed="false">Player duel</button><button id="tabindex" aria-pressed="false">Players</button><button id="tabcup" aria-pressed="false">Playoffs</button><button id="tabroom" aria-pressed="false">Trophies</button></div>
 <div id="draft" hidden>
   <form id="deal">
     <label for="foe">Opponent<select id="foe"><option value="cpu">The computer</option><option value="friend">A friend, same screen</option></select></label>
@@ -165,6 +187,18 @@ input{height:46px;width:100%;font:21px VT323,"Courier New",monospace;color:var(-
   <p class="note" id="savedto"></p>
   <div class="row"><button type="button" id="clearroom">Clear trophy room</button><button type="button" id="keeproom" hidden>Keep it</button></div>
 </div>
+<div id="index" hidden>
+  <div class="corner"><p id="corner0"></p><b>vs</b><p id="corner1"></p><button type="button" class="go" id="toduel">Duel!</button></div>
+  <div class="filters">
+    <label for="ifind">Search<input id="ifind" type="search" placeholder="Name, club or year" autocomplete="off"></label>
+    <label for="irole">Show<select id="irole"></select></label>
+    <label for="iyear">Season<select id="iyear"></select></label>
+    <label for="isort">Sort by<select id="isort"></select></label>
+  </div>
+  <p class="note" id="icount" aria-live="polite"></p>
+  <ul id="ilist" aria-label="Players"></ul>
+  <button type="button" id="imore" hidden>Show more</button>
+</div>
 <div id="matchup">
 <p id="cupline" class="banner" hidden></p>
 <form id="setup">
@@ -178,8 +212,9 @@ input{height:46px;width:100%;font:21px VT323,"Courier New",monospace;color:var(-
   <b id="vs">vs</b>
   <div class="find"><label for="p1">Player two<input id="p1" autocomplete="off" placeholder="Name, club or year"></label><ul id="l1" hidden></ul></div>
   <label class="start" for="turns">Length<select id="turns"><option value="5">5 plate appearances</option><option value="10" selected>10 plate appearances</option><option value="25">25 plate appearances</option><option value="50">50 plate appearances</option></select></label>
-  <div class="row start"><button class="go">Duel!</button><button type="button" id="randomduel">Random duel</button></div>
+  <div class="row start"><button class="go">Duel!</button><button type="button" id="randomduel">Random duel</button><button type="button" id="browse">Browse players</button></div>
 </form>
+<div id="cards" class="cards" hidden></div>
 <div class="odds" id="odds" role="img"></div>
 <div class="tv">
   <div class="score"><span id="sa">&nbsp;</span><span id="sh"></span><span id="si"></span><span><span class="dia" id="dia" role="img"><i style="left:.95em;top:0"></i><i style="left:0;top:.8em"></i><i style="left:1.9em;top:.8em"></i></span><span id="outs" role="img"><i></i><i></i></span></span></div>
@@ -526,10 +561,11 @@ let pool = null, draft = null, drafted = null, tally = [0, 0], counted = null, p
 
 function loadPool() {
   if (pool) return;
-  pool = call('pr_pool', []).map(([id, year, role, name, club, at, line, worth]) => ({key: `${role === 'bat' ? 'b' : 'p'}|${id}|${year}`, id, year, name, club, line, worth,
-    places: role === 'bat' ? [...at.split(' ').filter(Boolean), 'DH'] : [role], text: `${name} ${club} ${year}`.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()}));
-  pool.sort((a, b) => b.worth - a.worth);
-  pool.byKey = new Map(pool.map(p => [p.key, p]));
+  const all = call('pr_pool', []).map(([id, year, role, name, club, at, line, worth, regular]) => ({key: `${role === 'bat' ? 'b' : 'p'}|${id}|${year}`, id, year, role, name, club, line, worth, regular,
+    places: role === 'bat' ? [...at.split(' ').filter(Boolean), 'DH'] : [role], text: `${name} ${club} ${CLUBS[`${club} ${year}`] || ''} ${year}`.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()}));
+  all.sort((a, b) => b.worth - a.worth);
+  pool = all.filter(p => p.regular);   // the draft uses regulars, duels and the index use everyone
+  pool.all = all; pool.byKey = new Map(all.map(p => [p.key, p]));
 }
 function dealBoard() {   // a dozen or so good players for each position, each person once
   const used = new Set(), keys = [];
@@ -626,21 +662,22 @@ function tab(to) {
   if (!engine) return;
   clearTimeout(timer);
   const was = game.duel ? 'duel' : game.cup ? 'cup' : 'play', wantDuel = to === 'duel';
-  mode = to; drafting = to === 'draft' || to === 'cup' || to === 'room';   // these cover the screen, so the game waits
-  $('draft').hidden = to !== 'draft'; $('cup').hidden = to !== 'cup'; $('trophyroom').hidden = to !== 'room'; $('matchup').hidden = $('lower').hidden = drafting;
-  $('setup').hidden = wantDuel; $('duelform').hidden = !wantDuel;
+  mode = to; drafting = to === 'draft' || to === 'index' || to === 'cup' || to === 'room';   // these cover the screen, so the game waits
+  $('draft').hidden = to !== 'draft'; $('cup').hidden = to !== 'cup'; $('trophyroom').hidden = to !== 'room'; $('index').hidden = to !== 'index'; $('matchup').hidden = $('lower').hidden = drafting;
+  $('setup').hidden = wantDuel; $('duelform').hidden = $('cards').hidden = !wantDuel;
   for (const id of TABS) $('tab' + id).setAttribute('aria-pressed', id === to);
   if (to === 'cup') return showCup();
   if (to === 'room') { unseen = 0; askClear(false); return showRoom(); }
+  if (to === 'index') { loadPool(); return showIndex(); }
   if (drafting) { loadPool(); if (draft) step(); else showDraft(); return; }
-  if (was === to) return;
+  if (was === to) { if (wantDuel) showPicks(); return; }
   // Put this game aside and pick the other one up where it was.
   if (was !== 'cup') kept[was] = was === 'duel' ? keepDuel() : {seed: game.seed, done, teams: match.map(t => t.spec)};
   if (wantDuel) { loadPool(); const k = kept.duel; if (k?.what?.picked.every(p => pool.byKey.has(p))) startDuel(k.seed, k.done, k.what); else startDuel(newSeed()); }
   else { const k = kept.play; if (k?.teams) { $('away').value = k.teams[0]; $('home').value = k.teams[1]; } startGame(k?.seed ?? newSeed(), k?.done || 0); }
 }
 const keepDuel = () => ({seed: game.seed, done, what: {picked: game.duel.picked, turns: game.duel.turns}});
-const TABS = ['play', 'draft', 'duel', 'cup', 'room'];
+const TABS = ['play', 'draft', 'duel', 'index', 'cup', 'room'];
 for (const id of TABS) $('tab' + id).addEventListener('click', () => tab(id));
 
 // ---- Player duels -------------------------------------------------------------------------
@@ -671,7 +708,7 @@ function startDuel(seed, from = 0, what = {picked, turns: +$('turns').value}) {
       outs: +(kind === OUT || kind === SO), outsBefore: 0, scored: 0, turn: direct ? i + 1 : (i >> 1) + 1});
   });
   const [a, b] = raw.odds; showOdds(a + b ? a / (a + b) * 100 : 50, '10,000 simulated duels');
-  picked.forEach((k, s) => { const p = pool.byKey.get(k); $('p' + s).value = `${p.name} ${p.year}`; });
+  showPicks();
   begin(from);
 }
 function hudDuel(p, fresh) {
@@ -696,11 +733,11 @@ function finalDuel() {
 }
 function listFor(s) {
   const words = $('p' + s).value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().split(/\s+/).filter(Boolean);
-  const hits = pool.filter(p => words.every(w => p.text.includes(w))).slice(0, 30);
-  $('l' + s).innerHTML = hits.map(p => `<li><button type="button" data-key="${esc(p.key)}">${esc(p.name)} ${p.year}<small>${esc(p.club)}, ${p.key[0] === 'b' ? 'batter' : 'pitcher'}. ${esc(p.line)}</small></button></li>`).join('') || '<li><button type="button" disabled>Nobody matches that</button></li>';
+  const hits = pool.all.filter(p => words.every(w => p.text.includes(w))).slice(0, 30);
+  $('l' + s).innerHTML = hits.map(p => `<li><button type="button" data-key="${esc(p.key)}">${esc(p.name)} ${p.year}<small>${esc(p.club)}, ${p.key[0] === 'b' ? 'batter' : 'pitcher'}. ${esc(p.line)}</small></button></li>`).join('') || '<li><button type="button" data-browse>Nobody matches that. Browse players</button></li>';
   $('l' + s).hidden = false;
 }
-function choosePlayer(s, key) { const p = pool.byKey.get(key); picked[s] = key; $('p' + s).value = `${p.name} ${p.year}`; $('l' + s).hidden = true; }
+function choosePlayer(s, key) { picked[s] = key; $('l' + s).hidden = true; showPicks(); }
 [0, 1].forEach(s => {
   const input = $('p' + s), list = $('l' + s), restore = () => { list.hidden = true; const p = pool.byKey.get(picked[s]); input.value = `${p.name} ${p.year}`; };
   input.addEventListener('focus', () => input.select());
@@ -710,7 +747,7 @@ function choosePlayer(s, key) { const p = pool.byKey.get(key); picked[s] = key; 
     if (e.key === 'Enter') { e.preventDefault(); const b = list.querySelector('[data-key]'); if (b) choosePlayer(s, b.dataset.key); }
     if (e.key === 'ArrowDown') { e.preventDefault(); list.querySelector('[data-key]')?.focus(); }
   });
-  list.addEventListener('click', e => { const b = e.target.closest('[data-key]'); if (b) { choosePlayer(s, b.dataset.key); input.focus(); } });
+  list.addEventListener('click', e => { if (e.target.closest('[data-browse]')) return browseFor(input.value); const b = e.target.closest('[data-key]'); if (b) { choosePlayer(s, b.dataset.key); input.focus(); } });
   list.addEventListener('mousedown', e => e.preventDefault());   // keep focus in the box until the click lands
   input.closest('.find').addEventListener('keydown', e => { if (e.key === 'Escape') { restore(); input.focus(); } });
   input.closest('.find').addEventListener('focusout', e => { 
@@ -719,9 +756,91 @@ function choosePlayer(s, key) { const p = pool.byKey.get(key); picked[s] = key; 
     if (typed) choosePlayer(s, typed.dataset.key); else restore();
   });
 });
-const freshDuel = () => { try { localStorage.setItem('platerunner-duel', JSON.stringify(picked)); } catch {} startDuel(newSeed()); };
+const rememberPicks = () => { try { localStorage.setItem('platerunner-duel', JSON.stringify(picked)); } catch {} };
+const freshDuel = () => { rememberPicks(); startDuel(newSeed());
+  if ($('cv').getBoundingClientRect().bottom > innerHeight) $('odds').scrollIntoView({behavior: still.matches ? 'auto' : 'smooth'}); };   // the cards can push the field off a phone
 $('duelform').addEventListener('submit', e => { e.preventDefault(); freshDuel(); });
 $('randomduel').addEventListener('click', () => { const best = pool.slice(0, pool.length / 3 | 0), any = () => best[Math.random() * best.length | 0]; const a = any(); let b = any(); while (b.id === a.id) b = any(); picked = [a.key, b.key]; freshDuel(); });
+
+// ---- Player cards and the index -----------------------------------------------------------
+const ROLES = {bat: 'hitters', SP: 'starting pitchers', RP: 'relief pitchers'}, SKILLS = {bat: ['Average', 'Power', 'Walks', 'Contact', 'Steals'], arm: ['Strikeouts', 'Control', 'Few homers', 'Few hits']};
+const seasonsOf = id => { if (!seasonsOf[id]) seasonsOf[id] = call('pr_seasons', ['string'], id); return seasonsOf[id]; };
+const clubOf = p => CLUBS[`${p.club} ${p.year}`] || (/^\dTM$/.test(p.club) ? `${p.club[0]} clubs` : p.club);
+const span = years => { const out = []; for (const y of years) { const last = out[out.length - 1]; if (last && y === last[1] + 1) last[1] = y; else out.push([y, y]); } return out.map(([a, b]) => a === b ? a : `${a}-${b}`).join(', '); };
+const yearsIn = () => [...new Set(pool.all.map(p => p.year))].sort((a, b) => a - b);
+const missing = () => `Nobody matches that. The game has the ${span(yearsIn())} seasons, and players with at least 100 plate appearances or batters faced.`;
+// Stats as [label, value], read from the season's counts and its stat line.
+function numbers(p, full) {
+  const [, , , , games, starts, saves, pa, n] = seasonsOf(p.id).find(s => s[0] === p.year && s[1] === p.role), hits = n[B1] + n[B2] + n[B3] + n[HR];
+  if (p.role === 'bat') { const [avg, obp, slg] = p.line.match(/\S*\/\S*\/\S*/)[0].split('/'), sb = p.line.match(/(\d+) SB/);
+    return [['AVG', avg], ['OBP', obp], ['SLG', slg], ['HR', n[HR]], ...(full ? [['G', games], ['PA', pa], ['H', hits], ['2B', n[B2]], ['3B', n[B3]]] : []), ['BB', n[BB]], ['SO', n[SO]], ['SB', sb ? sb[1] : 0]]; }
+  const ip = p.line.match(/(\S+) IP/)[1], outs = Math.floor(ip) * 3 + Math.round(ip % 1 * 10), era = p.line.match(/(\S+) ERA/);
+  return [['ERA', era ? era[1] : '-'], ['WHIP', outs ? ((hits + n[BB]) * 3 / outs).toFixed(2) : '-'], ['IP', ip], ['SO', n[SO]], ...(full ? [['G', games], ['GS', starts], ['H', hits]] : []), ['BB', n[BB]], ['HR', n[HR]], ['SV', saves]];
+}
+function card(key, full) {
+  const p = pool.byKey.get(key), season = seasonsOf(p.id).find(s => s[0] === p.year && s[1] === p.role), bat = p.role === 'bat';
+  const hand = {L: 'left', R: 'right', S: 'both ways'}[season[3]], at = bat ? p.places.filter(s => s !== 'DH' || p.places.length === 1).join('/') : p.role === 'SP' ? 'starter' : 'reliever';
+  return `<div class="card"><h3>${esc(p.name)} ${p.year}</h3><p>${esc(clubOf(p))}, ${at}. ${bat ? 'Bats' : 'Throws'} ${hand}.</p>
+    <dl class="nums">${numbers(p, full).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+    <ul class="bars">${SKILLS[bat ? 'bat' : 'arm'].map((s, i) => `<li><span>${s}</span><i style="--w:${season[9][i]}%"></i><b>${season[9][i]}</b></li>`).join('')}</ul></div>`;
+}
+const barNote = '<p class="note wide">Bars show how many regulars in the same role he beats, out of 100. They use what the simulation uses: up to three seasons, adjusted for era and ballpark.</p>';
+function showPicks() {   // the names in the boxes and the two cards under them
+  picked.forEach((k, s) => { const p = pool.byKey.get(k); $('p' + s).value = `${p.name} ${p.year}`; });
+  $('cards').innerHTML = picked.map(k => card(k)).join('') + barNote;
+}
+const stat = re => p => parseFloat((p.line.match(re) || [0, 0])[1]) || 0;
+// [label, value, digits, smaller is better, only for regulars]
+const SORTS = {
+  any: {worth: ['Best overall', p => p.worth]},
+  bat: {worth: ['Best overall', p => p.worth], hr: ['Home runs', stat(/(\d+) HR/), 0], avg: ['Batting average', stat(/(\S+)\/\S+\/\S+/), 3, false, true], obp: ['On-base', stat(/\S+\/(\S+)\/\S+/), 3, false, true], slg: ['Slugging', stat(/\S+\/\S+\/(\S+)/), 3, false, true], sb: ['Stolen bases', stat(/(\d+) SB/), 0]},
+  arm: {worth: ['Best overall', p => p.worth], so: ['Strikeouts', stat(/(\d+) SO/), 0], era: ['ERA', stat(/(\S+) ERA/), 2, true, true], ip: ['Innings', stat(/(\S+) IP/), 1]},
+};
+let look = {role: 'any', year: '', sort: 'worth', find: '', open: null, shown: 40};
+const family = () => look.role === 'any' ? 'any' : ['arm', 'SP', 'RP'].includes(look.role) ? 'arm' : 'bat';
+function showIndex() {
+  const options = (id, list, value) => { $(id).innerHTML = list.map(([v, t]) => `<option value="${v}">${t}</option>`).join(''); $(id).value = value; };
+  const sorts = SORTS[family()];
+  if (!sorts[look.sort] && look.sort !== 'new' && look.sort !== 'name') look.sort = 'worth';
+  options('irole', [['any', 'Everyone'], ['bat', 'All hitters'], ['C', 'Catchers'], ['1B', 'First base'], ['2B', 'Second base'], ['3B', 'Third base'], ['SS', 'Shortstops'], ['OF', 'Outfielders'], ['arm', 'All pitchers'], ['SP', 'Starters'], ['RP', 'Relievers']], look.role);
+  options('iyear', [['', 'All seasons'], ...yearsIn().reverse().map(y => [y, y])], look.year);
+  options('isort', [...Object.entries(sorts).map(([k, s]) => [k, s[0]]), ['new', 'Newest first'], ['name', 'Name']], look.sort);
+  if ($('ifind').value !== look.find) $('ifind').value = look.find;
+  picked.forEach((k, s) => { const p = pool.byKey.get(k); $('corner' + s).innerHTML = `<small>Player ${s ? 'two' : 'one'}</small>${esc(p.name)} ${p.year}`; });
+  const [, value, digits, least, regular] = sorts[look.sort] || sorts.worth;
+  const words = look.find.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().split(/\s+/).filter(Boolean);
+  const list = pool.all.filter(p => (look.role === 'any' || (look.role === 'arm' ? p.role !== 'bat' : look.role === 'bat' ? p.role === 'bat' : p.places.includes(look.role)))
+    && (!look.year || p.year === +look.year) && (!regular || p.regular) && words.every(w => p.text.includes(w)));
+  const last = p => p.name.replace(/ (Jr\.|Sr\.|II|III)$/, '').split(' ').pop() + ' ' + p.name;
+  if (look.sort === 'name') { const names = new Map(list.map(p => [p, last(p)])); const order = new Intl.Collator('en').compare; list.sort((a, b) => order(names.get(a), names.get(b)) || a.year - b.year); }
+  else if (look.sort === 'new') list.sort((a, b) => b.year - a.year || b.worth - a.worth);
+  else list.sort((a, b) => (least ? 1 : -1) * (value(a) - value(b)) || b.worth - a.worth);
+  $('icount').textContent = list.length ? `${list.length.toLocaleString('en')} player season${list.length > 1 ? 's' : ''}${regular ? ', regulars only' : ''}. ${look.sort === 'worth' || digits === undefined ? 'The number is runs per game better than an average player in that role.' : ''}` : '';
+  const show = v => digits === undefined ? signed(v) : digits === 3 ? v.toFixed(3).replace(/^0/, '') : v.toFixed(digits);
+  $('ilist').innerHTML = list.slice(0, look.shown).map(p => { const open = p.key === look.open;
+    return `<li><button type="button" data-row="${esc(p.key)}" aria-expanded="${open}"><span>${esc(p.name)} ${p.year}<small>${esc(clubOf(p))}, ${p.role === 'bat' ? p.places.filter(s => s !== 'DH' || p.places.length === 1).join('/') : p.role}. ${esc(p.line)}</small></span><span class="key">${show(value(p))}</span><span aria-hidden="true">${open ? '-' : '+'}</span></button>${open ? details(p) : ''}</li>`; }).join('') || `<li class="empty">${missing()}</li>`;
+  $('imore').hidden = list.length <= look.shown;
+}
+function details(p) {
+  const own = seasonsOf(p.id).filter(s => (s[1] === 'bat') === (p.role === 'bat')).map(s => pool.byKey.get(`${s[1] === 'bat' ? 'b' : 'p'}|${p.id}|${s[0]}`));
+  const heads = numbers(p, true).map(n => n[0]);
+  return `<div class="more">${card(p.key, true)}${own.length > 1 ? `<div class="scroll" tabindex="0" role="group" aria-label="Seasons in the game"><table><thead><tr><th>Season</th><th>Club</th>${heads.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${own.map(o => `<tr${o === p ? ' class="now"' : ''}><td>${o.year}</td><td>${esc(o.club)}</td>${numbers(o, true).map(n => `<td>${n[1]}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : ''}
+    <div class="row">${[0, 1].map(s => `<button type="button" data-side="${s}"${picked[s] === p.key ? ' disabled' : ''}>${picked[s] === p.key ? 'Is' : 'Make'} player ${s ? 'two' : 'one'}</button>`).join('')}</div>${barNote.replace(' wide', '').replace('regulars in the same role', ROLES[p.role])}</div>`;
+}
+const browse = change => { Object.assign(look, {shown: 40}, change); showIndex(); };
+$('ifind').addEventListener('input', () => browse({find: $('ifind').value}));
+$('irole').addEventListener('change', () => browse({role: $('irole').value}));
+$('iyear').addEventListener('change', () => browse({year: $('iyear').value}));
+$('isort').addEventListener('change', () => browse({sort: $('isort').value}));
+$('imore').addEventListener('click', () => { const at = look.shown; look.shown += 40; showIndex(); $('ilist').children[at]?.querySelector('button').focus(); });
+$('ilist').addEventListener('click', e => {
+  const row = e.target.closest('[data-row]'), side = e.target.closest('[data-side]');
+  if (row) { look.open = look.open === row.dataset.row ? null : row.dataset.row; showIndex(); $('ilist').querySelector(`[data-row="${CSS.escape(row.dataset.row)}"]`).focus(); }
+  if (side) { picked[+side.dataset.side] = look.open; rememberPicks(); showIndex(); $('ilist').querySelector('[data-side]:not(:disabled)')?.focus(); }
+});
+function browseFor(find) { look = {...look, role: 'any', year: '', open: null, shown: 40, find}; tab('index'); scrollTo(0, 0); $('ifind').focus(); }
+$('browse').addEventListener('click', () => browseFor(''));
+$('toduel').addEventListener('click', () => { tab('duel'); freshDuel(); });
 
 $('deal').addEventListener('submit', e => {
   e.preventDefault();
@@ -809,7 +928,7 @@ function watchCup(i) {
   const s = cup.series[i], {home, specs} = cupSpecs(i), n = s.games.length;
   if (!game.duel && !game.cup) kept.play = {seed: game.seed, done, teams: match.map(t => t.spec)};
   else if (game.duel) kept.duel = keepDuel();
-  $('cup').hidden = true; $('matchup').hidden = $('lower').hidden = false; $('setup').hidden = $('duelform').hidden = true; drafting = false;
+  $('cup').hidden = true; $('matchup').hidden = $('lower').hidden = false; $('setup').hidden = $('duelform').hidden = $('cards').hidden = $('index').hidden = true; drafting = false;
   startGame(s.seeds[n], 0, specs, {i, n, home});
   $('cupline').textContent = `${roundName(roundOf(i)).replace(/s$/, '')}${cup.len > 1 ? `, game ${n + 1} of ${cup.len}. ${n ? standing(s) : 'Series opener'}` : ''}`;
 }

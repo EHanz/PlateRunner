@@ -38,6 +38,10 @@ The **Player duel** tab is the terminal's `duel` command with pictures. A batter
 and a pitcher face each other; two batters or two pitchers take turns against
 average opposition. Every result is worth runs, and the higher total wins.
 
+The **Players** tab lists every player season with at least 100 plate appearances
+or batters faced. Search, filter and sort it, open a player to see his stats and
+seasons, and send him into a duel. The duel screen shows a card for each player.
+
 The **Playoffs** tab runs a bracket of two, four or eight teams in series of up to
 seven games. Enter any club or your drafted team, watch the games you care about
 and simulate the rest.
