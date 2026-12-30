@@ -206,6 +206,12 @@ static void testShippedData() {
         for (double r : p.ratio) CHECK(std::isfinite(r) && r >= 0);
     CHECK(db.find("Bob Gibson 1968").kind == Kind::Pitcher);
     CHECK(db.find("Nolan Ryan 1973", Kind::Pitcher).team == "CAL");
+    // Stars from other seasons are measured against their whole league and
+    // never make up a club.
+    CHECK(db.find("Mickey Mantle 1956").counts[HR] == 52);
+    CHECK(!db.find("Mickey Mantle 1956").wholeSeason && db.find("Aaron Judge 2024").wholeSeason);
+    CHECK(near(db.find("Mickey Mantle 1956").leagueRates[HR], 1075.0 / 48000, 0.002));
+    CHECK(throws([&] { loadTeam(db, "NYY 1956"); }) && loadTeam(db, "NYY").name == "NYY 2024");
     CHECK(db.find("Rickey Henderson 1985").team == "NYY");
     CHECK(loadTeam(db, "CIN 1975").batters.size() == 9 && loadTeam(db, "KCR 1985").batters.size() == 9);
     const Team legends = loadTeam(db, "teams/legends.txt"), moderns = loadTeam(db, "teams/moderns.txt");

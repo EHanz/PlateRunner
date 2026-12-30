@@ -768,7 +768,8 @@ const seasonsOf = id => { if (!seasonsOf[id]) seasonsOf[id] = call('pr_seasons',
 const clubOf = p => CLUBS[`${p.club} ${p.year}`] || (/^\dTM$/.test(p.club) ? `${p.club[0]} clubs` : p.club);
 const span = years => { const out = []; for (const y of years) { const last = out[out.length - 1]; if (last && y === last[1] + 1) last[1] = y; else out.push([y, y]); } return out.map(([a, b]) => a === b ? a : `${a}-${b}`).join(', '); };
 const yearsIn = () => [...new Set(pool.all.map(p => p.year))].sort((a, b) => a - b);
-const missing = () => `Nobody matches that. The game has the ${span(yearsIn())} seasons, and players with at least 100 plate appearances or batters faced.`;
+const wholeYears = () => [...new Set(Object.keys(strength).map(c => +c.slice(-4)))].sort((a, b) => a - b);
+const missing = () => `Nobody matches that. The game has the careers of about 1,600 stars, plus everyone from ${span(wholeYears())}. Seasons need at least 100 plate appearances or batters faced.`;
 // Stats as [label, value], read from the season's counts and its stat line.
 function numbers(p, full) {
   const [, , , , games, starts, saves, pa, n] = seasonsOf(p.id).find(s => s[0] === p.year && s[1] === p.role), hits = n[B1] + n[B2] + n[B3] + n[HR];
@@ -1111,7 +1112,7 @@ function start(state) {
     engine = e;
     for (const dir of ['data', 'teams']) e.FS.mkdir(dir);
     for (const el of document.querySelectorAll('script[data-file]')) e.FS.writeFile(el.dataset.file, el.textContent.trimStart());
-    const clubs = call('pr_clubs', []).map(([spec, name, worth]) => { CLUBS[spec] = name; strength[spec] = worth; return spec; }), years = [...new Set(clubs.map(c => c.slice(-4)))].sort().reverse();
+    const clubs = call('pr_clubs', []).map(([spec, name, worth]) => { CLUBS[spec] = name; if (worth !== null) strength[spec] = worth; return spec; }).filter(c => c in strength), years = [...new Set(clubs.map(c => c.slice(-4)))].sort().reverse();
     const options = `<optgroup label="All-time teams">${Object.keys(SAMPLES).map(k => `<option value="${k}">${SAMPLES[k][0]}</option>`).join('')}</optgroup>` + years.map(y =>
       `<optgroup label="${y}">${clubs.filter(c => c.endsWith(y)).map(team).sort((a, b) => a.name.localeCompare(b.name)).map(t => `<option value="${esc(t.spec)}">${esc(t.name)}</option>`).join('')}</optgroup>`).join('');
     openRoom(old.trophies);   // before anything that could fail or earn a trophy

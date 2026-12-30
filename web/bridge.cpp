@@ -84,7 +84,7 @@ std::vector<int> grades(const Player& p) {
     static const auto regulars = [] {
         std::map<std::string, std::vector<std::vector<double>>> all;
         for (const Player& q : db().players()) {
-            if (!isRegular(q)) continue;
+            if (!isRegular(q) || !q.wholeSeason) continue;  // stars alone would set the bar too high
             const std::vector<double> s = skills(q);
             auto& columns = all[roleOf(q)];
             columns.resize(s.size());
@@ -121,25 +121,26 @@ const char* answer(F f) {
 extern "C" {
 
 // Clubs with enough players to field a side: [["NYY 1927", "New York Yankees",
-// strength], ...]. Strength is runs per game above average, for seeding.
+// strength], ...]. Strength is runs per game above average, for seeding, or null
+// for a club that has a name here but not enough players.
 EMSCRIPTEN_KEEPALIVE const char* pr_clubs() {
     return answer([] {
         std::map<std::string, std::string> seen;
+        std::set<int> whole;  // seasons with every player
         for (const Player& p : db().players()) {
             if (isTotalRow(p.team)) continue;  // traded players, not a club
+            if (p.wholeSeason) whole.insert(p.year);
             std::string& name = seen[p.team + " " + std::to_string(p.year)];
             if (name.empty()) name = db().club(p.team, p.year).name;
         }
         std::string out = "[";
         for (const auto& entry : seen) {
-            double strength = 0;
-            try {
-                const Team team = loadTeam(db(), entry.first);
-                strength = worth(team);
+            std::string strength = "null";
+            if (whole.count(std::stoi(entry.first.substr(entry.first.size() - 4)))) try {
+                strength = std::to_string(worth(loadTeam(db(), entry.first)));
             } catch (const std::runtime_error&) {
-                continue;
             }
-            out += (out.size() > 1 ? ",[" : "[") + quote(entry.first) + "," + quote(entry.second) + "," + std::to_string(strength) + "]";
+            out += (out.size() > 1 ? ",[" : "[") + quote(entry.first) + "," + quote(entry.second) + "," + strength + "]";
         }
         return out + "]";
     });

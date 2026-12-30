@@ -178,7 +178,7 @@ std::array<int, 9> assignPositions(const Database& db, const std::vector<const P
         const Player& p = *players[i];
         double worth[9], fielded = 0;
         for (int s = 0; s < 8; ++s) {
-            worth[s] = db.gamesAt(p, kSlots[s], code);
+            worth[s] = s > 5 ? worth[5] : db.gamesAt(p, kSlots[s], code);  // three outfielders
             if (s < 6) fielded += worth[s];
         }
         // For a traded player, count only the part of the season spent here.
@@ -187,9 +187,13 @@ std::array<int, 9> assignPositions(const Database& db, const std::vector<const P
         for (int s = 0; s < 8; ++s)
             if (worth[s] >= 15) worth[s] = pa * (0.5 + 0.5 * worth[s] / fielded);
         worth[8] = pa * 0.5;  // anyone can DH, but regulars belong in the field
+        int fits[9], count = 0;  // most players fit only one or two slots
+        for (int s = 0; s < 9; ++s)
+            if (worth[s] > 0) fits[count++] = s;
         for (int mask = kFull - 1; mask >= 0; --mask) {
-            for (int s = 0; s < 9; ++s) {
-                if (!(mask >> s & 1) || worth[s] <= 0) continue;
+            for (int f = 0; f < count; ++f) {
+                const int s = fits[f];
+                if (!(mask >> s & 1)) continue;
                 const double before = best[mask ^ (1 << s)];
                 if (before >= 0 && before + worth[s] > best[mask]) {
                     best[mask] = before + worth[s];
@@ -292,9 +296,10 @@ Team loadTeam(const Database& db, const std::string& spec) {
     int latest = year;
     if (!year)
         for (const Player& p : db.players())
-            if (!isTotalRow(p.team) && fold(p.team) == code) latest = std::max(latest, p.year);
-    for (const Player& p : db.players()) {
-        if (p.year != latest) continue;
+            if (p.wholeSeason && !isTotalRow(p.team) && fold(p.team) == code) latest = std::max(latest, p.year);
+    for (size_t i : db.season(latest)) {
+        const Player& p = db.players()[i];
+        if (!p.wholeSeason) continue;
         if (isTotalRow(p.team) || fold(p.team) != code) {
             // Traded during the season: he counts if he played regularly here.
             if (p.kind == Kind::Batter && isTotalRow(p.team)) traded.push_back(&p);
@@ -303,6 +308,10 @@ Team loadTeam(const Database& db, const std::string& spec) {
         if (p.kind == Kind::Batter) bats.push_back(&p);
         else (p.starts * 2 >= p.games ? starters : relievers).push_back(&p);
     }
+    if (bats.empty() && std::any_of(db.players().begin(), db.players().end(), [&](const Player& p) {
+            return !p.wholeSeason && fold(p.team) == code && (!year || p.year == year);
+        }))
+        throw std::runtime_error("only the stars of '" + spec + "' are loaded, not the whole club; name them in a team file");
     if (bats.size() < 9 || starters.empty())
         throw std::runtime_error("'" + spec + "' is not a team file or a loaded team like 'NYY 2024'");
     auto busier = [](const Player* a, const Player* b) { return a->pa > b->pa; };

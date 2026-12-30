@@ -57,7 +57,16 @@ the stats, the teams or `web/page.html`, rebuild it with `make web`, which needs
 ## Adding stats from baseball-reference.com
 
 The 1927, 1968, 1975, 1985, 2000 and 2024 seasons are included, each with the
-two seasons before it. To add another:
+two seasons before it. Clubs can be picked from those seasons.
+
+The `data/careers-*.csv` files add the careers of about 1,600 stars from every
+other season back to 1871, for duels, drafts and team files: Hall of Famers,
+MVPs, Cy Young winners, Rookies of the Year, players with two or more All-Star
+seasons, and the best from before the first All-Star Game. They hold seasons of
+at least 100 plate appearances or batters faced, and each league's real totals,
+so that a star is still compared with his whole league.
+
+To add another full season:
 
 1. Open that season's **Standard Batting** or **Standard Pitching** page.
 2. Above the player table choose *Share & Export > Get table as CSV*.
