@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>PlateRunner</title>
-<meta name="claude:search" content="A retro pixel-art baseball game that simulates real teams from the 1920s to 2024 against each other. Pick an away and a home club, see the win odds, and watch the game play out at bat by at bat on an 8-bit field with a live line score, play log and box score. Or draft your own team player by player, against the computer or a friend, or send two players into a one-on-one duel. An old-school console style baseball simulator.">
+<meta name="claude:search" content="A retro pixel-art baseball game that simulates real teams from the 1920s to 2024 against each other. Pick an away and a home club, see the win odds, and watch the game play out at bat by at bat on an 8-bit field with a live line score, play log and box score. Or draft your own team player by player, against the computer or a friend, or send two players into a one-on-one duel, or run a playoff bracket of the best clubs. An old-school console style baseball simulator.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap">
 <style>
@@ -63,9 +63,22 @@ tr.up{background:#ffd23e;color:var(--ink)}tr.up small{color:var(--ink)}
 [hidden]{display:none!important}
 .tabs{margin-bottom:14px}
 input{height:46px;width:100%;font:21px VT323,"Courier New",monospace;color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:0;padding:0 8px}
-#deal{grid-template-columns:repeat(2,minmax(0,1fr))}
-#turn{font:15px/1.5 "Press Start 2P","Courier New",monospace;color:#fff;padding:12px;margin:0}
+#deal,#cupform{grid-template-columns:repeat(2,minmax(0,1fr))}
+.banner,#turn{font:15px/1.5 "Press Start 2P","Courier New",monospace;color:#fff;padding:12px;margin:0}
 #news{margin:8px 0;min-height:1.25em}
+.banner{background:var(--ink);margin-bottom:12px}
+#bracket{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:14px;margin-top:14px}
+#bracket section{display:flex;flex-direction:column;gap:10px}
+#bracket section div.ties{flex:1;display:flex;flex-direction:column;justify-content:space-around;gap:12px}
+#bracket h3{font:12px/1.4 "Press Start 2P","Courier New",monospace;margin:0}
+.tie{border:3px solid var(--ink);background:#fff}
+.tie p{display:flex;gap:7px;align-items:center;margin:0;padding:5px 7px;line-height:1.1}
+.tie p+p{border-top:2px solid var(--edge)}
+.tie p i{flex:none;width:14px;height:14px}
+.tie p span{flex:1}.tie p b{font-size:26px;line-height:1}
+.tie p.me{background:#ffe37a}.tie p.lost{color:#6a7688;text-decoration:line-through}.tie p.lost b{text-decoration:none}
+.tie small{display:block;padding:4px 7px;font-size:18px;color:#46566c;border-top:2px solid var(--edge)}
+.tie .row{padding:6px;gap:6px;border-top:2px solid var(--edge)}.tie button{box-shadow:none;font-size:12px;padding:6px 9px;min-height:44px}
 .rosters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
 .rosters h3{font:12px/1.4 "Press Start 2P","Courier New",monospace;color:#fff;margin:0;padding:8px;overflow-wrap:anywhere}
 .rosters ul{list-style:none;margin:0;padding:4px 8px;background:#fff;border:3px solid var(--ink)}
@@ -86,13 +99,13 @@ input{height:46px;width:100%;font:21px VT323,"Courier New",monospace;color:var(-
 .find ul button:hover,.find ul button:focus{background:#ffd23e}
 .find small{display:block;font-size:18px;color:#46566c}
 #duelbox{grid-column:1/-1}
-@media(max-width:640px){#deal{grid-template-columns:minmax(0,1fr)}.rosters{gap:8px}.rosters ul{padding:4px}.rosters li{font-size:18px;gap:4px}#pool li{grid-template-columns:minmax(0,1fr) auto auto;gap:7px;padding:6px}#pool button{padding:6px}#pool .worth{font-size:22px}.lower>div{grid-template-columns:minmax(0,1fr)}form{grid-template-columns:minmax(0,1fr)}form>button{justify-self:start}.console{padding:10px 10px 22px}.tv{padding:6px}button{padding-inline:10px;font-size:12px}}
+@media(max-width:640px){#bracket{grid-auto-flow:row;grid-auto-columns:auto}#deal,#cupform{grid-template-columns:minmax(0,1fr)}.rosters{gap:8px}.rosters ul{padding:4px}.rosters li{font-size:18px;gap:4px}#pool li{grid-template-columns:minmax(0,1fr) auto auto;gap:7px;padding:6px}#pool button{padding:6px}#pool .worth{font-size:22px}.lower>div{grid-template-columns:minmax(0,1fr)}form{grid-template-columns:minmax(0,1fr)}form>button{justify-self:start}.console{padding:10px 10px 22px}.tv{padding:6px}button{padding-inline:10px;font-size:12px}}
 </style>
 </head>
 <body>
-<header><h1>PlateRunner</h1><p>Real players, real season stats, any era. Pick two teams, draft your own, or duel one on one.</p></header>
+<header><h1>PlateRunner</h1><p>Real players, real season stats, any era. Play a matchup, draft a team, duel one on one or chase a title.</p></header>
 <main><div class="console">
-<div class="row tabs"><button id="tabplay" aria-pressed="true">Matchup</button><button id="tabdraft" aria-pressed="false">Draft teams</button><button id="tabduel" aria-pressed="false">Player duel</button></div>
+<div class="row tabs"><button id="tabplay" aria-pressed="true">Matchup</button><button id="tabdraft" aria-pressed="false">Draft teams</button><button id="tabduel" aria-pressed="false">Player duel</button><button id="tabcup" aria-pressed="false">Playoffs</button></div>
 <div id="draft" hidden>
   <form id="deal">
     <label for="foe">Opponent<select id="foe"><option value="cpu">The computer</option><option value="friend">A friend, same screen</option></select></label>
@@ -115,7 +128,23 @@ input{height:46px;width:100%;font:21px VT323,"Courier New",monospace;color:var(-
     <div class="row" id="ready" hidden><button class="go" id="playdraft">Play ball</button></div>
   </div>
 </div>
+<div id="cup" hidden>
+  <form id="cupform">
+    <label for="mine">Your team<select id="mine"></select></label>
+    <label for="field">Opponents<select id="field"><option value="best">The best clubs of every era</option><option value="random">Random clubs</option></select></label>
+    <label for="size">Bracket<select id="size"><option value="8">8 teams</option><option value="4">4 teams</option><option value="2">One series</option></select></label>
+    <label for="len">Each series<select id="len"><option value="7">Best of 7</option><option value="5">Best of 5</option><option value="3">Best of 3</option><option value="1">Single game</option></select></label>
+    <div class="row start"><button class="go">Start playoffs</button></div>
+  </form>
+  <div id="cuproom" hidden>
+    <p id="cupnews" class="banner" aria-live="polite"></p>
+    <div class="row"><button id="simround">Sim this round</button><button id="simall">Sim everything</button><button id="newcup">New playoffs</button></div>
+    <div id="bracket"></div>
+    <p class="note">Teams are seeded by strength. The better seed is at home for games 1, 2, 6 and 7 of a best of 7.</p>
+  </div>
+</div>
 <div id="matchup">
+<p id="cupline" class="banner" hidden></p>
 <form id="setup">
   <label for="away">Away<select id="away"></select></label>
   <button type="button" id="swap">Swap</button>
@@ -135,7 +164,7 @@ input{height:46px;width:100%;font:21px VT323,"Courier New",monospace;color:var(-
   <div class="view"><canvas id="cv" width="320" height="180" role="img" aria-label="Pixel art view of the game"></canvas><div id="shout"></div></div>
   <div id="call" aria-live="off">Warming up...</div>
 </div>
-<div class="row pad"><button id="pause">Pause</button><button id="speed" aria-label="Game speed">Speed 1x</button><button id="skip">Skip to end</button><button id="sound" aria-pressed="false">Sound off</button></div>
+<div class="row pad"><button id="pause">Pause</button><button id="speed" aria-label="Game speed">Speed 1x</button><button id="skip">Skip to end</button><button id="nextgame" class="go" hidden>Next game</button><button id="tobracket" hidden>Bracket</button><button id="sound" aria-pressed="false">Sound off</button></div>
 </div>
 </div></main>
 <section class="lower" id="lower"><div>
@@ -405,6 +434,7 @@ function final() {
   hud(p); shout('Final'); drawField(won, [1, 2, 3].map(b => ({from: b, to: b})), null, -1);
   const s = stars[0];
   say(`${match[won].name} win ${p.runs[won]}-${p.runs[1 - won]}.`, `Star of the game: ${s.name}, ${s.h} for ${s.ab}${s.hr ? `, ${s.hr} HR` : ''}${s.rbi ? `, ${s.rbi} RBI` : ''}${series(won)}`);
+  if (game.cup) cupFinal();
 }
 
 // ---- Running the game -----------------------------------------------------------
@@ -424,16 +454,17 @@ function begin(from) {
   tables(done); hud(game.plays[Math.max(0, done - 1)], !done); $('log').scrollTop = 1e6;
   scenes = []; begun = false; clock = 0;
 }
-function startGame(seed, from = 0) {
-  match = [team($('away').value), team($('home').value)];
+function startGame(seed, from = 0, specs = [$('away').value, $('home').value], cupGame = null) {
+  match = specs.map(team);
   if (match[0].code === match[1].code) match = match.map(t => ({...t, code: t.spec.includes(' ') && match[0].spec !== match[1].spec ? `${t.code}'${t.spec.slice(-2)}` : t.code}));
   const raw = call('pr_game', ['string', 'string', 'number'], match[0].spec, match[1].spec, seed);
-  game = {seed, teams: raw.teams, plays: []};
+  game = {seed, teams: raw.teams, plays: [], cup: cupGame};
   for (const [kind, inning, side, player, pitcher, a, b, c, outs, r0, r1] of raw.plays) {
     const last = game.plays[game.plays.length - 1], same = last && last.side === side && last.inning === inning, runsBefore = last ? last.runs : [0, 0];
     game.plays.push({kind, inning, side, player, pitcher, bases: [a, b, c], outs, runs: [r0, r1], runsBefore, scored: r0 + r1 - runsBefore[0] - runsBefore[1],
       before: same ? last.bases : [-1, -1, -1], outsBefore: same ? last.outs : 0});
   }
+  $('cupline').hidden = $('tobracket').hidden = !cupGame; $('nextgame').hidden = true;
   const away = call('pr_odds', ['string', 'string', 'number'], match[0].spec, match[1].spec, 2000) * 100;
   showOdds(away, '2,000 simulated games');
   begin(from);
@@ -567,19 +598,21 @@ function series(won) {   // running score between the two drafted teams
 function tab(to) {
   if (!engine) return;
   clearTimeout(timer);
-  const wasDuel = !!game.duel, wantDuel = to === 'duel';
-  mode = to; drafting = to === 'draft';
-  $('draft').hidden = !drafting; $('matchup').hidden = $('lower').hidden = drafting;
+  const was = game.duel ? 'duel' : game.cup ? 'cup' : 'play', wantDuel = to === 'duel';
+  mode = to; drafting = to === 'draft' || to === 'cup';   // these cover the screen, so the game waits
+  $('draft').hidden = to !== 'draft'; $('cup').hidden = to !== 'cup'; $('matchup').hidden = $('lower').hidden = drafting;
   $('setup').hidden = wantDuel; $('duelform').hidden = !wantDuel;
-  for (const id of ['play', 'draft', 'duel']) $('tab' + id).setAttribute('aria-pressed', id === to);
+  for (const id of TABS) $('tab' + id).setAttribute('aria-pressed', id === to);
+  if (to === 'cup') return showCup();
   if (drafting) { loadPool(); if (draft) step(); else showDraft(); return; }
-  if (wasDuel === wantDuel) return;
+  if (was === to) return;
   // Put this game aside and pick the other one up where it was.
-  kept[wasDuel ? 'duel' : 'play'] = {seed: game.seed, done, teams: match.map(t => t.spec)};
+  if (was !== 'cup') kept[was] = {seed: game.seed, done, teams: match.map(t => t.spec)};
   if (wantDuel) { loadPool(); startDuel(kept.duel?.seed ?? newSeed(), kept.duel?.done || 0); }
   else { const k = kept.play; if (k?.teams) { $('away').value = k.teams[0]; $('home').value = k.teams[1]; } startGame(k?.seed ?? newSeed(), k?.done || 0); }
 }
-for (const id of ['play', 'draft', 'duel']) $('tab' + id).addEventListener('click', () => tab(id));
+const TABS = ['play', 'draft', 'duel', 'cup'];
+for (const id of TABS) $('tab' + id).addEventListener('click', () => tab(id));
 
 // ---- Player duels -------------------------------------------------------------------------
 const query = key => { const [kind, id, year] = key.split('|'); return `${kind === 'b' ? 'bat' : 'pit'}:id:${id} ${year}`; };
@@ -587,6 +620,7 @@ const surname = name => name.replace(/ (Jr\.|Sr\.|II|III)$/, '').split(' ').pop(
 const alike = (a, b) => [1, 3, 5].reduce((n, i) => n + Math.abs(parseInt(a.slice(i, i + 2), 16) - parseInt(b.slice(i, i + 2), 16)), 0) < 120;
 const worthText = p => `${signed(p.gain)} runs`;
 function startDuel(seed, from = 0) {
+  $('cupline').hidden = $('tobracket').hidden = $('nextgame').hidden = true;
   const chosen = picked.map(k => pool.byKey.get(k)), turns = +$('turns').value;
   const raw = call('pr_duel', ['string', 'string', 'number', 'number'], query(picked[0]), query(picked[1]), turns, seed);
   const bats = picked.map(k => k[0] === 'b'), direct = bats[0] !== bats[1];
@@ -674,11 +708,115 @@ $('undo').addEventListener('click', () => { while (draft.picks.length && draft.p
 $('quit').addEventListener('click', () => { clearTimeout(timer); draft = null; showDraft(); });
 $('playdraft').addEventListener('click', () => { saveDraft(); $('away').value = DRAFTED[1]; $('home').value = DRAFTED[0]; kept.play = null; tab('play'); fresh(); });
 
+// ---- Playoffs -----------------------------------------------------------------------------
+// Series are numbered round by round: with 8 teams 0-3, then 4-5, then 6.
+const strength = {};
+let cup = null;
+const winsNeeded = () => (cup.len + 1) / 2, seriesCount = () => cup.teams.length - 1;
+const HOME = {1: 'H', 3: 'HAH', 5: 'HHAAH', 7: 'HHAAAHH'};   // H: the better seed hosts
+function roundOf(i) { let r = 0, n = cup.teams.length / 2; while (i >= n) { i -= n; n /= 2; r++; } return r; }
+const roundCount = () => Math.log2(cup.teams.length);
+const roundName = r => ['Final', 'Semifinals', 'Quarterfinals'][roundCount() - 1 - r];
+const tieWins = s => [0, 1].map(k => s.games.filter(g => g.won === k).length);
+const tieOver = s => tieWins(s).some(w => w === winsNeeded());
+const tieReady = s => s.teams.every(t => t !== null) && !tieOver(s);
+const tieWinner = s => s.teams[tieWins(s)[0] === winsNeeded() ? 0 : 1];
+const cupTeam = t => cup.teams[t];
+
+function newCup(mine, size, len, field) {
+  const start = {spec: mine, worth: call('pr_strength', ['string'], mine)}, teams = [start];
+  if (mine.startsWith('teams/')) {   // keep a copy, so that a later draft cannot change this team
+    const t = team(mine);
+    Object.assign(start, {spec: 'teams/cup.txt', sample: [t.name, t.code, t.color], file: engine.FS.readFile(mine, {encoding: 'utf8'})});
+  }
+  const clubs = Object.keys(strength).filter(c => c !== mine), used = new Set();
+  const add = spec => { used.add(spec.split(' ')[0]); teams.push({spec, worth: strength[spec]}); };
+  if (field === 'best') {
+    // The strongest from each era in turn, one season per club.
+    const eras = [[1998, 2000], [1925, 1927], [2022, 2024], [1966, 1968]].sort(() => Math.random() - .5);
+    clubs.sort((a, b) => strength[b] - strength[a]); used.add(mine.split(' ')[0]);
+    for (let n = 0; teams.length < size && n < 40; n++) { const [lo, hi] = eras[n % 4], c = clubs.find(c => +c.slice(-4) >= lo && +c.slice(-4) <= hi && !used.has(c.split(' ')[0])); if (c) add(c); }
+  }
+  while (teams.length < size) { const [c] = clubs.splice(Math.random() * clubs.length | 0, 1); if (!teams.some(t => t.spec === c)) add(c); }
+  teams.sort((a, b) => b.worth - a.worth);
+  const pairs = {2: [[0, 1]], 4: [[0, 3], [1, 2]], 8: [[0, 7], [3, 4], [2, 5], [1, 6]]}[size];
+  cup = {len, mine: teams.indexOf(start), teams, series: Array.from({length: size - 1}, (_, i) => ({teams: pairs[i] || [null, null], games: [], seeds: Array.from({length: len}, newSeed)}))};
+  useCup();
+}
+function useCup() {
+  const own = cup.teams.find(t => t.file);
+  if (own) { engine.FS.writeFile(own.spec, own.file); SAMPLES[own.spec] = own.sample; }
+}
+function cupSpecs(i) {   // [away, home] for the next game of series i, and which of its teams is home
+  const s = cup.series[i], better = s.teams[0] < s.teams[1] ? 0 : 1, home = HOME[cup.len][s.games.length] === 'H' ? better : 1 - better;
+  return {home, specs: [cupTeam(s.teams[1 - home]).spec, cupTeam(s.teams[home]).spec]};
+}
+function recordCup(i, home, runs) {
+  const s = cup.series[i], homeWon = runs[1] > runs[0];
+  s.games.push({won: homeWon ? home : 1 - home, runs: home ? runs : [runs[1], runs[0]]});   // runs in the order of s.teams
+  if (tieOver(s) && i < seriesCount() - 1) { const next = cup.series[cup.teams.length / 2 + (i >> 1)]; next.teams = next.teams.slice(); next.teams[i % 2] = tieWinner(s); }
+  try { localStorage.setItem('platerunner-cup', JSON.stringify(cup)); } catch {}
+}
+function simCup(i) {
+  const s = cup.series[i], {home, specs} = cupSpecs(i);
+  const plays = call('pr_game', ['string', 'string', 'number'], specs[0], specs[1], s.seeds[s.games.length]).plays;
+  recordCup(i, home, plays[plays.length - 1].slice(-2));
+}
+const simSeries = i => { while (tieReady(cup.series[i])) simCup(i); };
+function standing(s) {
+  const [a, b] = tieWins(s), names = s.teams.map(t => team(cupTeam(t).spec).name);
+  if (tieOver(s)) return cup.len === 1 ? `${names[a > b ? 0 : 1]} win` : `${names[a > b ? 0 : 1]} win the series ${Math.max(a, b)}-${Math.min(a, b)}`;
+  return a === b ? `Series tied ${a}-${b}` : `${names[a > b ? 0 : 1]} lead ${Math.max(a, b)}-${Math.min(a, b)}`;
+}
+function watchCup(i) {
+  const s = cup.series[i], {home, specs} = cupSpecs(i), n = s.games.length;
+  if (!game.duel && !game.cup) kept.play = {seed: game.seed, done, teams: match.map(t => t.spec)};
+  else if (game.duel) kept.duel = {seed: game.seed, done};
+  $('cup').hidden = true; $('matchup').hidden = $('lower').hidden = false; $('setup').hidden = $('duelform').hidden = true; drafting = false;
+  startGame(s.seeds[n], 0, specs, {i, n, home});
+  $('cupline').textContent = `${roundName(roundOf(i)).replace(/s$/, '')}${cup.len > 1 ? `, game ${n + 1} of ${cup.len}. ${n ? standing(s) : 'Series opener'}` : ''}`;
+}
+function cupFinal() {
+  const {i, n, home} = game.cup, s = cup?.series[i];
+  if (!s || s.seeds[n] !== game.seed) return;   // from an older bracket
+  if (s.games.length === n) recordCup(i, home, game.plays[game.plays.length - 1].runs);
+  $('cupline').textContent = i === seriesCount() - 1 && tieOver(s) ? `${team(cupTeam(tieWinner(s)).spec).name} are champions!` : `${standing(s)}.`;
+  $('nextgame').hidden = !tieReady(s) || s.games.length !== n + 1;
+}
+function showCup() {
+  $('cupform').hidden = !!cup; $('cuproom').hidden = !cup;
+  if (!cup) {
+    const old = $('mine').value; $('mine').innerHTML = $('home').innerHTML;
+    $('mine').value = old || (drafted ? DRAFTED[0] : 'teams/moderns.txt'); if ($('mine').selectedIndex < 0) $('mine').selectedIndex = 0;
+    return;
+  }
+  const last = cup.series[seriesCount() - 1], over = tieOver(last), open = cup.series.findIndex(tieReady), mine = team(cupTeam(cup.mine).spec).name;
+  const out = cup.series.find(s => s.teams.includes(cup.mine) && tieOver(s) && tieWinner(s) !== cup.mine);
+  $('cupnews').textContent = over ? `${team(cupTeam(tieWinner(last)).spec).name} are champions!` : out ? `${mine} are out. Who takes the title?` : `${roundName(roundOf(open))}: ${mine} are the No. ${cup.mine + 1} seed`;
+  $('simround').disabled = $('simall').disabled = over;
+  $('bracket').innerHTML = Array.from({length: roundCount()}, (_, r) => `<section><h3>${roundName(r)}</h3><div class="ties">${cup.series.map((s, i) => roundOf(i) !== r ? '' : (() => {
+    const wins = tieWins(s), done = tieOver(s);
+    return `<div class="tie">${s.teams.map((t, k) => { if (t === null) return '<p><span>To be decided</span></p>'; const c = team(cupTeam(t).spec);
+      return `<p class="${t === cup.mine ? 'me' : ''} ${done && tieWinner(s) !== t ? 'lost' : ''}"><i style="background:${c.color}"></i><span>${t + 1}. ${esc(c.name)}</span><b>${wins[k]}</b></p>`; }).join('')}${
+      s.games.length ? `<small>${s.games.map(g => g.runs.join('-')).join(', ')}</small>` : ''}${
+      tieReady(s) ? `<div class="row"><button type="button" class="go" data-watch="${i}">Watch${cup.len > 1 ? ` game ${s.games.length + 1}` : ''}</button><button type="button" data-sim="${i}">Sim${cup.len > 1 ? ' series' : ''}</button></div>` : ''}</div>`; })()).join('')}</div></section>`).join('');
+}
+$('cupform').addEventListener('submit', e => { e.preventDefault(); newCup($('mine').value, +$('size').value, +$('len').value, $('field').value); showCup(); });
+$('bracket').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.watch) watchCup(+b.dataset.watch); else { simSeries(+b.dataset.sim); showCup(); }
+});
+$('simround').addEventListener('click', () => { const r = roundOf(cup.series.findIndex(tieReady)); cup.series.forEach((s, i) => { if (roundOf(i) === r) simSeries(i); }); showCup(); });
+$('simall').addEventListener('click', () => { cup.series.forEach((s, i) => simSeries(i)); showCup(); });
+$('newcup').addEventListener('click', () => { cup = null; try { localStorage.removeItem('platerunner-cup'); } catch {} showCup(); });
+$('tobracket').addEventListener('click', () => tab('cup'));
+$('nextgame').addEventListener('click', () => watchCup(game.cup.i));
+
 const fresh = () => { save(); startGame(newSeed()); };
 $('setup').addEventListener('submit', e => { e.preventDefault(); fresh(); });
 $('swap').addEventListener('click', () => { const a = $('away').value; $('away').value = $('home').value; $('home').value = a; fresh(); });
 $('random').addEventListener('click', () => { for (const id of ['away', 'home']) $(id).selectedIndex = Math.random() * $(id).options.length | 0; if ($('away').value === $('home').value) $('home').selectedIndex = ($('home').selectedIndex + 1) % $('home').options.length; fresh(); });
-$('pause').addEventListener('click', () => { if (!game) return; if (over) return game.duel ? startDuel(game.seed) : startGame(game.seed); paused = !paused; $('pause').textContent = paused ? 'Resume' : 'Pause'; });
+$('pause').addEventListener('click', () => { if (!game) return; if (over) return game.duel ? startDuel(game.seed) : startGame(game.seed, 0, match.map(t => t.spec), game.cup); paused = !paused; $('pause').textContent = paused ? 'Resume' : 'Pause'; });
 const setSpeed = s => { speed = s; $('speed').textContent = `Speed ${s}x`; };
 $('speed').addEventListener('click', () => setSpeed(speed === 4 ? 1 : speed * 2));
 $('skip').addEventListener('click', () => { if (!game || over) return; const was = loud; loud = false; while (done < game.plays.length) finish(done); loud = was; scenes = []; final(); });
@@ -691,7 +829,7 @@ function start(state) {
     engine = e;
     for (const dir of ['data', 'teams']) e.FS.mkdir(dir);
     for (const el of document.querySelectorAll('script[data-file]')) e.FS.writeFile(el.dataset.file, el.textContent.trimStart());
-    const clubs = call('pr_clubs', []).map(([spec, name]) => { CLUBS[spec] = name; return spec; }), years = [...new Set(clubs.map(c => c.slice(-4)))].sort().reverse();
+    const clubs = call('pr_clubs', []).map(([spec, name, worth]) => { CLUBS[spec] = name; strength[spec] = worth; return spec; }), years = [...new Set(clubs.map(c => c.slice(-4)))].sort().reverse();
     const options = `<optgroup label="All-time teams">${Object.keys(SAMPLES).map(k => `<option value="${k}">${SAMPLES[k][0]}</option>`).join('')}</optgroup>` + years.map(y =>
       `<optgroup label="${y}">${clubs.filter(c => c.endsWith(y)).map(team).sort((a, b) => a.name.localeCompare(b.name)).map(t => `<option value="${esc(t.spec)}">${esc(t.name)}</option>`).join('')}</optgroup>`).join('');
     let teams = old.drafted; if (!teams) try { teams = JSON.parse(localStorage.getItem('platerunner-draft')); } catch {}
@@ -705,6 +843,8 @@ function start(state) {
     try { picked = old.picked || JSON.parse(localStorage.getItem('platerunner-duel')) || picked; } catch {}
     if (old.turns) $('turns').value = old.turns;
     if (old.kept) kept = old.kept;
+    cup = old.cup || null; if (!cup) try { cup = JSON.parse(localStorage.getItem('platerunner-cup')); } catch {}
+    if (cup) { if (cup.teams.every(t => t.file || t.spec in strength)) useCup(); else cup = null; }
     loadPool();
     if (!Array.isArray(picked) || !picked.every(k => pool.byKey.has(k))) picked = ['b|judgeaa01|2024', 'p|skubata01|2024'];
     if (old.draft && old.draft.picks.every(p => pool.byKey.has(p.key))) draft = old.draft;
@@ -715,10 +855,11 @@ function start(state) {
 // What to restore if the page reloads: the team game as the base, a duel on top.
 function current() {
   const now = {seed: game.seed, done, teams: match.map(t => t.spec)};
+  if (game.cup) return {...kept.play, kept: {duel: kept.duel}};
   return game.duel ? {...kept.play, kept: {duel: now}} : {...now, kept: {duel: kept.duel}};
 }
 const hot = window.claude?.hot;
-hot?.snapshot?.(() => game ? {...current(), speed, drafted, tally, draft, mode, picked, turns: $('turns').value} : {});
+hot?.snapshot?.(() => game ? {...current(), speed, drafted, tally, draft, cup, mode, picked, turns: $('turns').value} : {});
 if (hot?.ready) hot.ready(start); else start(hot?.data ?? {});
 }
 </script>

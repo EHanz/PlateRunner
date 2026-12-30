@@ -38,6 +38,10 @@ The **Player duel** tab is the terminal's `duel` command with pictures. A batter
 and a pitcher face each other; two batters or two pitchers take turns against
 average opposition. Every result is worth runs, and the higher total wins.
 
+The **Playoffs** tab runs a bracket of two, four or eight teams in series of up to
+seven games. Enter any club or your drafted team, watch the games you care about
+and simulate the rest.
+
 It runs the same C++ engine, compiled to JavaScript. After changing the engine,
 the stats, the teams or `web/page.html`, rebuild it with `make web`, which needs
 [Emscripten](https://emscripten.org).

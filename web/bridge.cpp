@@ -41,6 +41,13 @@ std::string playersJson(const std::vector<Player>& players, const std::vector<st
     return out + "]";
 }
 
+double worth(const Team& team) {
+    double runs = 0;
+    for (const Player& p : team.batters) runs += runsPerGame(p);
+    for (const Player& p : team.pitchers) runs += runsPerGame(p);
+    return runs;
+}
+
 template <class F>
 const char* answer(F f) {
     try {
@@ -55,7 +62,8 @@ const char* answer(F f) {
 
 extern "C" {
 
-// Clubs with enough players to field a side: [["NYY 1927", "New York Yankees"], ...].
+// Clubs with enough players to field a side: [["NYY 1927", "New York Yankees",
+// strength], ...]. Strength is runs per game above average, for seeding.
 EMSCRIPTEN_KEEPALIVE const char* pr_clubs() {
     return answer([] {
         std::map<std::string, std::string> seen;
@@ -65,12 +73,14 @@ EMSCRIPTEN_KEEPALIVE const char* pr_clubs() {
         }
         std::string out = "[";
         for (const auto& entry : seen) {
+            double strength = 0;
             try {
-                loadTeam(db(), entry.first);
+                const Team team = loadTeam(db(), entry.first);
+                strength = worth(team);
             } catch (const std::runtime_error&) {
                 continue;
             }
-            out += (out.size() > 1 ? ",[" : "[") + quote(entry.first) + "," + quote(entry.second) + "]";
+            out += (out.size() > 1 ? ",[" : "[") + quote(entry.first) + "," + quote(entry.second) + "," + std::to_string(strength) + "]";
         }
         return out + "]";
     });
@@ -99,6 +109,11 @@ EMSCRIPTEN_KEEPALIVE const char* pr_game(const char* away, const char* home, uns
         }
         return out + "]}";
     });
+}
+
+// The same strength for any one team.
+EMSCRIPTEN_KEEPALIVE const char* pr_strength(const char* team) {
+    return answer([&] { return std::to_string(worth(loadTeam(db(), team))); });
 }
 
 // Everyone good enough to draft: [id, year, role, name, club, positions, stats,
