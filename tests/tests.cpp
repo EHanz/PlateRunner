@@ -205,6 +205,9 @@ static void testShippedData() {
     for (const Player& p : db.players())
         for (double r : p.ratio) CHECK(std::isfinite(r) && r >= 0);
     CHECK(db.find("Bob Gibson 1968").kind == Kind::Pitcher);
+    CHECK(db.find("Nolan Ryan 1973", Kind::Pitcher).team == "CAL");
+    CHECK(db.find("Rickey Henderson 1985").team == "NYY");
+    CHECK(loadTeam(db, "CIN 1975").batters.size() == 9 && loadTeam(db, "KCR 1985").batters.size() == 9);
     const Team legends = loadTeam(db, "teams/legends.txt"), moderns = loadTeam(db, "teams/moderns.txt");
     CHECK(legends.batters.size() == 9 && moderns.batters.size() == 9);
     CHECK(loadTeam(db, "nyy 1927").batters.size() == 9);
