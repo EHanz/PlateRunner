@@ -5,10 +5,10 @@ bat: Juan Soto 2024
 bat: Aaron Judge 2024
 bat: Barry Bonds 2000
 bat: Alex Rodriguez 2000
-bat: Vladimir Guerrero 2000
-bat: Bobby Witt 2024
-bat: Derek Jeter 2000
+bat: Todd Helton 2000
+bat: Jose Ramirez 2024
 bat: Mike Piazza 2000
+bat: Jose Altuve 2022
 pit: Pedro Martinez 2000
 pit: Emmanuel Clase 2024
 pit: Mariano Rivera 2000

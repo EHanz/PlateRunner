@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>PlateRunner</title>
-<meta name="claude:search" content="A retro pixel-art baseball game that simulates real teams from 1927, 1968, 2000 and 2024 against each other. Pick an away and a home club, see the win odds, and watch the game play out at bat by at bat on an 8-bit field with a live line score, play log and box score. An old-school console style baseball simulator.">
+<meta name="claude:search" content="A retro pixel-art baseball game that simulates real teams from the 1920s to 2024 against each other. Pick an away and a home club, see the win odds, and watch the game play out at bat by at bat on an 8-bit field with a live line score, play log and box score. An old-school console style baseball simulator.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap">
 <style>
@@ -85,14 +85,12 @@ tr.up{background:#ffd23e;color:var(--ink)}tr.up small{color:var(--ink)}
   <div class="wide"><h2>Play by play</h2><ul id="log" tabindex="0" aria-label="Play by play"></ul></div>
   <div><h2 id="t0"></h2><div id="b0"></div></div>
   <div><h2 id="t1"></h2><div id="b1"></div></div>
-  <p class="note wide">Each plate appearance is simulated from both players' season rates. Clubs field their nine busiest hitters, so positions can overlap, and the fielding you see is only for show. Stats: Lahman Baseball Database.</p>
+  <p class="note wide">Each plate appearance is simulated from both players' stats, using up to three seasons, the home team's ballpark and how error-prone the fielders are. Where each ball lands is only for show. Stats: Lahman Baseball Database.</p>
 </div></section>
 <script>
 /*@ENGINE@*/
 </script>
-<script>
-/*@CLUBS@*/
-</script>
+<!--@FILES@-->
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -106,11 +104,12 @@ const COLORS = {NYY:'#26356e',BOS:'#c22a34',LAD:'#1d62b8',BRO:'#1d62b8',CHC:'#1b
   NYM:'#f0702a',PHI:'#d43a46',PIT:'#e0a800',CIN:'#d42a2a',ATL:'#b92148',HOU:'#e06a1c',DET:'#1d3a66',CLE:'#c9304a',CHW:'#333333',
   BAL:'#e4572e',TEX:'#2450a4',SEA:'#0f7c80',OAK:'#1f7a4d',MIN:'#a32344',KCR:'#2d63b8',TOR:'#2b6cc4',TBR:'#4a90c8',MIA:'#0aa0c4',
   FLA:'#0a8f98',SDP:'#6b4a2f',ARI:'#a5283c',COL:'#5b3f8c',MIL:'#c99a1e',WSN:'#b3202c',ANA:'#b3202c',LAA:'#b3202c'};
+const CLUBS = {};   // filled in by the engine
 function team(spec) {
   if (SAMPLES[spec]) { const [name, code, color] = SAMPLES[spec]; return {spec, name, code, color}; }
   const code = spec.split(' ')[0];
   let hue = 0; for (const c of code) hue = (hue * 31 + c.charCodeAt(0)) % 360;
-  return {spec, name: `${CLUBS[spec] || code} ${spec.split(' ')[1]}`, code, color: COLORS[code] || `hsl(${hue} 55% 38%)`};
+  return {spec, name: `${CLUBS[spec]} ${spec.split(' ')[1]}`, code, color: COLORS[code] || `hsl(${hue} 55% 38%)`};
 }
 
 // ---- Sprites: one letter per pixel ------------------------------------------
@@ -312,8 +311,8 @@ function tables(count) {
     `<tr><td>${esc(match[s].code)}</td>${cols.map(i => `<td>${runs[s][i] ?? ''}</td>`).join('')}<td>${now ? now.runs[s] : 0}</td><td>${hits[s]}</td></tr>`).join('')}</tbody></table>`;
   for (const s of [0, 1]) {
     $('t' + s).textContent = match[s].name;
-    $('b' + s).innerHTML = `<table><thead><tr><th>Batter</th><th>AB</th><th>H</th><th>HR</th><th>RBI</th></tr></thead><tbody>${game.teams[s].lineup.map((p, i) => {
-      const b = box[s][i]; return `<tr${count < game.plays.length && now && now.side === s && now.player === i ? ' class="up"' : ''}><td>${esc(p.name)}<small>${esc(p.line)}</small></td><td>${b.ab}</td><td>${b.h}</td><td>${b.hr}</td><td>${b.rbi}</td></tr>`; }).join('')}</tbody></table>`;
+    $('b' + s).innerHTML = `<table><thead><tr><th>Batter</th><th>Pos</th><th>AB</th><th>H</th><th>HR</th><th>RBI</th></tr></thead><tbody>${game.teams[s].lineup.map((p, i) => {
+      const b = box[s][i]; return `<tr${count < game.plays.length && now && now.side === s && now.player === i ? ' class="up"' : ''}><td>${esc(p.name)}<small>${esc(p.line)}</small></td><td>${esc(p.pos)}</td><td>${b.ab}</td><td>${b.h}</td><td>${b.hr}</td><td>${b.rbi}</td></tr>`; }).join('')}</tbody></table>`;
   }
   return box;
 }
@@ -405,7 +404,9 @@ function start(state) {
   g.drawImage(fieldView, 0, 0); requestAnimationFrame(tick);
   PlateRunnerEngine().then(e => {
     engine = e;
-    const clubs = call('pr_clubs', []), years = [...new Set(clubs.map(c => c.slice(-4)))].sort().reverse();
+    for (const dir of ['data', 'teams']) e.FS.mkdir(dir);
+    for (const el of document.querySelectorAll('script[data-file]')) e.FS.writeFile(el.dataset.file, el.textContent.trimStart());
+    const clubs = call('pr_clubs', []).map(([spec, name]) => { CLUBS[spec] = name; return spec; }), years = [...new Set(clubs.map(c => c.slice(-4)))].sort().reverse();
     const options = `<optgroup label="All-time teams">${Object.keys(SAMPLES).map(k => `<option value="${k}">${SAMPLES[k][0]}</option>`).join('')}</optgroup>` + years.map(y =>
       `<optgroup label="${y}">${clubs.filter(c => c.endsWith(y)).map(team).sort((a, b) => a.name.localeCompare(b.name)).map(t => `<option value="${esc(t.spec)}">${esc(t.name)}</option>`).join('')}</optgroup>`).join('');
     let saved; try { saved = JSON.parse(localStorage.getItem('platerunner')); } catch {}

@@ -70,8 +70,8 @@ void bar(const std::string& name, double percent) {
                 std::string(static_cast<size_t>(percent / 2.5 + 0.5), '#').c_str());
 }
 
-void printPlayer(const Player& p) {
-    std::printf("  %-28s %-4s %s  %s\n", p.label().c_str(), p.team.c_str(),
+void printPlayer(const Player& p, const std::string& position = "") {
+    std::printf("  %-3s%-28s %-4s %s  %s\n", position.c_str(), p.label().c_str(), p.team.c_str(),
                 p.kind == Kind::Batter ? "BAT" : "PIT", p.line.c_str());
 }
 
@@ -122,7 +122,7 @@ void cmdDuel(const Database& db, const Options& o) {
 void printTeams(const Team& away, const Team& home) {
     for (const Team* t : {&away, &home}) {
         std::printf("%s\n", t->name.c_str());
-        for (const Player& p : t->batters) printPlayer(p);
+        for (size_t i = 0; i < t->batters.size(); ++i) printPlayer(t->batters[i], t->positions[i]);
         for (const Player& p : t->pitchers) printPlayer(p);
         std::printf("\n");
     }

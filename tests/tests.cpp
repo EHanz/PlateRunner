@@ -1,5 +1,6 @@
 #include <cmath>
 #include <iostream>
+#include <set>
 #include <sstream>
 #include <stdexcept>
 
@@ -59,7 +60,8 @@ static void testImport() {
     std::istringstream bad("Rk,Player,WAR\n1,Someone,3\n");
     CHECK(throws([&] { db.load(bad, "bad.csv"); }));
     std::istringstream impossible("Player,PA,AB,H,2B,3B,HR,BB,SO\nX,10,10,2,3,0,0,0,1\n");
-    CHECK(throws([&] { db.load(impossible, "bad.csv"); }));
+    db.load(impossible, "bad.csv");  // skipped with a note
+    CHECK(db.players().size() == 3);
 }
 
 static void testMatchup() {
@@ -117,6 +119,38 @@ static void testGames() {
     }
 }
 
+// Skill estimates blend seasons, remove the home park, and rate errors.
+static void testSkills() {
+    const std::string bat = "Player,Team,Lg,PA,AB,H,2B,3B,HR,BB,SO,Player-additional\n";
+    const std::string row = ",HIP,X,600,540,180,30,3,40,60,100,";
+    std::istringstream now(bat + "A" + row + "a\nB" + row + "b\n");
+    std::istringstream before(bat + "B,HIP,X,600,540,110,15,1,5,60,100,b\n");
+    std::istringstream parks("Team,Club,BPF\nHIP,High Park,120\n");
+    Database db;
+    db.load(now, "2031-batting.csv");
+    const double noPark = db.find("A 2031").ratio[HR];
+    CHECK(near(db.find("B 2031").ratio[HR], noPark, 1e-9));
+    db.load(before, "2030-batting.csv");
+    CHECK(db.find("B 2031").ratio[HR] < noPark);  // a weak 2030 counts against B
+    CHECK(near(db.find("A 2031").ratio[HR], noPark, 1e-9));
+    db.load(parks, "2031-clubs.csv");
+    CHECK(db.find("A 2031").ratio[HR] < noPark);
+    CHECK(db.club("HIP", 2031).name == "High Park" && db.club("HIP", 1999).bpf == 100);
+    std::istringstream badPark("Team,Club,BPF\nHIP,High Park,1.2\n");
+    CHECK(throws([&] { db.load(badPark, "2031-clubs.csv"); }));
+
+    std::istringstream gloves("Player,Team,Lg,Pos,G,PO,A,E,DP,Player-additional\n"
+                              "A,HIP,X,SS,150,200,400,30,80,a\nB,HIP,X,SS,150,200,400,10,80,b\n");
+    db.load(gloves, "2031-fielding.csv");
+    CHECK(near(db.errorRatio(db.find("A 2031"), "SS"), 1 + 0.5 * 150 / 225, 1e-9));
+    CHECK(db.errorRatio(db.find("B 2031"), "SS") < 1 && db.errorRatio(db.find("B 2031"), "C") == 1);
+    CHECK(db.gamesAt(db.find("A 2031"), "SS") == 150);
+
+    Team clumsy = averageTeam(), sure = averageTeam();
+    clumsy.errors = 3;
+    CHECK(simulateGames(clumsy, sure, 50000, 1).wins[1] > 26000);
+}
+
 static void testShippedData() {
     Database db;
     db.loadDirectory("data");
@@ -125,11 +159,24 @@ static void testShippedData() {
     CHECK(judge.hand == 'R' && db.find("Juan Soto 2024").hand == 'L');
     const Player& ruth = db.find("Babe Ruth 1927");
     CHECK(ruth.counts[HR] == 60);
-    // 1.77x the 1927 AL strikeout rate, softened by sqrt(7.07% / 22.58%).
-    CHECK(near(ruth.ratio[SO], 1.38, 0.03));
     // Still the best home run hitter loaded, but at a believable rate.
     const double hr = matchup(ruth, averagePlayer(Kind::Pitcher, "p"))[HR];
-    CHECK(hr > 0.08 && hr < 0.12);
+    CHECK(hr > 0.07 && hr < 0.12);
+    // Homers allowed barely repeat, strikeouts do: only one stays extreme.
+    const Player& pedro = db.find("Pedro Martinez 2000");
+    CHECK(pedro.ratio[SO] > 1.5 && pedro.ratio[HR] > 0.6 && pedro.ratio[HR] < 1);
+
+    // Lineups have one player per position, and Coors Field inflates offense.
+    const Team rockies = loadTeam(db, "COL 2000"), padres = loadTeam(db, "SDP 2000");
+    std::multiset<std::string> spots(rockies.positions.begin(), rockies.positions.end());
+    CHECK((spots == std::multiset<std::string>{"C", "1B", "2B", "3B", "SS", "OF", "OF", "OF", "DH"}));
+    // A star who moved around the field still starts.
+    bool betts = false;
+    for (const auto& p : loadTeam(db, "LAD 2024").batters) betts |= p.name == "Mookie Betts";
+    CHECK(betts);
+    CHECK(rockies.park > 1.1 && padres.park < 1);
+    for (const auto& p : rockies.batters)
+        if (p.name == "Todd Helton") CHECK(rockies.positions[&p - rockies.batters.data()] == "1B");
     // No strikeouts were recorded for this league's batters: treat as average.
     CHECK(db.find("Oscar Charleston 1927", Kind::Batter).ratio[SO] == 1.0);
     for (const Player& p : db.players())
@@ -149,6 +196,7 @@ int main() {
         testMatchup();
         testDuel();
         testGames();
+        testSkills();
         testShippedData();
     } catch (const std::exception& e) {
         std::cout << "FAIL: unexpected error: " << e.what() << "\n";

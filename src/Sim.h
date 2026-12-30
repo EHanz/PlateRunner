@@ -8,8 +8,9 @@
 #include "Rng.h"
 #include "Stats.h"
 
-// Outcome probabilities for one batter against one pitcher.
-Rates matchup(const Player& batter, const Player& pitcher);
+// Outcome probabilities for one batter against one pitcher. `park` multiplies
+// hits and homers.
+Rates matchup(const Player& batter, const Player& pitcher, double park = 1);
 
 // A matchup compiled to 32-bit cumulative thresholds, so that one plate
 // appearance costs one random number and a few integer compares.
@@ -45,6 +46,9 @@ struct Team {
     std::string name;
     std::vector<Player> batters;   // exactly nine, in order
     std::vector<Player> pitchers;  // starter first, then relievers in order
+    std::vector<std::string> positions;  // one per batter, empty if unknown
+    double errors = 1;  // how error-prone the fielders are, 1 = average
+    double park = 1;    // effect of the home park on hits, 1 = neutral
 };
 
 // "teams/file.txt" or a team and season such as "NYY 2024".

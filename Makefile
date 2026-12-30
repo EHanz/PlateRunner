@@ -37,15 +37,19 @@ test : $(TESTEXEC)
 # The page runs the same engine as the terminal game, compiled to JavaScript,
 # with the stats and teams embedded so that it is one file.
 WEBSRCS := web/bridge.cpp src/Stats.cpp src/Sim.cpp
-web/engine.js : $(WEBSRCS) $(wildcard src/*.h data/*.csv teams/*.txt)
+web/engine.js : $(WEBSRCS) $(wildcard src/*.h)
 	emcc -O2 -std=c++17 -fexceptions -Isrc $(WEBSRCS) -o $@ \
 	  -sWASM=0 -sENVIRONMENT=web -sMODULARIZE -sEXPORT_NAME=PlateRunnerEngine \
-	  -sALLOW_MEMORY_GROWTH -sEXPORTED_RUNTIME_METHODS=cwrap --memory-init-file 0 \
-	  --embed-file data --embed-file teams
+	  -sALLOW_MEMORY_GROWTH --memory-init-file 0 \
+	  -sFORCE_FILESYSTEM -sEXPORTED_RUNTIME_METHODS=cwrap,FS
 
 web : web/engine.js
-	sed -e '/@ENGINE@/{r web/engine.js' -e 'd}' -e '/@CLUBS@/{r web/clubs.js' -e 'd}' \
+	for f in data/*.csv teams/*.txt; do \
+	  echo "<script type=\"text/plain\" data-file=\"$$f\">"; cat $$f; echo "</script>"; \
+	done > web/files.tmp
+	sed -e '/@ENGINE@/{r web/engine.js' -e 'd}' -e '/@FILES@/{r web/files.tmp' -e 'd}' \
 	  web/page.html > web/platerunner.html
+	$(RM) web/files.tmp
 
 clean :
 	$(RM) $(EXEC) $(TESTEXEC) src/*.o src/*.d tests/*.o tests/*.d

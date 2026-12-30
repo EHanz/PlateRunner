@@ -35,28 +35,40 @@ the stats, the teams or `web/page.html`, rebuild it with `make web`, which needs
 
 ## Adding stats from baseball-reference.com
 
-The 1927, 1968, 2000 and 2024 seasons are included. To add another:
+The 1927, 1968, 2000 and 2024 seasons are included, each with the two seasons
+before it. To add another:
 
 1. Open that season's **Standard Batting** or **Standard Pitching** page.
 2. Above the player table choose *Share & Export > Get table as CSV*.
 3. Save the text as `data/YEAR-batting.csv` or `data/YEAR-pitching.csv`.
 
 The year comes from the start of the file name. PlateRunner does not download
-pages itself.
+pages itself. This has not been tried on a real export yet.
+
+Two more files per season are optional: `YEAR-fielding.csv` (games and errors by
+position) and `YEAR-clubs.csv` (club names and park factors). They come from the
+Lahman database. Without them a club fields its nine busiest hitters, with
+average fielders and a neutral park.
 
 ## Building a team
 
 Copy a file in `teams/`: nine `bat:` lines in batting order, then `pit:` lines
 with the starter first. A real club such as `"NYY 1927"` also works; it uses the
-nine hitters with the most plate appearances (positions are ignored), the
-busiest starter and three relievers. Players traded mid-season are not on any
-club, but can be named in a team file.
+regulars at each position plus a designated hitter, the busiest starter and
+three relievers. A hitter traded mid-season can appear for a club he played 40
+games for; a traded pitcher can only be named in a team file.
+
+Games are played in the home club's park. Teams from a file play in a neutral
+one unless you add a line such as `park: COL 2000`.
 
 ## How it works
 
 - Each player's rates (strikeout, walk, single, homer...) are compared with
-  their own league, with 50 average plate appearances mixed in to calm small
-  samples, and adjusted for how common each event was in their era.
+  their own league, over that season and the two before it when loaded, with the
+  recent season counting most. So "Babe Ruth 1927" also remembers 1925 and 1926.
+- Each stat is trusted according to how well it repeats: strikeouts a lot,
+  doubles and homers allowed much less. Home parks are corrected for, and rates
+  are adjusted for how common each event was in the player's era.
 - Batter and pitcher are combined with the log5 method, on top of 2024 rates.
 - Duels are scored by run value. Two batters each face average pitching; a
   batter facing a pitcher wins by beating what an average batter would do.
@@ -64,7 +76,17 @@ club, but can be named in a team file.
   changes, extra innings and walk-offs. Two average teams score 4.24 runs
   each; real 2024 teams averaged 4.39.
 
-Not modelled: individual fielding, ballparks, platoon splits, injuries.
+- Error-prone fielders make more errors. Fielding range is not modelled: putouts
+  and assists turned out to say almost nothing about hits prevented.
+
+### How accurate is it?
+
+Asked to predict hitters and pitchers one season ahead (1926 to 1927, 1967 to
+1968, 1999 to 2000, 2023 to 2024), the typical miss in wOBA, an all-in-one
+hitting stat, is .033 for hitters and .025 for pitchers. Assuming everyone is
+average misses by .043 and .028.
+
+Not modelled: fielding range, platoon splits, home-field advantage, injuries.
 
 ## Data credit
 
