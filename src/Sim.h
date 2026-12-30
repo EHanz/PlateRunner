@@ -29,6 +29,14 @@ private:
     std::array<uint32_t, NUM_EVENTS - 1> upper_{};
 };
 
+// Runs an event is worth compared with an average plate appearance, seen from
+// the batter's side. Duels are won on the total.
+double eventRuns(Event e);
+
+// What happens when `p` takes his turn in a duel with `rival`: a batter and a
+// pitcher face each other, two of a kind each face league-average opposition.
+EventTable duelTable(const Player& p, const Player& rival);
+
 struct DuelResult {
     uint64_t wins[2] = {0, 0};
     uint64_t ties = 0;

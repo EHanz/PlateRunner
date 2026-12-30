@@ -41,6 +41,13 @@ std::string playersJson(const std::vector<Player>& players, const std::vector<st
     return out + "]";
 }
 
+double worth(const Team& team) {
+    double runs = 0;
+    for (const Player& p : team.batters) runs += runsPerGame(p);
+    for (const Player& p : team.pitchers) runs += runsPerGame(p);
+    return runs;
+}
+
 template <class F>
 const char* answer(F f) {
     try {
@@ -55,7 +62,8 @@ const char* answer(F f) {
 
 extern "C" {
 
-// Clubs with enough players to field a side: [["NYY 1927", "New York Yankees"], ...].
+// Clubs with enough players to field a side: [["NYY 1927", "New York Yankees",
+// strength], ...]. Strength is runs per game above average, for seeding.
 EMSCRIPTEN_KEEPALIVE const char* pr_clubs() {
     return answer([] {
         std::map<std::string, std::string> seen;
@@ -65,12 +73,14 @@ EMSCRIPTEN_KEEPALIVE const char* pr_clubs() {
         }
         std::string out = "[";
         for (const auto& entry : seen) {
+            double strength = 0;
             try {
-                loadTeam(db(), entry.first);
+                const Team team = loadTeam(db(), entry.first);
+                strength = worth(team);
             } catch (const std::runtime_error&) {
                 continue;
             }
-            out += (out.size() > 1 ? ",[" : "[") + quote(entry.first) + "," + quote(entry.second) + "]";
+            out += (out.size() > 1 ? ",[" : "[") + quote(entry.first) + "," + quote(entry.second) + "," + std::to_string(strength) + "]";
         }
         return out + "]";
     });
@@ -101,6 +111,11 @@ EMSCRIPTEN_KEEPALIVE const char* pr_game(const char* away, const char* home, uns
     });
 }
 
+// The same strength for any one team.
+EMSCRIPTEN_KEEPALIVE const char* pr_strength(const char* team) {
+    return answer([&] { return std::to_string(worth(loadTeam(db(), team))); });
+}
+
 // Everyone good enough to draft: [id, year, role, name, club, positions, stats,
 // runs per game above average]. Role is "bat", "SP" or "RP"; positions are
 // most-played first and leave out DH, which any batter can fill.
@@ -127,6 +142,26 @@ EMSCRIPTEN_KEEPALIVE const char* pr_pool() {
                    std::to_string(runsPerGame(p)) + "]";
         }
         return out + "]";
+    });
+}
+
+// One duel of `pa` turns each: the result of every turn (A, B, A, B, ... or, for
+// a batter against a pitcher, their shared turns), what each kind of result is
+// worth in runs to the batter, and how often each player wins such a duel.
+EMSCRIPTEN_KEEPALIVE const char* pr_duel(const char* first, const char* second, int pa, unsigned seed) {
+    return answer([&] {
+        const Player &a = db().find(first), &b = db().find(second);
+        const EventTable tables[2] = {duelTable(a, b), duelTable(b, a)};
+        const DuelResult odds = duel(a, b, 10000, pa, 1);
+        Rng rng(seed);
+        std::string out = "{\"players\":" + playersJson({a, b}, {}) + ",\"events\":[";
+        for (int i = 0; i < pa * (odds.direct ? 1 : 2); ++i)
+            out += (i ? "," : "") + std::to_string(tables[odds.direct ? 0 : i % 2].roll(rng));
+        out += "],\"runs\":[";
+        for (int e = 0; e < NUM_EVENTS; ++e)
+            out += (e ? "," : "") + std::to_string(eventRuns(static_cast<Event>(e)));
+        return out + "],\"odds\":[" + std::to_string(odds.wins[0] / 10000.0) + "," +
+               std::to_string(odds.wins[1] / 10000.0) + "]}";
     });
 }
 
