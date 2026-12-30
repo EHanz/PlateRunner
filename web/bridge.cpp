@@ -1,0 +1,105 @@
+// What the web page calls. Every function returns JSON text that stays valid
+// until the next call.
+#include <emscripten.h>
+
+#include <map>
+#include <stdexcept>
+
+#include "Sim.h"
+#include "Stats.h"
+
+namespace {
+
+std::string reply;
+
+const Database& db() {
+    static const Database loaded = [] {
+        Database d;
+        d.loadDirectory("data");
+        return d;
+    }();
+    return loaded;
+}
+
+std::string quote(const std::string& s) {
+    std::string out = "\"";
+    for (char c : s) {
+        if (c == '"' || c == '\\') out += '\\';
+        out += c;
+    }
+    return out + '"';
+}
+
+std::string playersJson(const std::vector<Player>& players) {
+    std::string out = "[";
+    for (const Player& p : players)
+        out += (out.size() > 1 ? "," : "") + ("{\"name\":" + quote(p.name)) + ",\"hand\":\"" + p.hand +
+               "\",\"line\":" + quote(p.line) + "}";
+    return out + "]";
+}
+
+template <class F>
+const char* answer(F f) {
+    try {
+        reply = f();
+    } catch (const std::exception& e) {
+        reply = "{\"error\":" + quote(e.what()) + "}";
+    }
+    return reply.c_str();
+}
+
+}  // namespace
+
+extern "C" {
+
+// Clubs with enough players to field a side: ["NYY 1927", ...].
+EMSCRIPTEN_KEEPALIVE const char* pr_clubs() {
+    return answer([] {
+        std::map<std::string, bool> seen;
+        for (const Player& p : db().players()) seen[p.team + " " + std::to_string(p.year)] = true;
+        std::string out = "[";
+        for (const auto& entry : seen) {
+            try {
+                loadTeam(db(), entry.first);
+            } catch (const std::runtime_error&) {
+                continue;
+            }
+            out += (out.size() > 1 ? "," : "") + quote(entry.first);
+        }
+        return out + "]";
+    });
+}
+
+// One game. Plays are [kind, inning, side, player, pitcher, on1, on2, on3,
+// outs, awayRuns, homeRuns].
+EMSCRIPTEN_KEEPALIVE const char* pr_game(const char* away, const char* home, unsigned seed) {
+    return answer([&] {
+        const Team teams[2] = {loadTeam(db(), away), loadTeam(db(), home)};
+        std::vector<Play> plays;
+        Rng rng(seed);
+        Matchup(teams[0], teams[1]).play(rng, nullptr, &plays);
+        std::string out = "{\"teams\":[";
+        for (int s = 0; s < 2; ++s)
+            out += (s ? ",{\"lineup\":" : "{\"lineup\":") + playersJson(teams[s].batters) +
+                   ",\"staff\":" + playersJson(teams[s].pitchers) + "}";
+        out += "],\"plays\":[";
+        for (size_t i = 0; i < plays.size(); ++i) {
+            const Play& p = plays[i];
+            out += i ? ",[" : "[";
+            for (int v : {p.kind, p.inning, p.side, p.player, p.pitcher, p.bases[0], p.bases[1], p.bases[2],
+                          p.outs, p.runs[0]})
+                out += std::to_string(v) + ",";
+            out += std::to_string(p.runs[1]) + "]";
+        }
+        return out + "]}";
+    });
+}
+
+// Share of `games` that the away team wins, 0 to 1.
+EMSCRIPTEN_KEEPALIVE const char* pr_odds(const char* away, const char* home, int games) {
+    return answer([&] {
+        const GamesResult r = simulateGames(loadTeam(db(), away), loadTeam(db(), home), games, 1);
+        return std::to_string(double(r.wins[0]) / r.games);
+    });
+}
+}

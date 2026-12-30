@@ -45,9 +45,13 @@ void parallelChunks(uint64_t total, uint64_t seed,
             body(c, n, rng);
         }
     };
+#ifdef __EMSCRIPTEN__
+    worker();  // the browser build has no threads
+#else
     std::vector<std::thread> threads(std::max(1u, std::thread::hardware_concurrency()));
     for (auto& t : threads) t = std::thread(worker);
     for (auto& t : threads) t.join();
+#endif
 }
 
 }  // namespace
@@ -195,7 +199,7 @@ Matchup::Matchup(const Team& away, const Team& home) : teams_{&away, &home} {
     }
 }
 
-GameResult Matchup::play(Rng& rng, std::ostream* log) const {
+GameResult Matchup::play(Rng& rng, std::ostream* log, std::vector<Play>* plays) const {
     struct Line { int ab = 0, h = 0, hr = 0, rbi = 0; };
     GameResult game;
     int upNext[2] = {0, 0}, pitcher[2] = {0, 0}, faced[2] = {0, 0};
@@ -219,6 +223,11 @@ GameResult Matchup::play(Rng& rng, std::ostream* log) const {
             bool mayRun = false;         // runner on first has not yet decided to go
             int outs = 0;
             const int before = game.runs[side];
+            auto record = [&](int kind, int player) {
+                if (plays)
+                    plays->push_back({kind, inning, side, player, pitcher[side],
+                                      {base[0], base[1], base[2]}, outs, {game.runs[0], game.runs[1]}});
+            };
             if (log)
                 *log << "\n" << (side ? "Bottom " : "Top ") << inning << " - " << teams_[side]->name
                      << " vs " << pitcherName(side) << "\n";
@@ -235,9 +244,11 @@ GameResult Matchup::play(Rng& rng, std::ostream* log) const {
                         const bool safe = rng.chance(runner.stealSuccess);
                         if (log)
                             *log << "  " << runner.name << (safe ? " steals second" : " is caught stealing") << "\n";
-                        if (safe) base[1] = base[0];
+                        const int thief = base[0];
+                        if (safe) base[1] = thief;
                         else ++outs;
                         base[0] = -1;
+                        record(safe ? STEAL : CAUGHT, thief);
                         if (outs == 3) break;
                     }
                 }
@@ -248,6 +259,7 @@ GameResult Matchup::play(Rng& rng, std::ostream* log) const {
                     base[1] = base[0];
                     base[0] = -1;
                     game.runs[side] += scores;
+                    record(WILD_PITCH, upNext[side]);
                     if (log)
                         *log << "  Wild pitch, runners move up"
                              << (scores ? "  ** 1 run scores, " + std::to_string(game.runs[0]) + "-" +
@@ -267,6 +279,7 @@ GameResult Matchup::play(Rng& rng, std::ostream* log) const {
                 const Event event = tables_[side][pitcher[side]][batter].roll(rng);
                 int scored = 0;
                 const char* note = "";
+                int kind = event;
 
                 switch (event) {
                 case HR:
@@ -320,6 +333,7 @@ GameResult Matchup::play(Rng& rng, std::ostream* log) const {
                 default:  // OUT: a ball in play
                     if (rng.chance(kErrorOnOut)) {  // everyone moves up one
                         note = " - no, reaches on an error";
+                        kind = ERROR;
                         scored += base[2] >= 0;
                         base[2] = base[1];
                         base[1] = base[0];
@@ -329,6 +343,7 @@ GameResult Matchup::play(Rng& rng, std::ostream* log) const {
                         ++outs;
                         if (base[0] >= 0 && rng.chance(kDoublePlay)) {
                             note = " - double play";
+                            kind = DOUBLE_PLAY;
                             ++outs;
                             base[0] = -1;
                             if (outs == 3) break;
@@ -361,6 +376,7 @@ GameResult Matchup::play(Rng& rng, std::ostream* log) const {
                     over = true;
                 }
                 game.runs[side] += scored;
+                record(kind, batter);
 
                 if (log) {
                     const bool hit = event >= B1;

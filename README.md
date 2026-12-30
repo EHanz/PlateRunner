@@ -24,6 +24,15 @@ exact result), `--data DIR`. `make test` runs the tests.
 Add a year to pick a season (`"Derek Jeter 2000"`), and `bat:` or `pit:` to pick
 a role. Without a year you get the player's latest loaded season.
 
+## Watch it in a browser
+
+Open `web/platerunner.html` in any browser: pick two teams and watch the game in
+old-school pixel graphics. It is one file with nothing to install.
+
+It runs the same C++ engine, compiled to JavaScript. After changing the engine,
+the stats, the teams or `web/page.html`, rebuild it with `make web`, which needs
+[Emscripten](https://emscripten.org).
+
 ## Adding stats from baseball-reference.com
 
 The 1927, 1968, 2000 and 2024 seasons are included. To add another:

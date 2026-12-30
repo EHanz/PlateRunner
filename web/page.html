@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PlateRunner</title>
+<meta name="claude:search" content="A retro pixel-art baseball game that simulates real teams from 1927, 1968, 2000 and 2024 against each other. Pick an away and a home club, see the win odds, and watch the game play out at bat by at bat on an 8-bit field with a live line score, play log and box score. An old-school console style baseball simulator.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+:root{--sky:#6ec6f0;--ink:#17223b;--shell:#eef1f4;--edge:#b4bfcc;--red:#d8322f;--grass:#3f9b45;--screen:#17223b}
+body{margin:0;color-scheme:light;background:var(--sky);color:var(--ink);font:21px/1.25 VT323,"Courier New",monospace;overflow-x:clip}
+h1,h2,button,.score,#shout{font-family:"Press Start 2P","Courier New",monospace}
+header,main{max-width:1000px;margin:auto;padding-inline:16px}
+header{padding-block:22px 14px}
+h1{font-size:clamp(24px,5vw,40px);line-height:1.1;margin:0;color:#fff;text-shadow:4px 4px 0 var(--ink)}
+header p{margin:12px 0 0}
+.console{background:var(--shell);border:4px solid var(--ink);box-shadow:inset 0 -10px 0 var(--edge);padding:14px 14px 26px}
+form{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:end;margin-bottom:12px}
+label{display:block}
+select{display:block;width:100%;height:46px;font:21px VT323,"Courier New",monospace;color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:0;padding:0 8px}
+button{min-height:46px;font-size:13px;line-height:1.3;padding:8px 14px;color:var(--ink);background:#fff;border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);cursor:pointer;border-radius:0}
+button:active{transform:translateY(4px);box-shadow:none}
+button:disabled{opacity:.5;cursor:default}
+button[aria-pressed=true]{background:var(--ink);color:#fff}
+.go{background:var(--red);color:#fff}
+:focus-visible{outline:4px solid #ffd23e;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.start{grid-column:1/-1}
+.tv{background:var(--screen);padding:10px;color:#fff}
+.score{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:clamp(12px,2.4vw,17px);padding-bottom:10px}
+.score span{white-space:nowrap}
+.score i{display:inline-block;width:.75em;height:.75em;border:2px solid #fff;margin-left:3px}
+.score i.on{background:#ffd23e;border-color:#ffd23e}
+.score .dia{display:inline-block;position:relative;width:2.6em;height:1.7em;margin-right:12px}
+.score .dia i{position:absolute;transform:rotate(45deg);margin:0}
+.view{position:relative}
+canvas{display:block;width:100%;image-rendering:pixelated;background:#3f9b45}
+#shout{position:absolute;inset:16% 0 auto;text-align:center;font-size:clamp(18px,5.2vw,44px);line-height:1.3;color:#fff;text-shadow:3px 3px 0 var(--ink),-2px -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 2px 0 var(--ink);pointer-events:none}
+#call{min-height:3.75em;padding:10px 4px 0;font-size:24px}
+#call small{display:block;font-size:20px;color:#a9d8f0}
+.pad{margin-top:14px}
+.odds{display:flex;height:34px;margin:0 0 12px;border:3px solid var(--ink);color:#fff;font-size:20px;line-height:28px}
+.odds span{overflow:hidden;white-space:nowrap;padding-inline:8px}
+.odds span+span{text-align:right}
+.lower{background:var(--grass);margin-top:-60px;padding-block:88px 40px;color:#fff}
+main{position:relative;z-index:1}
+.lower>div{max-width:1000px;margin:auto;padding-inline:16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}
+.wide{grid-column:1/-1}
+h2{font-size:15px;line-height:1.4;margin:0 0 10px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{padding:3px 7px;text-align:right;font-weight:400}
+th:first-child,td:first-child{text-align:left}
+thead{background:#2c7434}
+tbody tr+tr{border-top:2px solid #57ae5c}
+td small{display:block;font-size:18px;color:#d9f2d4;line-height:1}
+tr.up{background:#ffd23e;color:var(--ink)}tr.up small{color:var(--ink)}
+.line td:nth-last-child(-n+2){font-size:24px;background:#2c7434}
+#log{height:270px;overflow-y:auto;margin:0;padding:10px;list-style:none;background:#2c7434}
+#log li{padding:3px 0}#log .run{color:#ffe37a}#log .inn{color:#bfe8ba;border-bottom:2px solid #57ae5c}
+.note{font-size:19px;margin:0}
+@media(max-width:640px){.lower>div{grid-template-columns:minmax(0,1fr)}form{grid-template-columns:minmax(0,1fr)}form>button{justify-self:start}.console{padding:10px 10px 22px}.tv{padding:6px}button{padding-inline:10px;font-size:12px}}
+</style>
+</head>
+<body>
+<header><h1>PlateRunner</h1><p>Real teams, real season stats, any era. Pick two and watch them play.</p></header>
+<main><div class="console">
+<form id="setup">
+  <label for="away">Away<select id="away"></select></label>
+  <button type="button" id="swap">Swap</button>
+  <label for="home">Home<select id="home"></select></label>
+  <div class="row start"><button class="go" id="go">Play ball</button><button type="button" id="random">Random matchup</button></div>
+</form>
+<div class="odds" id="odds" role="img"></div>
+<div class="tv">
+  <div class="score"><span id="sa">&nbsp;</span><span id="sh"></span><span id="si"></span><span><span class="dia" id="dia" role="img"><i style="left:.95em;top:0"></i><i style="left:0;top:.8em"></i><i style="left:1.9em;top:.8em"></i></span><span id="outs" role="img"><i></i><i></i></span></span></div>
+  <div class="view"><canvas id="cv" width="320" height="180" role="img" aria-label="Pixel art view of the game"></canvas><div id="shout"></div></div>
+  <div id="call" aria-live="off">Warming up...</div>
+</div>
+<div class="row pad"><button id="pause">Pause</button><button id="speed" aria-label="Game speed">Speed 1x</button><button id="skip">Skip to end</button><button id="sound" aria-pressed="false">Sound off</button></div>
+</div></main>
+<section class="lower"><div>
+  <div class="wide scroll line" id="line"></div>
+  <div class="wide"><h2>Play by play</h2><ul id="log" tabindex="0" aria-label="Play by play"></ul></div>
+  <div><h2 id="t0"></h2><div id="b0"></div></div>
+  <div><h2 id="t1"></h2><div id="b1"></div></div>
+  <p class="note wide">Each plate appearance is simulated from both players' season rates. Clubs field their nine busiest hitters, so positions can overlap, and the fielding you see is only for show. Stats: Lahman Baseball Database.</p>
+</div></section>
+<script>
+/*@ENGINE@*/
+</script>
+<script>
+/*@CLUBS@*/
+</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const OUT=0, SO=1, BB=2, HBP=3, B1=4, B2=5, B3=6, HR=7, STEAL=8, CAUGHT=9, WILD=10, ERROR=11, DP=12;
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+
+// ---- Teams ----------------------------------------------------------------
+const SAMPLES = {'teams/legends.txt': ['Legends', 'LEG', '#7a3fa0'], 'teams/moderns.txt': ['Moderns', 'MOD', '#e0761b']};
+const COLORS = {NYY:'#26356e',BOS:'#c22a34',LAD:'#1d62b8',BRO:'#1d62b8',CHC:'#1b4fa8',STL:'#cc2440',SFG:'#ee6123',NYG:'#ee6123',
+  NYM:'#f0702a',PHI:'#d43a46',PIT:'#e0a800',CIN:'#d42a2a',ATL:'#b92148',HOU:'#e06a1c',DET:'#1d3a66',CLE:'#c9304a',CHW:'#333333',
+  BAL:'#e4572e',TEX:'#2450a4',SEA:'#0f7c80',OAK:'#1f7a4d',MIN:'#a32344',KCR:'#2d63b8',TOR:'#2b6cc4',TBR:'#4a90c8',MIA:'#0aa0c4',
+  FLA:'#0a8f98',SDP:'#6b4a2f',ARI:'#a5283c',COL:'#5b3f8c',MIL:'#c99a1e',WSN:'#b3202c',ANA:'#b3202c',LAA:'#b3202c'};
+function team(spec) {
+  if (SAMPLES[spec]) { const [name, code, color] = SAMPLES[spec]; return {spec, name, code, color}; }
+  const code = spec.split(' ')[0];
+  let hue = 0; for (const c of code) hue = (hue * 31 + c.charCodeAt(0)) % 360;
+  return {spec, name: `${CLUBS[spec] || code} ${spec.split(' ')[1]}`, code, color: COLORS[code] || `hsl(${hue} 55% 38%)`};
+}
+
+// ---- Sprites: one letter per pixel ------------------------------------------
+// C cap and socks, J jersey, W trousers, S skin, K dark, b bat, G glove
+const ART = {
+stance: `...........bb...|..........bbb...|....CCCC..bb....|...CCCCCC.bb....|...CCSSSS.b.....|...CSSSKS.b.....|....SSSS.SS.....|...JJJJJJSS.....|..JJJJJJJJS.....|..JJJJJJJJ......|..JJJJJJJ.......|...JJJJJJ.......|...KKKKKK.......|...WWWWWW.......|..WWWWWWWW......|..WWWW.WWWW.....|..WWW...WWW.....|..CCC...CCC.....|..CCC...CCC.....|..KKKK..KKKK....`,
+swing: `......................|......................|.....CCCC.............|....CCCCCC............|....CCSSSS............|....CSSSKS............|.....SSSS.............|...JJJJJJJSS..........|..JJJJJJJJSSSbbbbbbbbb|..JJJJJJJJSS.bbbbbbbbb|..JJJJJJJ.............|...JJJJJJ.............|...KKKKKK.............|...WWWWWWW............|..WWWWWWWWW...........|..WWWW..WWWW..........|.WWW.....WWW..........|.CCC......CCC.........|.CCC......CCC.........|.KKKK.....KKKK........`,
+catcher: `.....CCCCCC.....|....CCCCCCCC....|....CCCCCCCC....|....KCCCCCCK....|.....SSSSSS.....|...JJJJJJJJJJ...|..JJJJKJJKJJJJ..|.JJJJJKJJKJJJJJ.|.SSJJJKJJKJJJSS.|..SJJJJJJJJJJS..|..WWWWWWWWWWWW..|.WWWWWWWWWWWWWW.|.CCWWW....WWWCC.|.CCC........CCC.|.KKK........KKK.`,
+pitch0: `...CCCC...|..CCCCCC..|..SKSSKS..|...SSSS...|..JJJJJJ..|.JJJGGJJJ.|.JJJGGJJJ.|..JJJJJJ..|..KKKKKK..|..WWWWWW..|..WW..WW..|..CC..CC..|..KK..KK..`,
+pitch1: `...CCCC.SS|..CCCCCCSS|..SKSSKSJJ|...SSSS.JJ|..JJJJJJJ.|GGJJJJJJ..|GGJJJJJJ..|..JJJJJJ..|..KKKKKK..|.WWWWWWW..|WWW..WWW..|CC....CC..|KK....KK..`,
+pitch2: `..CCCC....|.CCCCCC...|.SKSSKS...|..SSSS....|.JJJJJJJ..|JJJJJJ.JSS|GGJJJJ..SS|.JJJJJJ...|.KKKKKK...|.WWWWWWW..|WWW...WWW.|CC.....CC.|KK......KK`,
+run0: `..CCC....|.CCCCC...|..SSKS...|..SSS....|.JJJJ.S..|SJJJJJ...|..JJJ....|..WWWW...|.WW..WW..|CC....CC.|K......KK`,
+run1: `..CCC....|.CCCCC...|..SSKS...|..SSS....|..JJJS...|.SJJJ....|..JJJ....|..WWW....|...WW....|..CCC....|..KKK....`};
+for (const k in ART) ART[k] = ART[k].split('|');
+const cv = $('cv'), W = 320, H = 180;
+let g = cv.getContext('2d');
+const box = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+function sprite(name, x, y, kit, scale = 1, flip = false) {   // x is the middle, y the feet
+  const rows = ART[name], w = 16;
+  const mid = name[0] === 'p' ? 5 : name[0] === 'r' ? 4 : name === 'catcher' ? 8 : 6;
+  const colors = {C: kit.cap, J: kit.shirt, W: kit.pants, S: '#c98d62', K: '#1d1a26', b: '#c98a3d', G: '#8a4b20'};
+  rows.forEach((row, r) => { for (let i = 0; i < row.length; i++) if (row[i] !== '.')
+    box(colors[row[i]], x + (flip ? mid - i - 1 : i - mid) * scale, y - (rows.length - r) * scale, scale, scale); });
+}
+const kit = side => side ? {cap: match[1].color, shirt: '#f7f7f2', pants: '#f7f7f2'} : {cap: match[0].color, shirt: match[0].color, pants: '#c3c9d2'};
+
+// ---- Backdrops, painted once ------------------------------------------------
+function backdrop(paint) {
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const old = g; g = c.getContext('2d'); let n = 7;
+  paint(() => (n = (n * 16807) % 2147483647) / 2147483647); g = old; return c;
+}
+const crowdColors = ['#d8322f', '#f7f7f2', '#ffd23e', '#2f63b8', '#5a4a72', '#e58a4a', '#37304f'];
+function crowd(rand, y0, y1, keep = () => true) {
+  for (let y = y0; y < y1; y += 4) for (let x = (y / 4 % 2) * 2; x < W; x += 4) if (keep(x, y)) {
+    box(crowdColors[rand() * 7 | 0], x, y + 1, 3, 3); box('#c98d62', x, y - 1, 2, 2);
+  }
+}
+function ellipse(c, cx, cy, rx, ry) { for (let y = -ry; y <= ry; y++) { const w = rx * Math.sqrt(1 - (y / ry) ** 2); box(c, cx - w, cy + y, 2 * w, 1); } }
+const plateView = backdrop(rand => {
+  ['#4aa7e0', '#6ec6f0', '#9adcf5', '#c9eef9'].forEach((c, i) => box(c, 0, i * 9, W, 9));
+  for (const [x, y, w] of [[34, 8, 34], [226, 5, 42], [128, 14, 24]]) { box('#fff', x, y, w, 5); box('#fff', x + 6, y - 3, w - 16, 3); }
+  box('#4a4468', 0, 30, W, 34); crowd(rand, 32, 62);
+  for (const x of [14, 296]) { box('#5d6b80', x + 3, 8, 3, 56); box('#2b3448', x - 6, 3, 22, 9); for (let i = 0; i < 4; i++) box('#fff7c2', x - 4 + i * 5, 5, 3, 4); }
+  box('#1f5b34', 0, 62, W, 15); box('#ffd23e', 0, 62, W, 2);
+  for (const [x, c] of [[20, '#d8322f'], [82, '#f7f7f2'], [204, '#ffd23e'], [262, '#2f63b8']]) { box(c, x, 66, 40, 8); box('#17223b', x + 5, 69, 30, 2); }
+  for (let i = 0; i < 12; i++) box(i % 2 ? '#4cae51' : '#3f9b45', 0, 77 + i * (i + 1) * .75, W, 20);
+  ellipse('#c4814a', 160, 98, 46, 8); ellipse('#d6975c', 160, 96, 34, 5); box('#fff', 155, 95, 10, 2);
+  ellipse('#c4814a', 160, 182, 150, 46); ellipse('#d6975c', 160, 186, 128, 40);
+  for (const x of [84, 190]) { box('#fff', x, 150, 46, 1); box('#fff', x, 150, 1, 30); box('#fff', x + 46, 150, 1, 30); }
+  box('#fff', 148, 160, 24, 5); box('#fff', 151, 165, 18, 3); box('#fff', 156, 168, 8, 2);
+});
+const BASE = [[160, 162], [222, 118], [160, 82], [98, 118], [160, 162]];
+const wall = x => 62 - 42 * Math.sqrt(Math.max(0, 1 - ((x - 160) / 172) ** 2));
+const fieldView = backdrop(rand => {
+  box('#4a4468', 0, 0, W, 80); crowd(rand, 1, 70);
+  for (let x = 0; x < W; x++) {
+    const y = wall(x); box('#1f5b34', x, y, 1, 9); box('#ffd23e', x, y, 1, 1); box('#b9763f', x, y + 9, 1, 6);
+    for (let v = Math.round(y) + 15; v < H; v++) box((x + v) / 18 % 2 < 1 ? '#46a54b' : '#3f9b45', x, v, 1, 1);
+  }
+  for (let y = 60; y < 176; y++) { const w = y < 118 ? Math.sqrt(Math.max(0, 1 - ((118 - y) / 58) ** 2)) * 84 : 84 * (176 - y) / 58; box('#c4814a', 160 - w, y, 2 * w, 1); }
+  for (let y = 90; y < 155; y++) { const w = y < 118 ? (y - 90) * 1.75 : (155 - y) * 1.33; box('#46a54b', 160 - w, y, 2 * w, 1); }
+  ellipse('#c4814a', 160, 162, 17, 10); ellipse('#c4814a', 160, 121, 9, 5); box('#fff', 157, 120, 6, 1);
+  for (let i = 0; i < 160; i++) for (const s of [-1, 1]) { const y = 160 - i * .71; if (y > wall(160 + s * i) + 9) box('#fff', 160 + s * i, y, 1, 1); }
+  for (const [x, y] of BASE) { box('#8d5a30', x - 3, y + 2, 7, 1); box('#fff', x - 3, y - 2, 7, 4); }
+});
+const FIELDERS = [[160, 120], [212, 108], [188, 90], [131, 90], [108, 108], [70, 72], [160, 50], [250, 72], [160, 176]];
+
+// ---- Scenes -----------------------------------------------------------------
+const mix = (a, b, u) => a + (b - a) * u, clamp = u => Math.max(0, Math.min(1, u));
+function drawPlate(side, hand, pitcherHand, pose, swing, ball) {
+  g.drawImage(plateView, 0, 0);
+  const lefty = pitcherHand === 'L';
+  sprite('pitch' + pose, 160, 97, kit(1 - side), 2, lefty);
+  const left = hand === 'L' || (hand === 'S' && !lefty);
+  if (ball) { const s = mix(2, 7, ball[2]); box('#17223b', ball[0] - s / 2 + 1, ball[1] - s / 2 + 1, s, s); box('#fff', ball[0] - s / 2, ball[1] - s / 2, s, s); }
+  sprite(swing ? 'swing' : 'stance', left ? 216 : 104, 176, kit(side), 4, left);
+  sprite('catcher', 160, 184, kit(1 - side), 2);
+}
+function drawField(side, runners, ball, chaser, target, u = 1) {
+  g.drawImage(fieldView, 0, 0);
+  const people = FIELDERS.map(([x, y], i) => i === chaser ? {x: mix(x, target[0], clamp(u * 1.3)), y: mix(y, target[1], clamp(u * 1.3)), s: u < .75 ? 'run' + (u * 14 & 1) : 'pitch0', k: kit(1 - side), f: target[0] < x}
+                                                 : {x, y, s: 'pitch0', k: kit(1 - side)});
+  for (const r of runners) {
+    const at = clamp(u * 1.15) * (r.to - r.from) + r.from, i = Math.min(3, Math.floor(at)), f = at - i;
+    if (r.out && u > .8 || r.to === 4 && u > .95) continue;
+    const moving = r.to !== r.from && u < .87;
+    people.push({x: mix(BASE[i][0], BASE[i + 1][0], f) + (r.from ? 0 : 5), y: mix(BASE[i][1], BASE[i + 1][1], f) + 1, s: moving ? 'run' + (u * 18 & 1) : 'run1', k: kit(side), f: i === 1 || i === 2});
+  }
+  people.sort((a, b) => a.y - b.y).forEach(p => { box('#2c7434', p.x - 4, p.y, 9, 1); sprite(p.s, p.x, p.y + 1, p.k, 1, p.f); });
+  if (ball) { box('#17402066', ball[0] - 1, ball[1], 3, 2); box('#17223b', ball[0] - 2, ball[1] - ball[2] - 2, 4, 4); box('#fff', ball[0] - 1, ball[1] - ball[2] - 2, 3, 3); }
+}
+function fireworks(u) {
+  for (let k = 0; k < 4; k++) { const v = clamp(u * 1.7 - k * .2); if (v > 0 && v < 1) for (let i = 0; i < 14; i++) { const a = i * Math.PI / 7;
+    box(crowdColors[(i + k) % 4], 50 + k * 72 + Math.cos(a) * v * 26, 34 + (k % 2) * 16 + Math.sin(a) * v * 22 + v * v * 10, 3, 3); } }
+}
+
+// ---- One play as a list of [seconds, draw(0..1), start()] ---------------------
+const VERB = {[SO]: 'strikes out', [BB]: 'walks', [HBP]: 'is hit by the pitch', [B1]: 'singles', [B2]: 'doubles', [B3]: 'triples', [HR]: 'homers', [ERROR]: 'reaches on an error', [DP]: 'grounds into a double play'};
+const SHOUT = {[SO]: 'Strike three!', [BB]: 'Ball four', [HBP]: 'Hit by pitch', [B1]: 'Base hit!', [B2]: 'Double!', [B3]: 'Triple!', [HR]: 'Home run!', [ERROR]: 'Error!', [DP]: 'Double play!', [OUT]: 'Out!', [STEAL]: 'Safe!', [CAUGHT]: 'Caught stealing!', [WILD]: 'Wild pitch!'};
+const chance = (i, salt) => { const x = Math.sin((i + 1) * 127.1 + salt * 311.7 + game.seed % 1000) * 43758.5; return x - Math.floor(x); };
+const pitcherOf = p => game.teams[1 - p.side].staff[p.pitcher] || {name: 'the bullpen', hand: 'R'};
+const batterOf = p => game.teams[p.side].lineup[p.player];
+const isGrounder = (p, i) => p.kind === DP || (p.kind === ERROR || !p.scored) && chance(i, 1) < .5;
+
+function describe(p, i) {
+  const name = batterOf(p).name;
+  if (p.kind === STEAL) return `${name} steals second`;
+  if (p.kind === CAUGHT) return `${name} is caught stealing`;
+  if (p.kind === WILD) return `Wild pitch from ${pitcherOf(p).name}, runners move up`;
+  return `${name} ${VERB[p.kind] || (isGrounder(p, i) ? 'grounds out' : 'flies out')}`;
+}
+function runnersFor(p) {
+  const list = [], batting = p.kind < STEAL || p.kind >= ERROR;
+  p.before.forEach((who, b) => {
+    if (who < 0) return;
+    const now = p.bases.indexOf(who);
+    if (now >= 0) list.push({from: b + 1, to: now + 1});
+    else if (b === 0 && (p.kind === DP || p.kind === CAUGHT)) list.push({from: 1, to: 2, out: true});
+    else if (p.scored) list.push({from: b + 1, to: 4});
+    else list.push({from: b + 1, to: b + 1});
+  });
+  if (batting && p.kind !== SO) {
+    const now = p.bases.indexOf(p.player);
+    list.push(p.kind === HR ? {from: 0, to: 4} : now >= 0 ? {from: 0, to: now + 1} : {from: 0, to: 1, out: true});
+  }
+  return list;
+}
+function scenesFor(i) {
+  const p = game.plays[i], last = game.plays[i - 1], out = [];
+  const bat = batterOf(p), arm = pitcherOf(p);
+  const waiting = p.before.flatMap((w, b) => w < 0 ? [] : [{from: b + 1, to: b + 1}]);
+  if (!last || last.side !== p.side || last.inning !== p.inning)
+    out.push([1.3, () => drawField(p.side, [], null, -1), () => { shout(`${p.side ? 'Bottom' : 'Top'} ${p.inning}`); say(`${match[p.side].name} batting`, `${arm.name} pitching`); hud(p, true); }]);
+  const previous = game.plays.slice(0, i).reverse().find(q => q.side === p.side);
+  if (previous && previous.pitcher !== p.pitcher) out.push([1.4, u => drawPlate(p.side, bat.hand, arm.hand, 0, false), () => { shout('New pitcher'); say(`Now pitching: ${arm.name}`, arm.line || ''); }]);
+  const lands = () => { finish(i); shout(SHOUT[p.kind]); };
+
+  if (p.kind === STEAL || p.kind === CAUGHT) {
+    out.push([1.1, u => drawField(p.side, runnersFor(p), [160, mix(168, 84, clamp(u * 1.4 - .3)), 8 * Math.sin(Math.PI * clamp(u * 1.4 - .3))], -1, null, u), () => { shout(''); say(`${bat.name} takes off for second...`); }]);
+    out.push([.9, () => drawField(p.side, runnersFor(p), null, -1, null, 1), lands]);
+    return out;
+  }
+  const contact = ![SO, BB, HBP, WILD].includes(p.kind), swings = contact || p.kind === SO;
+  const left = bat.hand === 'L' || bat.hand === 'S' && arm.hand !== 'L';
+  const spot = {[HBP]: [left ? 206 : 114, 132], [BB]: [left ? 140 : 180, 160], [WILD]: [left ? 128 : 192, 176]}[p.kind] || [160, 142];
+  out.push([.7, u => drawPlate(p.side, bat.hand, arm.hand, u > .55 ? 1 : 0, false), () => { shout(''); say(p.kind === WILD ? `${arm.name} deals...` : `${bat.name} vs ${arm.name}`, p.kind === WILD ? '' : bat.line); }]);
+  const from = [arm.hand === 'L' ? 151 : 169, 76];
+  out.push([.42, u => drawPlate(p.side, bat.hand, arm.hand, 2, swings && u > .78, [mix(from[0], spot[0], u), mix(from[1], spot[1], u * u), u]), () => beep(180, .04)]);
+  if (!contact) {
+    if (p.kind === WILD) out.push([1, u => drawField(p.side, runnersFor(p), [mix(160, 184, u), mix(164, 176, u), 0], 8, [182, 177], u), lands]);
+    else {
+      out.push([.9, () => drawPlate(p.side, bat.hand, arm.hand, 2, swings), lands]);
+      if (p.kind !== SO) out.push([.8, u => drawField(p.side, runnersFor(p), null, -1, null, u)]);
+    }
+    return out;
+  }
+
+  // Ball in play: choose a landing spot that suits the result.
+  const angle = mix(-.72, .72, chance(i, 2)), ground = isGrounder(p, i);
+  const reach = p.kind === HR ? 150 : p.kind === B3 ? 112 : p.kind === B2 ? 104 : p.kind === B1 ? 86 : ground ? 56 : 92;
+  const land = [160 + Math.sin(angle) * reach * 1.2, 162 - Math.cos(angle) * reach], high = p.kind === HR ? 46 : ground && p.kind !== B2 && p.kind !== B3 ? 3 : p.kind === B1 ? 14 : 34;
+  if (p.kind !== HR) land[1] = Math.max(land[1], wall(land[0]) + 14);
+  const zone = ground && p.kind !== B2 && p.kind !== B3 && p.kind !== B1 ? [1, 2, 3, 4] : [5, 6, 7];
+  const near = zone.reduce((a, b) => Math.hypot(FIELDERS[a][0] - land[0], FIELDERS[a][1] - land[1]) < Math.hypot(FIELDERS[b][0] - land[0], FIELDERS[b][1] - land[1]) ? a : b);
+  const run = runnersFor(p), time = p.kind === HR ? 1.9 : p.kind === B3 ? 2 : p.kind === B2 ? 1.7 : 1.3;
+  const flight = u => { const v = clamp(u / .7); return [mix(160, land[0], v), mix(160, land[1], v), Math.abs(Math.sin(Math.PI * v * (p.kind === HR ? .62 : 1))) * high]; };
+  const caught = u => u > .72 ? null : flight(u);
+  const goal = p.kind === HR ? [land[0], wall(land[0]) + 16] : land;
+  out.push([time, u => drawField(p.side, run, p.kind === HR ? (u < .7 ? flight(u) : null) : caught(u), near, goal, u), () => { shout(''); beep(620, .06); say(p.kind === HR ? `${bat.name} hits it deep...` : `${bat.name} puts it in play...`); }]);
+  out.push([p.kind === HR ? 2 : .95, u => { drawField(p.side, run, null, near, goal, 1); if (p.kind === HR) fireworks(u); }, lands]);
+  return out;
+}
+
+// ---- Screen text --------------------------------------------------------------
+const shout = s => { $('shout').textContent = s; };
+const say = (a, b = '') => { $('call').innerHTML = `${esc(a)}<small>${esc(b)}</small>`; };
+function hud(p, fresh) {
+  const runs = fresh ? p.runsBefore : p.runs, bases = fresh ? [-1, -1, -1] : p.bases, outs = fresh ? 0 : p.outs;
+  $('sa').textContent = `${match[0].code} ${runs[0]}`; $('sh').textContent = `${match[1].code} ${runs[1]}`;
+  $('si').textContent = `${p.side ? 'Bot' : 'Top'} ${p.inning}`;
+  const [second, third, first] = $('dia').children;
+  [first, second, third].forEach((el, b) => el.classList.toggle('on', bases[b] >= 0));
+  $('dia').setAttribute('aria-label', 'Runners on: ' + (['first', 'second', 'third'].filter((_, b) => bases[b] >= 0).join(', ') || 'none'));
+  [...$('outs').children].forEach((el, n) => el.classList.toggle('on', n < outs));
+  $('outs').setAttribute('aria-label', `${outs} out`);
+}
+function tables(count) {
+  const seen = game.plays.slice(0, count), innings = Math.max(9, ...seen.map(p => p.inning));
+  const runs = [[], []], hits = [0, 0], box = [0, 1].map(() => Array.from({length: 9}, () => ({ab: 0, h: 0, hr: 0, rbi: 0})));
+  for (const p of seen) {
+    runs[p.side][p.inning - 1] = (runs[p.side][p.inning - 1] || 0) + p.scored;
+    if (p.kind >= STEAL && p.kind <= WILD) continue;
+    const b = box[p.side][p.player], hit = p.kind >= B1 && p.kind <= HR;
+    b.ab += p.kind !== BB && p.kind !== HBP; b.h += hit; b.hr += p.kind === HR; b.rbi += p.scored; hits[p.side] += hit;
+  }
+  const now = seen[seen.length - 1], cols = [...Array(innings).keys()];
+  $('line').innerHTML = `<table><thead><tr><th>Line score</th>${cols.map(i => `<th>${i + 1}</th>`).join('')}<th>R</th><th>H</th></tr></thead><tbody>${[0, 1].map(s =>
+    `<tr><td>${esc(match[s].code)}</td>${cols.map(i => `<td>${runs[s][i] ?? ''}</td>`).join('')}<td>${now ? now.runs[s] : 0}</td><td>${hits[s]}</td></tr>`).join('')}</tbody></table>`;
+  for (const s of [0, 1]) {
+    $('t' + s).textContent = match[s].name;
+    $('b' + s).innerHTML = `<table><thead><tr><th>Batter</th><th>AB</th><th>H</th><th>HR</th><th>RBI</th></tr></thead><tbody>${game.teams[s].lineup.map((p, i) => {
+      const b = box[s][i]; return `<tr${count < game.plays.length && now && now.side === s && now.player === i ? ' class="up"' : ''}><td>${esc(p.name)}<small>${esc(p.line)}</small></td><td>${b.ab}</td><td>${b.h}</td><td>${b.hr}</td><td>${b.rbi}</td></tr>`; }).join('')}</tbody></table>`;
+  }
+  return box;
+}
+function logPlay(i) {
+  const p = game.plays[i], last = game.plays[i - 1], rows = [];
+  if (!last || last.side !== p.side || last.inning !== p.inning) rows.push(['inn', `${p.side ? 'Bottom' : 'Top'} ${p.inning}, ${match[p.side].name}`]);
+  rows.push([p.scored ? 'run' : '', describe(p, i) + (p.scored ? `. ${p.scored} ${p.scored > 1 ? 'runs score' : 'run scores'}, ${p.runs[0]}-${p.runs[1]}` : '')]);
+  for (const [cls, text] of rows) { const li = document.createElement('li'); li.className = cls; li.textContent = text; $('log').append(li); }
+}
+function finish(i) {   // the result of play i becomes public
+  if (done > i) return;
+  done = i + 1;
+  const p = game.plays[i];
+  hud(p); tables(done); logPlay(i); $('log').scrollTop = 1e6;
+  say(describe(p, i) + '.', p.scored ? `${p.scored} ${p.scored > 1 ? 'runs score' : 'run scores'}. ${match[0].code} ${p.runs[0]}, ${match[1].code} ${p.runs[1]}` : p.outs === 3 ? 'Side retired.' : '');
+  if (p.kind === HR) [523, 659, 784, 1047].forEach((f, n) => beep(f, .12, n * .12));
+  else if (p.kind >= B1 && p.kind <= B3 || p.kind === STEAL) [440, 660].forEach((f, n) => beep(f, .08, n * .08));
+  else if (p.outs > (p.outsBefore || 0)) beep(140, .15);
+}
+function final() {
+  over = true; $('pause').textContent = 'Replay'; $('skip').disabled = true;
+  const p = game.plays[game.plays.length - 1], won = +(p.runs[1] > p.runs[0]), box = tables(done);
+  const stars = box.flatMap((t, s) => t.map((b, i) => ({...b, name: game.teams[s].lineup[i].name, v: b.h + 2 * b.hr + b.rbi + (s === won)}))).sort((a, b) => b.v - a.v);
+  hud(p); shout('Final'); drawField(won, [1, 2, 3].map(b => ({from: b, to: b})), null, -1);
+  const s = stars[0];
+  say(`${match[won].name} win ${p.runs[won]}-${p.runs[1 - won]}.`, `Star of the game: ${s.name}, ${s.h} for ${s.ab}${s.hr ? `, ${s.hr} HR` : ''}${s.rbi ? `, ${s.rbi} RBI` : ''}`);
+}
+
+// ---- Running the game -----------------------------------------------------------
+let engine, match = [team('teams/legends.txt'), team('teams/moderns.txt')], game = null;
+let done = 0, scenes = [], clock = 0, begun = false, paused = false, over = false, speed = 1, lastFrame = 0;
+const call = (name, types, ...args) => { const r = JSON.parse(engine.cwrap(name, 'string', types)(...args)); if (r.error) throw Error(r.error); return r; };
+
+function startGame(seed, from = 0) {
+  match = [team($('away').value), team($('home').value)];
+  if (match[0].code === match[1].code) match = match.map(t => ({...t, code: t.spec.includes(' ') && match[0].spec !== match[1].spec ? `${t.code}'${t.spec.slice(-2)}` : t.code}));
+  const raw = call('pr_game', ['string', 'string', 'number'], match[0].spec, match[1].spec, seed);
+  game = {seed, teams: raw.teams, plays: []};
+  for (const [kind, inning, side, player, pitcher, a, b, c, outs, r0, r1] of raw.plays) {
+    const last = game.plays[game.plays.length - 1], same = last && last.side === side && last.inning === inning, runsBefore = last ? last.runs : [0, 0];
+    game.plays.push({kind, inning, side, player, pitcher, bases: [a, b, c], outs, runs: [r0, r1], runsBefore, scored: r0 + r1 - runsBefore[0] - runsBefore[1],
+      before: same ? last.bases : [-1, -1, -1], outsBefore: same ? last.outs : 0});
+  }
+  const away = call('pr_odds', ['string', 'string', 'number'], match[0].spec, match[1].spec, 2000) * 100;
+  $('odds').innerHTML = match.map((t, s) => `<span style="background:${t.color};width:${s ? 100 - away : away}%">${esc(t.code)} ${Math.round(s ? 100 - away : away)}%</span>`).join('');
+  $('odds').setAttribute('aria-label', `Win odds over 2,000 simulated games: ${match[0].name} ${Math.round(away)}%, ${match[1].name} ${Math.round(100 - away)}%`);
+  $('log').textContent = ''; $('pause').textContent = 'Pause'; $('skip').disabled = false;
+  done = Math.min(from, game.plays.length); paused = over = false;
+  for (let i = 0; i < done; i++) logPlay(i);
+  tables(done); hud(game.plays[Math.max(0, done - 1)], !done); $('log').scrollTop = 1e6;
+  scenes = []; begun = false; clock = 0;
+}
+function tick(now) {
+  requestAnimationFrame(tick);
+  const dt = Math.min(.1, (now - lastFrame) / 1000); lastFrame = now;
+  if (!game || paused || over) return;
+  if (!scenes.length) { if (done >= game.plays.length) return final(); scenes = scenesFor(done); clock = 0; begun = false; }
+  const [length, draw, start] = scenes[0];
+  if (!begun) { begun = true; if (start) start(); }
+  clock += dt * speed;
+  draw(still.matches ? 1 : clamp(clock / length));
+  if (clock >= length) { scenes.shift(); clock = 0; begun = false; }
+}
+
+// ---- Sound: plain square waves -----------------------------------------------------
+let audio = null, loud = false;
+function beep(freq, len, delay = 0) {
+  if (!loud || !audio) return;
+  const o = audio.createOscillator(), v = audio.createGain(), t = audio.currentTime + delay;
+  o.type = 'square'; o.frequency.value = freq; v.gain.setValueAtTime(.05, t); v.gain.linearRampToValueAtTime(0, t + len);
+  o.connect(v).connect(audio.destination); o.start(t); o.stop(t + len);
+}
+
+// ---- Controls ------------------------------------------------------------------------
+const newSeed = () => Math.random() * 2 ** 31 | 0;
+const save = () => { try { localStorage.setItem('platerunner', JSON.stringify([$('away').value, $('home').value])); } catch {} };
+const fresh = () => { save(); startGame(newSeed()); };
+$('setup').addEventListener('submit', e => { e.preventDefault(); fresh(); });
+$('swap').addEventListener('click', () => { const a = $('away').value; $('away').value = $('home').value; $('home').value = a; fresh(); });
+$('random').addEventListener('click', () => { for (const id of ['away', 'home']) $(id).selectedIndex = Math.random() * $(id).options.length | 0; if ($('away').value === $('home').value) $('home').selectedIndex = ($('home').selectedIndex + 1) % $('home').options.length; fresh(); });
+$('pause').addEventListener('click', () => { if (!game) return; if (over) return startGame(game.seed); paused = !paused; $('pause').textContent = paused ? 'Resume' : 'Pause'; });
+const setSpeed = s => { speed = s; $('speed').textContent = `Speed ${s}x`; };
+$('speed').addEventListener('click', () => setSpeed(speed === 4 ? 1 : speed * 2));
+$('skip').addEventListener('click', () => { if (!game || over) return; const was = loud; loud = false; while (done < game.plays.length) finish(done); loud = was; scenes = []; final(); });
+$('sound').addEventListener('click', () => { loud = !loud; if (loud) { try { audio = audio || new AudioContext(); audio.resume(); } catch { loud = false; } } $('sound').textContent = loud ? 'Sound on' : 'Sound off'; $('sound').setAttribute('aria-pressed', loud); beep(660, .08); });
+
+function start(state) {
+  const old = state || {};
+  g.drawImage(fieldView, 0, 0); requestAnimationFrame(tick);
+  PlateRunnerEngine().then(e => {
+    engine = e;
+    const clubs = call('pr_clubs', []), years = [...new Set(clubs.map(c => c.slice(-4)))].sort().reverse();
+    const options = `<optgroup label="All-time teams">${Object.keys(SAMPLES).map(k => `<option value="${k}">${SAMPLES[k][0]}</option>`).join('')}</optgroup>` + years.map(y =>
+      `<optgroup label="${y}">${clubs.filter(c => c.endsWith(y)).map(team).sort((a, b) => a.name.localeCompare(b.name)).map(t => `<option value="${esc(t.spec)}">${esc(t.name)}</option>`).join('')}</optgroup>`).join('');
+    let saved; try { saved = JSON.parse(localStorage.getItem('platerunner')); } catch {}
+    const pick = old.teams || saved || [];
+    [['away', 'NYY 1927'], ['home', 'LAD 2024']].forEach(([id, fallback], n) => { $(id).innerHTML = options; $(id).value = pick[n] || fallback; if ($(id).selectedIndex < 0) $(id).value = fallback; });
+    if (old.speed) setSpeed(old.speed);
+    startGame(old.seed ?? newSeed(), old.done || 0);
+  }).catch(err => say('The game could not start.', err.message));
+}
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => game ? {teams: match.map(t => t.spec), seed: game.seed, done, speed} : {});
+if (hot?.ready) hot.ready(start); else start(hot?.data ?? {});
+}
+</script>
+</body>
+</html>

@@ -1,6 +1,7 @@
 ########################################################
 # make        build ./platerunner
 # make test   build and run the tests
+# make web    rebuild web/platerunner.html (needs emscripten)
 # make clean  remove build output
 ########################################################
 CXX      := g++
@@ -16,7 +17,7 @@ LIBOBJS  := src/Stats.o src/Sim.o
 OBJS     := src/Main.o $(LIBOBJS)
 TESTOBJS := tests/tests.o $(LIBOBJS)
 
-.PHONY : all test clean
+.PHONY : all test web clean
 
 all : $(EXEC)
 
@@ -32,6 +33,19 @@ $(TESTEXEC) : $(TESTOBJS)
 
 test : $(TESTEXEC)
 	./$(TESTEXEC)
+
+# The page runs the same engine as the terminal game, compiled to JavaScript,
+# with the stats and teams embedded so that it is one file.
+WEBSRCS := web/bridge.cpp src/Stats.cpp src/Sim.cpp
+web/engine.js : $(WEBSRCS) $(wildcard src/*.h data/*.csv teams/*.txt)
+	emcc -O2 -std=c++17 -fexceptions -Isrc $(WEBSRCS) -o $@ \
+	  -sWASM=0 -sENVIRONMENT=web -sMODULARIZE -sEXPORT_NAME=PlateRunnerEngine \
+	  -sALLOW_MEMORY_GROWTH -sEXPORTED_RUNTIME_METHODS=cwrap --memory-init-file 0 \
+	  --embed-file data --embed-file teams
+
+web : web/engine.js
+	sed -e '/@ENGINE@/{r web/engine.js' -e 'd}' -e '/@CLUBS@/{r web/clubs.js' -e 'd}' \
+	  web/page.html > web/platerunner.html
 
 clean :
 	$(RM) $(EXEC) $(TESTEXEC) src/*.o src/*.d tests/*.o tests/*.d
