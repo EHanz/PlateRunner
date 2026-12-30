@@ -1,0 +1,80 @@
+#pragma once
+#include <array>
+#include <cstdint>
+#include <iosfwd>
+#include <string>
+#include <vector>
+
+#include "Rng.h"
+#include "Stats.h"
+
+// Outcome probabilities for one batter against one pitcher.
+Rates matchup(const Player& batter, const Player& pitcher);
+
+// A matchup compiled to 32-bit cumulative thresholds, so that one plate
+// appearance costs one random number and a few integer compares.
+class EventTable {
+public:
+    EventTable() = default;
+    explicit EventTable(const Rates& rates);
+    Event roll(Rng& rng) const {
+        const uint32_t r = rng.next32();
+        int e = 0;
+        while (e < NUM_EVENTS - 1 && r >= upper_[e]) ++e;
+        return static_cast<Event>(e);
+    }
+
+private:
+    std::array<uint32_t, NUM_EVENTS - 1> upper_{};
+};
+
+struct DuelResult {
+    uint64_t wins[2] = {0, 0};
+    uint64_t ties = 0;
+    // Everything that happened: [0] is player A's plate appearances. For
+    // batter vs pitcher both players share [0].
+    std::array<uint64_t, NUM_EVENTS> events[2] = {};
+    bool direct = false;  // batter vs pitcher, facing each other
+};
+
+// Runs `sims` duels of `pa` plate appearances each. A batter and a pitcher face
+// each other; two of a kind each face league-average opposition.
+DuelResult duel(const Player& a, const Player& b, uint64_t sims, int pa, uint64_t seed);
+
+struct Team {
+    std::string name;
+    std::vector<Player> batters;   // exactly nine, in order
+    std::vector<Player> pitchers;  // starter first, then relievers in order
+};
+
+// "teams/file.txt" or a team and season such as "NYY 2024".
+Team loadTeam(const Database& db, const std::string& spec);
+Team parseTeam(const Database& db, std::istream& in, const std::string& source);
+
+struct GameResult {
+    int runs[2] = {0, 0};  // away, home
+    int innings = 0;
+};
+
+class Matchup {
+public:
+    Matchup(const Team& away, const Team& home);
+    // Plays one game; with `log` set, prints play-by-play and a box score.
+    GameResult play(Rng& rng, std::ostream* log = nullptr) const;
+
+private:
+    const Team* teams_[2];
+    // tables_[side][pitcher][batter]: `side` bats against the other's staff.
+    std::vector<std::array<EventTable, 9>> tables_[2];
+    std::vector<int> limits_[2];  // batters each pitcher faces before leaving
+};
+
+struct GamesResult {
+    uint64_t games = 0;
+    uint64_t wins[2] = {0, 0};
+    uint64_t runs[2] = {0, 0};
+    uint64_t extras = 0, shutouts = 0;
+    std::vector<uint64_t> scores;  // [away * 32 + home], runs capped at 31
+};
+
+GamesResult simulateGames(const Team& away, const Team& home, uint64_t games, uint64_t seed);

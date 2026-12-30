@@ -1,0 +1,155 @@
+#include <cmath>
+#include <iostream>
+#include <sstream>
+#include <stdexcept>
+
+#include "Sim.h"
+#include "Stats.h"
+
+static int failures = 0;
+#define CHECK(cond) \
+    do { if (!(cond)) { ++failures; std::cout << "FAIL line " << __LINE__ << ": " #cond "\n"; } } while (0)
+
+template <class F>
+static bool throws(F f) {
+    try { f(); } catch (const std::runtime_error&) { return true; }
+    return false;
+}
+
+static bool near(double a, double b, double tolerance) {
+    if (std::fabs(a - b) <= tolerance) return true;
+    std::cout << "  got " << a << ", wanted " << b << " +/- " << tolerance << "\n";
+    return false;
+}
+
+static Team averageTeam() {
+    Team t;
+    t.name = "Average";
+    t.batters.assign(9, averagePlayer(Kind::Batter, "Batter"));
+    t.pitchers.assign(1, averagePlayer(Kind::Pitcher, "Pitcher"));
+    return t;
+}
+
+static void testImport() {
+    // The oddities of a baseball-reference export: notice line, byte order
+    // mark, handedness marks, accents, traded players, repeated headers, and
+    // unranked summary rows. The stat lines are made up.
+    std::istringstream in(
+        "\xEF\xBB\xBF--- Please credit the source\n"
+        "Rk,Player,Age,Team,Lg,WAR,G,PA,AB,R,H,2B,3B,HR,RBI,SB,CS,BB,SO,HBP,SH,SF,Player-additional\n"
+        "1,Jos\xC3\xA9 Test#,30,AAA,AL,5,150,600,540,90,150,30,5,25,80,20,5,50,100,5,1,4,testjo01\n"
+        "2,Traded Guy*,28,2TM,AL,1,100,400,360,40,90,20,1,10,40,2,1,35,90,3,0,2,tradegu01\n"
+        "2,Traded Guy*,28,AAA,AL,1,60,250,225,25,60,12,1,7,25,1,1,22,55,2,0,1,tradegu01\n"
+        "2,Traded Guy*,28,BBB,AL,0,40,150,135,15,30,8,0,3,15,1,0,13,35,1,0,1,tradegu01\n"
+        "Rk,Player,Age,Team,Lg,WAR,G,PA,AB,R,H,2B,3B,HR,RBI,SB,CS,BB,SO,HBP,SH,SF,Player-additional\r\n"
+        "3,\"Smith, Jr.\",25,BBB,AL,1,100,300,270,30,70,10,1,5,30,,,25,60,3,0,2,smith01\r\n"
+        ",League Average,,,,,,400,360,40,90,20,1,10,40,2,1,35,90,3,0,2,\n");
+    Database db;
+    db.load(in, "2031-batting.csv");
+    CHECK(db.players().size() == 3);
+    const Player& jose = db.find("jose test 2031");
+    CHECK(jose.year == 2031 && jose.pa == 600 && jose.team == "AAA");
+    CHECK(jose.counts[B1] == 90 && jose.counts[OUT] == 295);
+    CHECK(db.find("traded guy").team == "2TM");
+    CHECK(db.find("smith").pa == 300);
+    CHECK(throws([&] { db.find("nobody"); }));
+    CHECK(throws([&] { db.find("t"); }));  // ambiguous
+    CHECK(throws([&] { db.find("jose test", Kind::Pitcher); }));
+
+    std::istringstream bad("Rk,Player,WAR\n1,Someone,3\n");
+    CHECK(throws([&] { db.load(bad, "bad.csv"); }));
+    std::istringstream impossible("Player,PA,AB,H,2B,3B,HR,BB,SO\nX,10,10,2,3,0,0,0,1\n");
+    CHECK(throws([&] { db.load(impossible, "bad.csv"); }));
+}
+
+static void testMatchup() {
+    const Player bat = averagePlayer(Kind::Batter, "b"), pit = averagePlayer(Kind::Pitcher, "p");
+    const Rates base = baseRates(), r = matchup(bat, pit);
+    for (int e = 0; e < NUM_EVENTS; ++e) CHECK(near(r[e], base[e], 1e-12));
+
+    const EventTable table(base);
+    Rng rng(7);
+    double seen[NUM_EVENTS] = {};
+    const int n = 2000000;
+    for (int i = 0; i < n; ++i) ++seen[table.roll(rng)];
+    for (int e = 0; e < NUM_EVENTS; ++e) CHECK(near(seen[e] / n, base[e], 0.002));
+}
+
+static void testDuel() {
+    const Player bat = averagePlayer(Kind::Batter, "b"), pit = averagePlayer(Kind::Pitcher, "p");
+    const DuelResult same = duel(bat, bat, 100000, 50, 1);
+    CHECK(near(double(same.wins[0]) / (same.wins[0] + same.wins[1]), 0.5, 0.01));
+    CHECK(near(duel(bat, pit, 100000, 50, 1).wins[0] / 1e5, 0.5, 0.03));
+
+    Player slugger = bat, ace = pit;
+    slugger.ratio[HR] = 3;
+    ace.ratio[SO] = 1.6;
+    CHECK(duel(slugger, bat, 20000, 50, 1).wins[0] > 13000);
+    CHECK(duel(ace, pit, 20000, 50, 1).wins[0] > 11000);
+    // Swapping the order must not change who is favoured.
+    const DuelResult ab = duel(slugger, ace, 20000, 50, 1), ba = duel(ace, slugger, 20000, 50, 1);
+    CHECK(ab.wins[0] == ba.wins[1] && ab.wins[1] == ba.wins[0]);
+    CHECK(ab.wins[0] + ab.wins[1] + ab.ties == 20000);
+}
+
+static void testGames() {
+    const Team a = averageTeam(), b = averageTeam();
+    const GamesResult r = simulateGames(a, b, 200000, 1);
+    CHECK(r.wins[0] + r.wins[1] == r.games);
+    CHECK(near(r.wins[1] / 2e5, 0.5, 0.01));
+    // MLB 2024: 21,343 runs in 4,858 team games = 4.39.
+    CHECK(near((r.runs[0] + r.runs[1]) / 4e5, 4.39, 0.15));
+
+    const GamesResult again = simulateGames(a, b, 200000, 1);
+    CHECK(again.scores == r.scores);
+
+    // Printing a game must not change it.
+    const Matchup m(a, b);
+    for (uint64_t seed = 0; seed < 500; ++seed) {
+        Rng quiet(seed), loud(seed);
+        std::ostringstream log;
+        const GameResult x = m.play(quiet), y = m.play(loud, &log);
+        CHECK(x.runs[0] == y.runs[0] && x.runs[1] == y.runs[1] && x.runs[0] != x.runs[1]);
+        CHECK(x.innings >= 9);
+    }
+}
+
+static void testShippedData() {
+    Database db;
+    db.loadDirectory("data");
+    const Player& judge = db.find("Aaron Judge 2024");
+    CHECK(judge.counts[HR] == 58 && judge.ratio[HR] > 2);
+    const Player& ruth = db.find("Babe Ruth 1927");
+    CHECK(ruth.counts[HR] == 60);
+    // 1.77x the 1927 AL strikeout rate, softened by sqrt(7.07% / 22.58%).
+    CHECK(near(ruth.ratio[SO], 1.38, 0.03));
+    // Still the best home run hitter loaded, but at a believable rate.
+    const double hr = matchup(ruth, averagePlayer(Kind::Pitcher, "p"))[HR];
+    CHECK(hr > 0.08 && hr < 0.12);
+    // No strikeouts were recorded for this league's batters: treat as average.
+    CHECK(db.find("Oscar Charleston 1927", Kind::Batter).ratio[SO] == 1.0);
+    for (const Player& p : db.players())
+        for (double r : p.ratio) CHECK(std::isfinite(r) && r >= 0);
+    CHECK(db.find("Bob Gibson 1968").kind == Kind::Pitcher);
+    const Team legends = loadTeam(db, "teams/legends.txt"), moderns = loadTeam(db, "teams/moderns.txt");
+    CHECK(legends.batters.size() == 9 && moderns.batters.size() == 9);
+    CHECK(loadTeam(db, "nyy 1927").batters.size() == 9);
+    CHECK(throws([&] { loadTeam(db, "XXX 2024"); }));
+    std::istringstream shortTeam("name: Short\nbat: Aaron Judge\npit: Tarik Skubal\n");
+    CHECK(throws([&] { parseTeam(db, shortTeam, "short"); }));
+}
+
+int main() {
+    try {
+        testImport();
+        testMatchup();
+        testDuel();
+        testGames();
+        testShippedData();
+    } catch (const std::exception& e) {
+        std::cout << "FAIL: unexpected error: " << e.what() << "\n";
+        return 1;
+    }
+    std::cout << (failures ? "Tests failed\n" : "All tests passed\n");
+    return failures != 0;
+}

@@ -1,67 +1,39 @@
 ########################################################
-# Variable definitions
+# make        build ./platerunner
+# make test   build and run the tests
+# make clean  remove build output
 ########################################################
-# C++ compiler
-CXX := g++
+CXX      := g++
 #CXX := clang++
 
-# Include directories, prefaced with "-I"
-INCDIRS  := -isystem /usr/include/catch2
+# Use the first for release, the second for debugging
+CXXFLAGS := -O3 -Wall -Wextra -std=c++17 -pthread
+#CXXFLAGS := -g -Wall -Wextra -std=c++17 -pthread -fsanitize=address,undefined
 
-# C++ compiler flags
-# Use the first for debugging, the second for release
-CXXFLAGS := -g -Wall -std=c++14 $(INCDIRS)
-#CXXFLAGS := -O3 -Wall -std=c++14 $(INCDIRS)
+EXEC     := platerunner
+TESTEXEC := tests/tests.out
+LIBOBJS  := src/Stats.o src/Sim.o
+OBJS     := src/Main.o $(LIBOBJS)
+TESTOBJS := tests/tests.o $(LIBOBJS)
 
-# Linker. For C++ should be $(CXX).
-LINK := $(CXX)
-
-# Linker flags. Usually none.
-LDFLAGS := 
-
-# Library paths, prefaced with "-L". Usually none.
-LDPATHS := 
-
-# Libraries used, prefaced with "-l".
-LDLIBS := 
-
-# All source files, separated by spaces. Don't include header files. 
-SRCS := Main.cpp
-
-# Extension for source files. Do NOT modify.
-SOURCESUFFIX := cpp
-
-# Determines object files based on SRCS.
-OBJS := $(SRCS:.$(SOURCESUFFIX)=.o)
-
-# Executable name. Defaults to basename of first name in SRCS.
-EXEC := $(patsubst %.o, %, $(word 1, $(OBJS))).out
-
-# Command to generate dependency rules for make. 
-MAKEDEPEND := $(CXX) $(CPPFLAGS) $(CXXFLAGS) -MM -MP
-
-#############################################################
-# Rules
-#############################################################
+.PHONY : all test clean
 
 all : $(EXEC)
 
 $(EXEC) : $(OBJS)
-	$(LINK) $(LDFLAGS) $(LDPATHS) $^ -o $@ $(LDLIBS)
+	$(CXX) $(CXXFLAGS) $^ -o $@
 
--include Makefile.deps
+$(TESTEXEC) : $(TESTOBJS)
+	$(CXX) $(CXXFLAGS) $^ -o $@
 
-#############################################################
+# -MMD -MP writes header dependencies next to each object file.
+%.o : %.cpp
+	$(CXX) $(CXXFLAGS) -Isrc -MMD -MP -c $< -o $@
 
-.PHONY : clean
+test : $(TESTEXEC)
+	./$(TESTEXEC)
 
 clean :
-	$(RM) $(EXEC) $(OBJS) a.out core
-	$(RM) Makefile.deps *~
+	$(RM) $(EXEC) $(TESTEXEC) src/*.o src/*.d tests/*.o tests/*.d
 
-.PHONY :  Makefile.deps
-Makefile.deps :
-	$(MAKEDEPEND) $(SRCS) > $@
-
-#############################################################
-#############################################################
+-include $(OBJS:.o=.d) $(TESTOBJS:.o=.d)

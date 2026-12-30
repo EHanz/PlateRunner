@@ -1,0 +1,442 @@
+#include "Sim.h"
+
+#include <algorithm>
+#include <atomic>
+#include <cmath>
+#include <fstream>
+#include <functional>
+#include <iomanip>
+#include <ostream>
+#include <stdexcept>
+#include <thread>
+
+namespace {
+
+// Base-running odds. Typical major-league rates; together with the 2024
+// baseline they reproduce real scoring (checked in tests/tests.cpp).
+const double kSingleScoresFromSecond = 0.60;
+const double kSingleFirstToThird = 0.28;
+const double kDoubleScoresFromFirst = 0.42;
+const double kErrorOnOut = 0.018;
+const double kDoublePlay = 0.18;          // runner on first, under two out
+const double kOutScoresFromThird = 0.52;  // under two out
+const double kOutAdvancesSecond = 0.30;
+const double kOutAdvancesFirst = 0.12;
+const double kWildPitch = 0.022;  // or passed ball, per batter with men on
+
+// Runs each event is worth, in thousandths, used to score duels.
+//                               OUT   SO    BB   HBP  1B   2B   3B    HR
+const int kRunValue[NUM_EVENTS] = {-270, -270, 310, 330, 450, 770, 1050, 1400};
+
+const char* const kCall[NUM_EVENTS] = {"is out",  "strikes out", "walks",  "is hit by a pitch",
+                                       "singles", "doubles",     "triples", "HOMERS"};
+
+// Work is cut into a fixed number of chunks, each with its own seed, so a seed
+// gives the same answer however many cores run it.
+const int kChunks = 64;
+
+void parallelChunks(uint64_t total, uint64_t seed,
+                    const std::function<void(int, uint64_t, Rng&)>& body) {
+    std::atomic<int> next{0};
+    auto worker = [&] {
+        for (int c; (c = next++) < kChunks;) {
+            const uint64_t n = total / kChunks + (static_cast<uint64_t>(c) < total % kChunks);
+            Rng rng(Rng(seed + c).next());
+            body(c, n, rng);
+        }
+    };
+    std::vector<std::thread> threads(std::max(1u, std::thread::hardware_concurrency()));
+    for (auto& t : threads) t = std::thread(worker);
+    for (auto& t : threads) t.join();
+}
+
+}  // namespace
+
+Rates matchup(const Player& batter, const Player& pitcher) {
+    // Log5, generalised to many outcomes: league rate x batter ratio x
+    // pitcher ratio, rescaled to sum to one.
+    Rates r = baseRates();
+    double total = 0;
+    for (int e = 0; e < NUM_EVENTS; ++e) total += r[e] *= batter.ratio[e] * pitcher.ratio[e];
+    for (double& x : r) x /= total;
+    return r;
+}
+
+EventTable::EventTable(const Rates& rates) {
+    double cumulative = 0;
+    for (int e = 0; e < NUM_EVENTS - 1; ++e) {
+        cumulative += rates[e];
+        upper_[e] = static_cast<uint32_t>(std::min(cumulative * 4294967296.0, 4294967295.0));
+    }
+}
+
+DuelResult duel(const Player& a, const Player& b, uint64_t sims, int pa, uint64_t seed) {
+    const bool direct = a.kind != b.kind;
+    const Player avgBatter = averagePlayer(Kind::Batter, "Average batter");
+    const Player avgPitcher = averagePlayer(Kind::Pitcher, "Average pitcher");
+    auto table = [&](const Player& p, const Player& other) {
+        if (direct) return EventTable(p.kind == Kind::Batter ? matchup(p, other) : matchup(other, p));
+        return EventTable(p.kind == Kind::Batter ? matchup(p, avgPitcher) : matchup(avgBatter, p));
+    };
+    const EventTable ta = table(a, b), tb = table(b, a);
+
+    // In a direct duel the bar is what an average batter does off an average
+    // pitcher over the same number of plate appearances.
+    double average = 0;
+    const Rates base = baseRates();
+    for (int e = 0; e < NUM_EVENTS; ++e) average += base[e] * kRunValue[e];
+    const double bar = average * pa;
+
+    std::vector<DuelResult> parts(kChunks);
+    parallelChunks(sims, seed, [&](int chunk, uint64_t n, Rng& rng) {
+        DuelResult r;
+        auto run = [&](const EventTable& t, int side) {
+            int value = 0;
+            for (int i = 0; i < pa; ++i) {
+                const Event e = t.roll(rng);
+                ++r.events[side][e];
+                value += kRunValue[e];
+            }
+            return value;
+        };
+        for (uint64_t i = 0; i < n; ++i) {
+            const double va = run(ta, 0);
+            const double vb = direct ? bar : run(tb, 1);
+            // `va` is always the hitting value, so pitchers want it low.
+            if (va == vb) ++r.ties;
+            else ++r.wins[(va > vb) == (a.kind == Kind::Batter) ? 0 : 1];
+        }
+        parts[chunk] = r;
+    });
+
+    DuelResult out;
+    out.direct = direct;
+    for (const auto& p : parts) {
+        out.ties += p.ties;
+        for (int s = 0; s < 2; ++s) {
+            out.wins[s] += p.wins[s];
+            for (int e = 0; e < NUM_EVENTS; ++e) out.events[s][e] += p.events[s][e];
+        }
+    }
+    return out;
+}
+
+Team parseTeam(const Database& db, std::istream& in, const std::string& source) {
+    Team team;
+    team.name = source;
+    std::string line;
+    for (int number = 1; std::getline(in, line); ++number) {
+        line = line.substr(0, line.find('#'));
+        const size_t colon = line.find(':');
+        const size_t first = line.find_first_not_of(" \t\r");
+        if (first == std::string::npos) continue;
+        const size_t start = colon == std::string::npos ? colon : line.find_first_not_of(" \t\r", colon + 1);
+        if (start == std::string::npos)
+            throw std::runtime_error(source + ":" + std::to_string(number) +
+                                     ": expected 'name:', 'bat:' or 'pit:' and a value");
+        const std::string key = line.substr(first, line.find_last_not_of(" \t", colon - 1) - first + 1);
+        const std::string value = line.substr(start, line.find_last_not_of(" \t\r") - start + 1);
+        if (key == "name") team.name = value;
+        else if (key == "bat") team.batters.push_back(db.find(value, Kind::Batter));
+        else if (key == "pit") team.pitchers.push_back(db.find(value, Kind::Pitcher));
+        else throw std::runtime_error(source + ":" + std::to_string(number) + ": unknown key '" + key + "'");
+    }
+    if (team.batters.size() != 9)
+        throw std::runtime_error(source + ": need 9 batters, found " + std::to_string(team.batters.size()));
+    if (team.pitchers.empty()) throw std::runtime_error(source + ": need at least one pitcher");
+    return team;
+}
+
+Team loadTeam(const Database& db, const std::string& spec) {
+    if (std::ifstream in{spec}) {
+        if (in.peek() != EOF) return parseTeam(db, in, spec);
+    }
+    // Real club: nine busiest hitters, busiest starter, three busiest relievers.
+    const size_t space = spec.find(' ');
+    const std::string code = fold(spec.substr(0, space));
+    const int year = space == std::string::npos ? 0 : std::atoi(spec.c_str() + space);
+    std::vector<const Player*> bats, starters, relievers;
+    int latest = year;
+    if (!year)
+        for (const Player& p : db.players())
+            if (fold(p.team) == code) latest = std::max(latest, p.year);
+    for (const Player& p : db.players()) {
+        if (fold(p.team) != code || p.year != latest) continue;
+        if (p.kind == Kind::Batter) bats.push_back(&p);
+        else (p.starts * 2 >= p.games ? starters : relievers).push_back(&p);
+    }
+    if (bats.size() < 9 || starters.empty())
+        throw std::runtime_error("'" + spec + "' is not a team file or a loaded team like 'NYY 2024'");
+    auto busier = [](const Player* a, const Player* b) { return a->pa > b->pa; };
+    std::stable_sort(bats.begin(), bats.end(), busier);
+    std::stable_sort(starters.begin(), starters.end(), busier);
+    std::stable_sort(relievers.begin(), relievers.end(), busier);
+    Team team;
+    team.name = bats[0]->team + (latest ? " " + std::to_string(latest) : "");
+    for (int i = 0; i < 9; ++i) team.batters.push_back(*bats[i]);
+    team.pitchers.push_back(*starters[0]);
+    for (size_t i = 0; i < relievers.size() && i < 3; ++i) team.pitchers.push_back(*relievers[i]);
+    return team;
+}
+
+Matchup::Matchup(const Team& away, const Team& home) : teams_{&away, &home} {
+    for (int side = 0; side < 2; ++side) {
+        // The staff `side` bats against, plus an average bullpen to finish up.
+        std::vector<Player> staff = teams_[1 - side]->pitchers;
+        staff.push_back(averagePlayer(Kind::Pitcher, "the bullpen"));
+        for (const Player& pitcher : staff) {
+            std::array<EventTable, 9> row;
+            for (int b = 0; b < 9; ++b) row[b] = EventTable(matchup(teams_[side]->batters[b], pitcher));
+            tables_[side].push_back(row);
+            const double perGame = pitcher.games ? double(pitcher.pa) / pitcher.games : 0;
+            limits_[side].push_back(std::max(3, std::min(36, static_cast<int>(std::lround(perGame)))));
+        }
+        limits_[side].back() = 1 << 30;
+    }
+}
+
+GameResult Matchup::play(Rng& rng, std::ostream* log) const {
+    struct Line { int ab = 0, h = 0, hr = 0, rbi = 0; };
+    GameResult game;
+    int upNext[2] = {0, 0}, pitcher[2] = {0, 0}, faced[2] = {0, 0};
+    std::vector<int> byInning[2];
+    int hits[2] = {0, 0};
+    Line box[2][9];
+
+    auto pitcherName = [&](int side) {
+        const auto& staff = teams_[1 - side]->pitchers;
+        const size_t i = pitcher[side];
+        return i < staff.size() ? staff[i].name : std::string("the bullpen");
+    };
+
+    bool over = false;
+    for (int inning = 1; !over; ++inning) {
+        game.innings = inning;
+        for (int side = 0; side < 2 && !over; ++side) {
+            if (side == 1 && inning >= 9 && game.runs[1] > game.runs[0]) { over = true; break; }
+            const auto& lineup = teams_[side]->batters;
+            int base[3] = {-1, -1, -1};  // lineup index of each runner, -1 if empty
+            bool mayRun = false;         // runner on first has not yet decided to go
+            int outs = 0;
+            const int before = game.runs[side];
+            if (log)
+                *log << "\n" << (side ? "Bottom " : "Top ") << inning << " - " << teams_[side]->name
+                     << " vs " << pitcherName(side) << "\n";
+
+            while (outs < 3 && !over) {
+                if (faced[side] >= limits_[side][pitcher[side]]) {
+                    ++pitcher[side];
+                    faced[side] = 0;
+                    if (log) *log << "  Now pitching: " << pitcherName(side) << "\n";
+                }
+                if (mayRun && base[0] >= 0 && base[1] < 0) {
+                    const Player& runner = lineup[base[0]];
+                    if (rng.chance(runner.stealAttempt)) {
+                        const bool safe = rng.chance(runner.stealSuccess);
+                        if (log)
+                            *log << "  " << runner.name << (safe ? " steals second" : " is caught stealing") << "\n";
+                        if (safe) base[1] = base[0];
+                        else ++outs;
+                        base[0] = -1;
+                        if (outs == 3) break;
+                    }
+                }
+                mayRun = false;
+                if ((base[0] >= 0 || base[1] >= 0 || base[2] >= 0) && rng.chance(kWildPitch)) {
+                    const bool scores = base[2] >= 0;
+                    base[2] = base[1];
+                    base[1] = base[0];
+                    base[0] = -1;
+                    game.runs[side] += scores;
+                    if (log)
+                        *log << "  Wild pitch, runners move up"
+                             << (scores ? "  ** 1 run scores, " + std::to_string(game.runs[0]) + "-" +
+                                              std::to_string(game.runs[1])
+                                        : "")
+                             << "\n";
+                    if (side == 1 && inning >= 9 && game.runs[1] > game.runs[0]) {
+                        over = true;
+                        if (log) *log << "  WALK-OFF!\n";
+                        break;
+                    }
+                }
+
+                const int batter = upNext[side];
+                upNext[side] = (batter + 1) % 9;
+                ++faced[side];
+                const Event event = tables_[side][pitcher[side]][batter].roll(rng);
+                int scored = 0;
+                const char* note = "";
+
+                switch (event) {
+                case HR:
+                    for (int& r : base) { scored += r >= 0; r = -1; }
+                    ++scored;
+                    break;
+                case B3:
+                    for (int& r : base) { scored += r >= 0; r = -1; }
+                    base[2] = batter;
+                    break;
+                case B2:
+                    scored += (base[2] >= 0) + (base[1] >= 0);
+                    base[2] = -1;
+                    if (base[0] >= 0) {
+                        if (rng.chance(kDoubleScoresFromFirst)) ++scored;
+                        else base[2] = base[0];
+                    }
+                    base[1] = batter;
+                    base[0] = -1;
+                    break;
+                case B1:
+                    scored += base[2] >= 0;
+                    base[2] = -1;
+                    if (base[1] >= 0) {
+                        if (rng.chance(kSingleScoresFromSecond)) ++scored;
+                        else base[2] = base[1];
+                    }
+                    base[1] = -1;
+                    if (base[0] >= 0) {
+                        if (base[2] < 0 && rng.chance(kSingleFirstToThird)) base[2] = base[0];
+                        else base[1] = base[0];
+                    }
+                    base[0] = batter;
+                    mayRun = true;
+                    break;
+                case BB:
+                case HBP:
+                    if (base[0] >= 0) {
+                        if (base[1] >= 0) {
+                            scored += base[2] >= 0;
+                            base[2] = base[1];
+                        }
+                        base[1] = base[0];
+                    }
+                    base[0] = batter;
+                    mayRun = true;
+                    break;
+                case SO:
+                    ++outs;
+                    break;
+                default:  // OUT: a ball in play
+                    if (rng.chance(kErrorOnOut)) {  // everyone moves up one
+                        note = " - no, reaches on an error";
+                        scored += base[2] >= 0;
+                        base[2] = base[1];
+                        base[1] = base[0];
+                        base[0] = batter;
+                        mayRun = true;
+                    } else if (outs < 2) {
+                        ++outs;
+                        if (base[0] >= 0 && rng.chance(kDoublePlay)) {
+                            note = " - double play";
+                            ++outs;
+                            base[0] = -1;
+                            if (outs == 3) break;
+                            scored += base[2] >= 0;
+                            base[2] = base[1];
+                            base[1] = -1;
+                        } else {
+                            if (base[2] >= 0 && rng.chance(kOutScoresFromThird)) {
+                                ++scored;
+                                base[2] = -1;
+                            }
+                            if (base[1] >= 0 && base[2] < 0 && rng.chance(kOutAdvancesSecond)) {
+                                base[2] = base[1];
+                                base[1] = -1;
+                            }
+                            if (base[0] >= 0 && base[1] < 0 && rng.chance(kOutAdvancesFirst)) {
+                                base[1] = base[0];
+                                base[0] = -1;
+                            }
+                        }
+                    } else {
+                        ++outs;
+                    }
+                }
+
+                // A walk-off ends on the winning run unless the ball left the park.
+                const int needed = game.runs[0] - game.runs[1] + 1;
+                if (side == 1 && inning >= 9 && scored >= needed) {
+                    if (event != HR) scored = needed;
+                    over = true;
+                }
+                game.runs[side] += scored;
+
+                if (log) {
+                    const bool hit = event >= B1;
+                    Line& line = box[side][batter];
+                    line.ab += event != BB && event != HBP;
+                    line.h += hit;
+                    line.hr += event == HR;
+                    line.rbi += scored;
+                    hits[side] += hit;
+                    *log << "  " << lineup[batter].name << " " << kCall[event] << note;
+                    if (scored)
+                        *log << "  ** " << scored << (scored == 1 ? " run scores" : " runs score") << ", "
+                             << game.runs[0] << "-" << game.runs[1];
+                    *log << "\n";
+                    if (over) *log << "  WALK-OFF!\n";
+                }
+            }
+            byInning[side].push_back(game.runs[side] - before);
+        }
+        if (inning >= 9 && game.runs[0] != game.runs[1]) over = true;
+    }
+
+    if (log) {
+        const int width = static_cast<int>(std::max(teams_[0]->name.size(), teams_[1]->name.size())) + 2;
+        *log << "\n" << std::string(width, ' ');
+        for (int i = 1; i <= game.innings; ++i) *log << std::setw(3) << i;
+        *log << "  |  R  H\n";
+        for (int side = 0; side < 2; ++side) {
+            *log << std::left << std::setw(width) << teams_[side]->name << std::right;
+            for (int i = 0; i < game.innings; ++i) {
+                if (i < static_cast<int>(byInning[side].size())) *log << std::setw(3) << byInning[side][i];
+                else *log << "  x";
+            }
+            *log << "  |" << std::setw(3) << game.runs[side] << std::setw(3) << hits[side] << "\n";
+        }
+        for (int side = 0; side < 2; ++side) {
+            *log << "\n" << std::left << std::setw(26) << teams_[side]->name << std::right << " AB  H HR RBI\n";
+            for (int b = 0; b < 9; ++b) {
+                const Line& l = box[side][b];
+                *log << "  " << std::left << std::setw(24) << teams_[side]->batters[b].name << std::right
+                     << std::setw(3) << l.ab << std::setw(3) << l.h << std::setw(3) << l.hr << std::setw(4)
+                     << l.rbi << "\n";
+            }
+        }
+    }
+    return game;
+}
+
+GamesResult simulateGames(const Team& away, const Team& home, uint64_t games, uint64_t seed) {
+    const Matchup m(away, home);
+    std::vector<GamesResult> parts(kChunks);
+    parallelChunks(games, seed, [&](int chunk, uint64_t n, Rng& rng) {
+        GamesResult r;
+        r.scores.assign(32 * 32, 0);
+        for (uint64_t i = 0; i < n; ++i) {
+            const GameResult g = m.play(rng);
+            ++r.wins[g.runs[1] > g.runs[0]];
+            r.runs[0] += g.runs[0];
+            r.runs[1] += g.runs[1];
+            r.extras += g.innings > 9;
+            r.shutouts += !g.runs[0] || !g.runs[1];
+            ++r.scores[std::min(g.runs[0], 31) * 32 + std::min(g.runs[1], 31)];
+        }
+        parts[chunk] = r;
+    });
+    GamesResult out;
+    out.games = games;
+    out.scores.assign(32 * 32, 0);
+    for (const auto& p : parts) {
+        out.extras += p.extras;
+        out.shutouts += p.shutouts;
+        for (int s = 0; s < 2; ++s) {
+            out.wins[s] += p.wins[s];
+            out.runs[s] += p.runs[s];
+        }
+        for (size_t i = 0; i < out.scores.size(); ++i) out.scores[i] += p.scores[i];
+    }
+    return out;
+}
