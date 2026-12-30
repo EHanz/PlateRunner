@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>PlateRunner</title>
-<meta name="claude:search" content="A retro pixel-art baseball game that simulates real teams from the 1920s to 2024 against each other. Pick an away and a home club, see the win odds, and watch the game play out at bat by at bat on an 8-bit field with a live line score, play log and box score. Or draft your own team player by player, against the computer or a friend, or send two players into a one-on-one duel, or run a playoff bracket of the best clubs. An old-school console style baseball simulator.">
+<meta name="claude:search" content="A retro pixel-art baseball game that simulates real teams from the 1920s to 2024 against each other. Pick an away and a home club, see the win odds, and watch the game play out at bat by at bat on an 8-bit field with a live line score, play log and box score. Or draft your own team player by player, against the computer or a friend, or send two players into a one-on-one duel, or run a playoff bracket of the best clubs and collect titles in a trophy room. An old-school console style baseball simulator.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap">
 <style>
@@ -66,6 +66,16 @@ input{height:46px;width:100%;font:21px VT323,"Courier New",monospace;color:var(-
 #deal,#cupform{grid-template-columns:repeat(2,minmax(0,1fr))}
 .banner,#turn{font:15px/1.5 "Press Start 2P","Courier New",monospace;color:#fff;padding:12px;margin:0}
 #news{margin:8px 0;min-height:1.25em}
+#trophyroom h2{font-size:14px;margin:18px 0 8px}
+#shelf,#badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+#shelf div,#badges div{border:3px solid var(--ink);background:#fff;padding:10px;text-align:center;line-height:1.1}
+#shelf svg{width:64px;height:72px;shape-rendering:crispEdges}
+#trophyroom small{display:block;font-size:18px;color:#46566c;margin-top:4px}
+#badges .got{background:#ffd23e}#badges .got small{color:var(--ink)}
+.halls{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:0 18px}
+.halls ol{margin:0;padding-left:26px}.halls li{margin-bottom:9px;line-height:1.1}
+#shelf p,.halls p{margin:0;grid-column:1/-1}
+#tabroom.new{background:#ffd23e;color:var(--ink)}
 .banner{background:var(--ink);margin-bottom:12px}
 #bracket{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:14px;margin-top:14px}
 #bracket section{display:flex;flex-direction:column;gap:10px}
@@ -105,7 +115,7 @@ input{height:46px;width:100%;font:21px VT323,"Courier New",monospace;color:var(-
 <body>
 <header><h1>PlateRunner</h1><p>Real players, real season stats, any era. Play a matchup, draft a team, duel one on one or chase a title.</p></header>
 <main><div class="console">
-<div class="row tabs"><button id="tabplay" aria-pressed="true">Matchup</button><button id="tabdraft" aria-pressed="false">Draft teams</button><button id="tabduel" aria-pressed="false">Player duel</button><button id="tabcup" aria-pressed="false">Playoffs</button></div>
+<div class="row tabs"><button id="tabplay" aria-pressed="true">Matchup</button><button id="tabdraft" aria-pressed="false">Draft teams</button><button id="tabduel" aria-pressed="false">Player duel</button><button id="tabcup" aria-pressed="false">Playoffs</button><button id="tabroom" aria-pressed="false">Trophies</button></div>
 <div id="draft" hidden>
   <form id="deal">
     <label for="foe">Opponent<select id="foe"><option value="cpu">The computer</option><option value="friend">A friend, same screen</option></select></label>
@@ -142,6 +152,18 @@ input{height:46px;width:100%;font:21px VT323,"Courier New",monospace;color:var(-
     <div id="bracket"></div>
     <p class="note">Teams are seeded by strength. The better seed is at home for games 1, 2, 6 and 7 of a best of 7.</p>
   </div>
+</div>
+<div id="trophyroom" hidden>
+  <p id="roomnews" class="banner"></p>
+  <h2>Titles</h2><div id="shelf"></div>
+  <h2>Badges</h2><div id="badges"></div>
+  <div class="halls">
+    <div><h2>Best drafted teams</h2><ol id="bestdrafts"></ol></div>
+    <div><h2>Biggest team upsets</h2><ol id="teamupsets"></ol></div>
+    <div><h2>Biggest duel upsets</h2><ol id="duelupsets"></ol></div>
+  </div>
+  <p class="note" id="savedto"></p>
+  <div class="row"><button type="button" id="clearroom">Clear trophy room</button><button type="button" id="keeproom" hidden>Keep it</button></div>
 </div>
 <div id="matchup">
 <p id="cupline" class="banner" hidden></p>
@@ -28078,6 +28100,7 @@ function final() {
   hud(p); shout('Final'); drawField(won, [1, 2, 3].map(b => ({from: b, to: b})), null, -1);
   const s = stars[0];
   say(`${match[won].name} win ${p.runs[won]}-${p.runs[1 - won]}.`, `Star of the game: ${s.name}, ${s.h} for ${s.ab}${s.hr ? `, ${s.hr} HR` : ''}${s.rbi ? `, ${s.rbi} RBI` : ''}${series(won)}`);
+  noteUpset(won, `${p.runs[won]}-${p.runs[1 - won]}`);
   if (game.cup) cupFinal();
 }
 
@@ -28088,6 +28111,7 @@ let done = 0, scenes = [], clock = 0, begun = false, paused = false, over = fals
 const call = (name, types, ...args) => { const r = JSON.parse(engine.cwrap(name, 'string', types)(...args)); if (r.error) throw Error(r.error); return r; };
 
 function showOdds(away, what) {
+  game.odds = [away, 100 - away];
   $('odds').innerHTML = match.map((t, s) => `<span style="background:${t.color};width:${s ? 100 - away : away}%">${esc(t.code)} ${Math.round(s ? 100 - away : away)}%</span>`).join('');
   $('odds').setAttribute('aria-label', `Win odds over ${what}: ${match[0].name} ${Math.round(away)}%, ${match[1].name} ${Math.round(100 - away)}%`);
 }
@@ -28224,6 +28248,7 @@ function saveDraft() {   // turn the picks into two team files the engine can re
   });
   const codes = draft.names.map(n => (n.replace(/[^\p{L}\p{N}]/gu, '').slice(0, 3) || 'TM').toUpperCase());
   if (codes[0] === codes[1]) codes[1] = codes[1].slice(0, 2) + '2';
+  noteDrafts(files);
   useDrafted({names: draft.names, codes, files}); tally = [0, 0]; counted = null;
   try { localStorage.setItem('platerunner-draft', JSON.stringify(drafted)); } catch {}
 }
@@ -28243,11 +28268,12 @@ function tab(to) {
   if (!engine) return;
   clearTimeout(timer);
   const was = game.duel ? 'duel' : game.cup ? 'cup' : 'play', wantDuel = to === 'duel';
-  mode = to; drafting = to === 'draft' || to === 'cup';   // these cover the screen, so the game waits
-  $('draft').hidden = to !== 'draft'; $('cup').hidden = to !== 'cup'; $('matchup').hidden = $('lower').hidden = drafting;
+  mode = to; drafting = to === 'draft' || to === 'cup' || to === 'room';   // these cover the screen, so the game waits
+  $('draft').hidden = to !== 'draft'; $('cup').hidden = to !== 'cup'; $('trophyroom').hidden = to !== 'room'; $('matchup').hidden = $('lower').hidden = drafting;
   $('setup').hidden = wantDuel; $('duelform').hidden = !wantDuel;
   for (const id of TABS) $('tab' + id).setAttribute('aria-pressed', id === to);
   if (to === 'cup') return showCup();
+  if (to === 'room') { unseen = 0; askClear(false); return showRoom(); }
   if (drafting) { loadPool(); if (draft) step(); else showDraft(); return; }
   if (was === to) return;
   // Put this game aside and pick the other one up where it was.
@@ -28255,7 +28281,7 @@ function tab(to) {
   if (wantDuel) { loadPool(); startDuel(kept.duel?.seed ?? newSeed(), kept.duel?.done || 0); }
   else { const k = kept.play; if (k?.teams) { $('away').value = k.teams[0]; $('home').value = k.teams[1]; } startGame(k?.seed ?? newSeed(), k?.done || 0); }
 }
-const TABS = ['play', 'draft', 'duel', 'cup'];
+const TABS = ['play', 'draft', 'duel', 'cup', 'room'];
 for (const id of TABS) $('tab' + id).addEventListener('click', () => tab(id));
 
 // ---- Player duels -------------------------------------------------------------------------
@@ -28305,6 +28331,7 @@ function finalDuel() {
   const p = game.plays[game.plays.length - 1], gap = p.runs[0] - p.runs[1], tie = Math.abs(gap) < 1e-6, won = +(gap < 0);
   hud(p); tables(done); shout(tie ? 'Dead heat' : `${match[won].code} wins!`); drawPlate(p.side, batterOf(p).hand, pitcherOf(p).hand, 0, false);
   say(tie ? 'Nothing between them.' : `${match[won].name} wins the duel.`, `${match[0].code} ${signed(p.runs[0])}, ${match[1].code} ${signed(p.runs[1])}`);
+  if (!tie) noteUpset(won, `${game.duel.turns} plate appearances`);
 }
 function listFor(s) {
   const words = $('p' + s).value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().split(/\s+/).filter(Boolean);
@@ -28399,6 +28426,7 @@ function recordCup(i, home, runs) {
   const s = cup.series[i], homeWon = runs[1] > runs[0];
   s.games.push({won: homeWon ? home : 1 - home, runs: home ? runs : [runs[1], runs[0]]});   // runs in the order of s.teams
   if (tieOver(s) && i < seriesCount() - 1) { const next = cup.series[cup.teams.length / 2 + (i >> 1)]; next.teams = next.teams.slice(); next.teams[i % 2] = tieWinner(s); }
+  noteRun();
   try { localStorage.setItem('platerunner-cup', JSON.stringify(cup)); } catch {}
 }
 function simCup(i) {
@@ -28456,6 +28484,127 @@ $('newcup').addEventListener('click', () => { cup = null; try { localStorage.rem
 $('tobracket').addEventListener('click', () => tab('cup'));
 $('nextgame').addEventListener('click', () => watchCup(game.cup.i));
 
+// ---- Trophy room --------------------------------------------------------------------------
+// Everything worth keeping is one small record, written once under an id that depends only on
+// what happened, so replays and other devices never count it twice. Records live in this browser
+// and, on claude.ai, in the viewer's own private storage. `reset` is when the room was last cleared.
+let trophies = {reset: 0, items: {}}, shelfStore = null, storeState = 'browser', unseen = 0;
+const ofKind = kind => Object.entries(trophies.items).filter(([, t]) => t.kind === kind).map(([id, t]) => ({...t, id}));
+const hash = text => { let h = 5381; for (const c of text) h = (h * 33 ^ c.codePointAt(0)) >>> 0; return h.toString(36); };
+const draftKey = (name, file) => 'd-' + hash(name + file.replace(/^name:.*\n/, ''));
+const BADGES = [
+  ['Champion', 'Win a title', runs => runs.length],
+  ['Homegrown', 'Win a title with a team you drafted', runs => runs.some(r => r.drafted)],
+  ['Long shot', 'Win a title from the bottom half of the seeds', runs => runs.some(r => r.size > 2 && r.seed > r.size / 2)],
+  ['Perfect run', 'Win a bracket of best of 3 or longer without losing', runs => runs.some(r => r.size > 2 && r.len > 1 && !r.lost)],
+  ['The long road', 'Win 8 teams, best of 7', runs => runs.some(r => r.size === 8 && r.len === 7)],
+  ['Dynasty', 'Win 3 titles with the same team', runs => runs.some(r => runs.filter(o => o.team === r.team).length > 2)],
+  ['Time traveler', 'Win with a club from the 1920s, 60s, turn of the century and 2020s', runs => new Set(runs.filter(r => r.year).map(r => r.year < 1950 ? 1 : r.year < 1980 ? 2 : r.year < 2010 ? 3 : 4)).size === 4],
+  ['Shocker', 'See a team win with 30% odds or less', () => ofKind('upset').some(u => !u.duel && u.odds <= 30)],
+];
+const titles = () => ofKind('run').filter(r => r.title);
+const earned = () => { const t = titles(); return BADGES.map(b => !!b[2](t)); };
+
+function saveRoom() { try { localStorage.setItem('platerunner-trophies', JSON.stringify(trophies)); } catch {} }
+function pruneRoom() { for (const [id, t] of Object.entries(trophies.items)) if (!(t.at > trophies.reset)) delete trophies.items[id]; }
+function award(id, record) {
+  if (trophies.items[id]) return;
+  const before = earned().filter(Boolean).length;
+  trophies.items[id] = {...record, at: Date.now()};
+  saveRoom(); push(id);
+  unseen += earned().filter(Boolean).length - before + (record.title ? 1 : 0);
+  roomTab(); if (mode === 'room') showRoom();
+}
+function push(id) {
+  shelfStore?.doc(id).set(trophies.items[id]).catch(() => { storeState = 'failed'; if (mode === 'room') showRoom(); });
+}
+const roomTab = () => { $('tabroom').textContent = unseen ? `Trophies (${unseen} new)` : 'Trophies'; $('tabroom').classList.toggle('new', unseen > 0); };
+
+function noteUpset(won, detail) {   // one entry per winner and loser
+  const odds = game.odds[won], duel = !!game.duel;
+  if (odds >= 40) return;
+  const best = ofKind('upset').filter(u => u.duel === duel).sort((a, b) => a.odds - b.odds);
+  if (best.length >= 10 && best[9].odds <= odds) return;
+  award('u-' + hash([match[won].name, match[1 - won].name].join('|')), {kind: 'upset', duel, odds, winner: match[won].name, loser: match[1 - won].name, detail});
+}
+function noteDrafts(files) {
+  files.forEach((file, s) => {
+    if (s && draft.foe === 'cpu') return;
+    const own = draft.picks.filter(p => p.side === s).map(p => pool.byKey.get(p.key)).sort((a, b) => b.worth - a.worth), worth = own.reduce((n, p) => n + p.worth, 0);
+    const best = ofKind('draft').sort((a, b) => b.worth - a.worth);
+    if (best.length < 10 || worth > best[9].worth) award(draftKey(draft.names[s], file), {kind: 'draft', name: draft.names[s], worth, stars: own.slice(0, 3).map(p => `${p.name} ${p.year}`)});
+  });
+}
+function noteRun() {   // once your team is out, or has won it all
+  if (cup.counted) return;
+  const mine = cup.series.filter(s => s.teams.includes(cup.mine)), last = mine[mine.length - 1];
+  if (!tieOver(last)) return;
+  const title = tieWinner(last) === cup.mine;
+  if (title && last !== cup.series[seriesCount() - 1]) return;
+  cup.counted = true;
+  let won = 0, lost = 0;
+  for (const s of mine) for (const g of s.games) if (s.teams[g.won] === cup.mine) won++; else lost++;
+  const own = cupTeam(cup.mine), {name, color} = team(own.spec), drafted = !!own.file && /^name: Drafted team/.test(own.file);
+  award('r-' + hash(cup.series[0].seeds.join()), {kind: 'run', title, name, color, team: own.file ? draftKey(name, own.file) : own.spec, year: own.file ? 0 : +own.spec.slice(-4), drafted,
+    size: cup.teams.length, len: cup.len, seed: cup.mine + 1, won, lost, round: roundName(roundOf(cup.series.indexOf(last)))});
+}
+
+const CUP_ART = ['..yyyyyyyyyy..', 'yyYwyyyyyyYYyy', 'y.YwyyyyyyYY.y', 'y.YwyyyyyyYY.y', 'yyYwyyyyyyYYyy', '..YwyyyyyyYY..', '...YwyyyyYY...', '....YyyyYY....', '.....YyYY.....', '......yY......', '......yY......', '.....yyYY.....', '...cccccccc...', '...cwwwwwwc...', '...cccccccc...', '..kkkkkkkkkk..'];
+const trophy = color => { const fill = {y: '#ffc928', Y: '#d8941a', w: '#fff6c8', c: color, k: '#17223b'}; return `<svg viewBox="0 0 14 16" aria-hidden="true">${CUP_ART.map((row, y) => [...row].map((c, x) => c === '.' ? '' : `<rect x="${x}" y="${y}" width="1.03" height="1.03" fill="${fill[c]}"/>`).join('')).join('')}</svg>`; };
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+function showRoom() {
+  roomTab();
+  const runs = ofKind('run'), won = titles().sort((a, b) => b.at - a.at), got = earned(), safe = c => /^#[0-9a-f]{6}$/i.test(c) ? c : '#17223b';
+  $('roomnews').textContent = won.length ? `${plural(won.length, 'title')} in ${plural(runs.length, 'playoff run')}` : runs.length ? `${plural(runs.length, 'playoff run')}, no title yet` : 'Your shelf is waiting for its first title';
+  $('shelf').innerHTML = won.slice(0, 24).map(r => `<div>${trophy(safe(r.color))}<br>${esc(r.name)}<small>${r.size > 2 ? `${esc(r.size)} teams` : 'One series'}, ${r.len > 1 ? `best of ${esc(r.len)}` : 'single games'}<br>No. ${esc(r.seed)} seed, ${esc(r.won)}-${esc(r.lost)}<br>${esc(new Date(r.at).toLocaleDateString(undefined, {year: 'numeric', month: 'short', day: 'numeric'}))}</small></div>`).join('') || '<p>Win a bracket in the Playoffs tab to earn a trophy.</p>';
+  $('badges').innerHTML = BADGES.map(([name, how], i) => `<div class="${got[i] ? 'got' : ''}">${name}<small>${how}</small><small><b>${got[i] ? 'Earned' : 'Not yet'}</b></small></div>`).join('');
+  const list = (id, rows, none) => { $(id).innerHTML = rows.slice(0, 5).join('') || `<p>${none}</p>`; };
+  list('bestdrafts', ofKind('draft').sort((a, b) => b.worth - a.worth).map(d => { const n = won.filter(r => r.team === d.id).length; return `<li>${esc(d.name)} ${esc(signed(d.worth))}${n ? `, ${plural(n, 'title')}` : ''}<small>${esc(d.stars.join(', '))}</small></li>`; }), 'Draft a team to get on the board.');
+  const upsets = duel => ofKind('upset').filter(u => u.duel === duel).sort((a, b) => a.odds - b.odds).map(u => `<li>${esc(u.winner)} over ${esc(u.loser)}<small>${esc(Math.round(u.odds))}% chance to win. ${esc(u.detail)}</small></li>`);
+  list('teamupsets', upsets(false), 'Watch or skip through a game the underdog wins.');
+  list('duelupsets', upsets(true), 'Watch a duel the underdog wins.');
+  $('savedto').textContent = {browser: 'Saved in this browser.', account: 'Saved privately to your Claude account, so your trophies follow you between devices.', failed: 'Your Claude account could not be reached. Trophies are saved in this browser for now.'}[storeState];
+}
+function askClear(sure) { $('clearroom').dataset.sure = sure ? 1 : ''; $('clearroom').textContent = sure ? 'Yes, erase everything' : 'Clear trophy room'; $('keeproom').hidden = !sure; }
+$('clearroom').addEventListener('click', () => {
+  if (!$('clearroom').dataset.sure) return askClear(true);
+  const gone = Object.keys(trophies.items);
+  trophies = {reset: Date.now(), items: {}}; unseen = 0; saveRoom(); askClear(false); showRoom();
+  if (shelfStore) Promise.all([shelfStore.doc('reset').set({at: trophies.reset}), ...gone.map(id => shelfStore.doc(id).delete())]).catch(() => { storeState = 'failed'; showRoom(); });
+});
+$('keeproom').addEventListener('click', () => askClear(false));
+
+function mergeRoom(from) {
+  if (!from || typeof from.items !== 'object') return;
+  trophies.reset = Math.max(trophies.reset, +from.reset || 0);
+  for (const [id, t] of Object.entries(from.items)) if (t && ['run', 'draft', 'upset'].includes(t.kind) && !trophies.items[id]) trophies.items[id] = {...t};
+  pruneRoom();
+}
+async function openRoom(old) {
+  mergeRoom(old); try { mergeRoom(JSON.parse(localStorage.getItem('platerunner-trophies'))); } catch {}
+  const use = window.claude?.use; if (!use) return;
+  try {
+    const [db, user] = await Promise.all([use('db'), use('user')]), id = db && await user?.id();
+    if (!id) return;
+    const store = db.collection('data/users/' + id);
+    const slow = setTimeout(() => { storeState = 'failed'; if (mode === 'room') showRoom(); }, 10000);
+    store.onSnapshot(snap => {
+      const items = {}; let reset = 0;
+      for (const d of snap.docs) if (d.id === 'reset') reset = d.data().at; else items[d.id] = d.data();
+      mergeRoom({reset, items}); saveRoom();
+      if (!snap.metadata.fromCache) {
+        clearTimeout(slow); storeState = 'account';
+        if (!shelfStore) {   // first full answer: add what only this browser knew
+          shelfStore = store;
+          if (trophies.reset > reset) { store.doc('reset').set({at: trophies.reset}).catch(() => {}); for (const k in items) if (!trophies.items[k]) store.doc(k).delete().catch(() => {}); }
+          for (const k in trophies.items) if (!items[k]) push(k);
+        }
+      }
+      if (mode === 'room') showRoom();
+    }, () => { clearTimeout(slow); shelfStore = null; storeState = 'failed'; if (mode === 'room') showRoom(); });
+  } catch { storeState = 'failed'; }
+}
+
 const fresh = () => { save(); startGame(newSeed()); };
 $('setup').addEventListener('submit', e => { e.preventDefault(); fresh(); });
 $('swap').addEventListener('click', () => { const a = $('away').value; $('away').value = $('home').value; $('home').value = a; fresh(); });
@@ -28489,6 +28638,8 @@ function start(state) {
     if (old.kept) kept = old.kept;
     cup = old.cup || null; if (!cup) try { cup = JSON.parse(localStorage.getItem('platerunner-cup')); } catch {}
     if (cup) { if (cup.teams.every(t => t.file || t.spec in strength)) useCup(); else cup = null; }
+    openRoom(old.trophies);
+    if (cup && !cup.counted) { noteRun(); try { localStorage.setItem('platerunner-cup', JSON.stringify(cup)); } catch {} }
     loadPool();
     if (!Array.isArray(picked) || !picked.every(k => pool.byKey.has(k))) picked = ['b|judgeaa01|2024', 'p|skubata01|2024'];
     if (old.draft && old.draft.picks.every(p => pool.byKey.has(p.key))) draft = old.draft;
@@ -28503,7 +28654,7 @@ function current() {
   return game.duel ? {...kept.play, kept: {duel: now}} : {...now, kept: {duel: kept.duel}};
 }
 const hot = window.claude?.hot;
-hot?.snapshot?.(() => game ? {...current(), speed, drafted, tally, draft, cup, mode, picked, turns: $('turns').value} : {});
+hot?.snapshot?.(() => game ? {...current(), speed, drafted, tally, draft, cup, trophies, mode, picked, turns: $('turns').value} : {});
 if (hot?.ready) hot.ready(start); else start(hot?.data ?? {});
 }
 </script>
