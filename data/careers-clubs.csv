@@ -1,0 +1,2776 @@
+Year,Team,Club,BPF
+1871,CL1,Cleveland Forest Citys,96
+1871,RC1,Rockford Forest Citys,97
+1872,CL1,Cleveland Forest Citys,96
+1872,MID,Middletown Mansfields,98
+1872,PH1,Philadelphia Athletics,102
+1873,BS1,Boston Red Stockings,106
+1873,PH1,Philadelphia Athletics,108
+1874,BS1,Boston Red Stockings,105
+1874,PH1,Philadelphia Athletics,108
+1875,BS1,Boston Red Stockings,103
+1875,PH1,Philadelphia Athletics,107
+1875,SL2,St. Louis Brown Stockings,89
+1876,BSN,Boston Red Caps,102
+1876,CHC,Chicago White Stockings,112
+1877,BSN,Boston Red Caps,104
+1877,CHC,Chicago White Stockings,112
+1878,BSN,Boston Red Caps,108
+1878,CHC,Chicago White Stockings,106
+1878,CN1,Cincinnati Reds,91
+1878,PRO,Providence Grays,100
+1879,BFN,Buffalo Bisons,102
+1879,CHC,Chicago White Stockings,106
+1879,CN1,Cincinnati Reds,95
+1879,PRO,Providence Grays,99
+1879,TRN,Troy Trojans,93
+1880,BFN,Buffalo Bisons,102
+1880,BSN,Boston Red Caps,97
+1880,CHC,Chicago White Stockings,106
+1880,CN1,Cincinnati Reds,98
+1880,PRO,Providence Grays,97
+1880,TRN,Troy Trojans,105
+1881,BFN,Buffalo Bisons,99
+1881,CHC,Chicago White Stockings,105
+1881,PRO,Providence Grays,98
+1881,TRN,Troy Trojans,105
+1882,BFN,Buffalo Bisons,102
+1882,CHC,Chicago White Stockings,105
+1882,CN2,Cincinnati Red Stockings,106
+1882,PRO,Providence Grays,100
+1882,TRN,Troy Trojans,95
+1882,WOR,Worcester Ruby Legs,102
+1883,BFN,Buffalo Bisons,102
+1883,CHC,Chicago White Stockings,108
+1883,CN2,Cincinnati Red Stockings,106
+1883,NYG,New York Gothams,99
+1883,NY4,New York Metropolitans,109
+1883,PRO,Providence Grays,103
+1884,BFN,Buffalo Bisons,103
+1884,BSU,Boston Reds,99
+1884,CHC,Chicago White Stockings,108
+1884,CN2,Cincinnati Red Stockings,104
+1884,NYG,New York Gothams,105
+1884,NY4,New York Metropolitans,100
+1884,PRO,Providence Grays,99
+1885,BFN,Buffalo Bisons,103
+1885,BSN,Boston Beaneaters,96
+1885,CHC,Chicago White Stockings,114
+1885,CN2,Cincinnati Red Stockings,102
+1885,DTN,Detroit Wolverines,100
+1885,NYG,New York Giants,101
+1885,PRO,Providence Grays,97
+1886,BSN,Boston Beaneaters,97
+1886,CHC,Chicago White Stockings,114
+1886,CN2,Cincinnati Red Stockings,103
+1886,DTN,Detroit Wolverines,103
+1886,NYG,New York Giants,103
+1886,PT1,Pittsburg Alleghenys,98
+1887,BSN,Boston Beaneaters,98
+1887,CHC,Chicago White Stockings,113
+1887,CN2,Cincinnati Red Stockings,102
+1887,DTN,Detroit Wolverines,104
+1887,NYG,New York Giants,96
+1887,PIT,Pittsburg Alleghenys,93
+1888,BSN,Boston Beaneaters,104
+1888,CHC,Chicago White Stockings,107
+1888,CN2,Cincinnati Red Stockings,105
+1888,DTN,Detroit Wolverines,100
+1888,KC2,Kansas City Cowboys,106
+1888,NYG,New York Giants,99
+1888,PHI,Philadelphia Quakers,105
+1888,PIT,Pittsburg Alleghenys,92
+1888,SL4,St. Louis Browns,111
+1889,BSN,Boston Beaneaters,106
+1889,CHC,Chicago White Stockings,105
+1889,CN2,Cincinnati Red Stockings,105
+1889,IN3,Indianapolis Hoosiers,102
+1889,KC2,Kansas City Cowboys,105
+1889,NYG,New York Giants,104
+1889,PHI,Philadelphia Quakers,109
+1889,PIT,Pittsburg Alleghenys,91
+1889,SL4,St. Louis Browns,113
+1890,BFP,Buffalo Bisons,92
+1890,BRP,Brooklyn Ward's Wonders,106
+1890,BSN,Boston Beaneaters,108
+1890,BSP,Boston Reds,103
+1890,CHC,Chicago Colts,104
+1890,CHP,Chicago Pirates,104
+1890,CIN,Cincinnati Reds,101
+1890,CL4,Cleveland Spiders,94
+1890,CLP,Cleveland Infants,92
+1890,NYG,New York Giants,95
+1890,NYP,New York Giants,108
+1890,PHI,Philadelphia Phillies,103
+1890,PTP,Pittsburgh Burghers,92
+1890,SL4,St. Louis Browns,114
+1891,BRO,Brooklyn Grooms,99
+1891,BS2,Boston Reds,103
+1891,BSN,Boston Beaneaters,112
+1891,CHC,Chicago Colts,106
+1891,CIN,Cincinnati Reds,101
+1891,CL4,Cleveland Spiders,104
+1891,LS2,Louisville Colonels,97
+1891,NYG,New York Giants,96
+1891,PHI,Philadelphia Phillies,103
+1891,PIT,Pittsburgh Pirates,97
+1891,SL4,St. Louis Browns,108
+1891,WS9,Washington Statesmen,95
+1892,BRO,Brooklyn Grooms,96
+1892,BSN,Boston Beaneaters,109
+1892,CHC,Chicago Colts,94
+1892,CIN,Cincinnati Reds,99
+1892,CL4,Cleveland Spiders,104
+1892,LS3,Louisville Colonels,91
+1892,NYG,New York Giants,99
+1892,PHI,Philadelphia Phillies,100
+1892,PIT,Pittsburgh Pirates,100
+1893,BLN,Baltimore Orioles,102
+1893,BRO,Brooklyn Grooms,95
+1893,BSN,Boston Beaneaters,108
+1893,CHC,Chicago Colts,103
+1893,CIN,Cincinnati Reds,102
+1893,CL4,Cleveland Spiders,106
+1893,NYG,New York Giants,101
+1893,PHI,Philadelphia Phillies,102
+1893,PIT,Pittsburgh Pirates,98
+1893,WSN,Washington Senators,97
+1894,BLN,Baltimore Orioles,104
+1894,BSN,Boston Beaneaters,113
+1894,CHC,Chicago Colts,106
+1894,CIN,Cincinnati Reds,103
+1894,CL4,Cleveland Spiders,104
+1894,LS3,Louisville Colonels,93
+1894,NYG,New York Giants,99
+1894,PHI,Philadelphia Phillies,96
+1894,PIT,Pittsburgh Pirates,99
+1895,BLN,Baltimore Orioles,103
+1895,BSN,Boston Beaneaters,105
+1895,CHC,Chicago Colts,107
+1895,CIN,Cincinnati Reds,104
+1895,CL4,Cleveland Spiders,106
+1895,LS3,Louisville Colonels,94
+1895,NYG,New York Giants,98
+1895,PHI,Philadelphia Phillies,100
+1895,PIT,Pittsburgh Pirates,95
+1895,STL,St. Louis Browns,99
+1896,BLN,Baltimore Orioles,102
+1896,BRO,Brooklyn Bridegrooms,94
+1896,BSN,Boston Beaneaters,106
+1896,CHC,Chicago Colts,104
+1896,CIN,Cincinnati Reds,107
+1896,CL4,Cleveland Spiders,106
+1896,LS3,Louisville Colonels,96
+1896,NYG,New York Giants,97
+1896,PHI,Philadelphia Phillies,99
+1896,STL,St. Louis Browns,96
+1897,BLN,Baltimore Orioles,100
+1897,BSN,Boston Beaneaters,106
+1897,CHC,Chicago Colts,104
+1897,CIN,Cincinnati Reds,107
+1897,CL4,Cleveland Spiders,110
+1897,LS3,Louisville Colonels,97
+1897,NYG,New York Giants,97
+1897,PHI,Philadelphia Phillies,97
+1897,PIT,Pittsburgh Pirates,96
+1897,WSN,Washington Senators,99
+1898,BLN,Baltimore Orioles,102
+1898,BRO,Brooklyn Bridegrooms,100
+1898,BSN,Boston Beaneaters,105
+1898,CHC,Chicago Orphans,100
+1898,CIN,Cincinnati Reds,107
+1898,CL4,Cleveland Spiders,96
+1898,LS3,Louisville Colonels,99
+1898,NYG,New York Giants,97
+1898,PHI,Philadelphia Phillies,96
+1898,PIT,Pittsburgh Pirates,98
+1898,WSN,Washington Senators,100
+1899,BLN,Baltimore Orioles,105
+1899,BRO,Brooklyn Superbas,102
+1899,BSN,Boston Beaneaters,109
+1899,CHC,Chicago Orphans,97
+1899,CIN,Cincinnati Reds,102
+1899,LS3,Louisville Colonels,100
+1899,NYG,New York Giants,97
+1899,PHI,Philadelphia Phillies,97
+1899,PIT,Pittsburgh Pirates,100
+1899,STL,St. Louis Perfectos,102
+1899,WSN,Washington Senators,99
+1900,BRO,Brooklyn Superbas,106
+1900,BSN,Boston Beaneaters,112
+1900,CHC,Chicago Orphans,96
+1900,CIN,Cincinnati Reds,98
+1900,NYG,New York Giants,95
+1900,PHI,Philadelphia Phillies,99
+1900,PIT,Pittsburgh Pirates,101
+1900,STL,St. Louis Cardinals,99
+1901,BLA,Baltimore Orioles,104
+1901,BOS,Boston Americans,98
+1901,BRO,Brooklyn Superbas,103
+1901,BSN,Boston Beaneaters,109
+1901,CHW,Chicago White Sox,97
+1901,CHC,Chicago Orphans,96
+1901,CIN,Cincinnati Reds,94
+1901,CLE,Cleveland Blues,96
+1901,DET,Detroit Tigers,105
+1901,MLA,Milwaukee Brewers,95
+1901,NYG,New York Giants,96
+1901,PHA,Philadelphia Athletics,104
+1901,PHI,Philadelphia Phillies,102
+1901,PIT,Pittsburgh Pirates,103
+1901,STL,St. Louis Cardinals,95
+1902,BLA,Baltimore Orioles,104
+1902,BOS,Boston Americans,103
+1902,BRO,Brooklyn Superbas,101
+1902,BSN,Boston Beaneaters,101
+1902,CHW,Chicago White Sox,96
+1902,CHC,Chicago Orphans,97
+1902,CIN,Cincinnati Reds,109
+1902,CLE,Cleveland Bronchos,96
+1902,DET,Detroit Tigers,105
+1902,NYG,New York Giants,99
+1902,PHA,Philadelphia Athletics,104
+1902,PHI,Philadelphia Phillies,104
+1902,PIT,Pittsburgh Pirates,104
+1902,SLB,St. Louis Browns,99
+1902,WSH,Washington Senators,101
+1903,BOS,Boston Americans,105
+1903,BRO,Brooklyn Superbas,97
+1903,BSN,Boston Beaneaters,96
+1903,CHW,Chicago White Sox,96
+1903,CHC,Chicago Cubs,97
+1903,CIN,Cincinnati Reds,111
+1903,CLE,Cleveland Naps,98
+1903,DET,Detroit Tigers,96
+1903,NYG,New York Giants,104
+1903,NYY,New York Highlanders,106
+1903,PHA,Philadelphia Athletics,105
+1903,PHI,Philadelphia Phillies,92
+1903,PIT,Pittsburgh Pirates,103
+1903,SLB,St. Louis Browns,97
+1903,STL,St. Louis Cardinals,97
+1903,WSH,Washington Senators,102
+1904,BOS,Boston Americans,106
+1904,BRO,Brooklyn Superbas,97
+1904,BSN,Boston Beaneaters,96
+1904,CHW,Chicago White Sox,96
+1904,CHC,Chicago Cubs,100
+1904,CIN,Cincinnati Reds,109
+1904,CLE,Cleveland Naps,99
+1904,DET,Detroit Tigers,97
+1904,NYG,New York Giants,104
+1904,NYY,New York Highlanders,105
+1904,PHA,Philadelphia Athletics,105
+1904,PHI,Philadelphia Phillies,99
+1904,PIT,Pittsburgh Pirates,103
+1904,SLB,St. Louis Browns,94
+1904,STL,St. Louis Cardinals,96
+1904,WSH,Washington Senators,98
+1905,BOS,Boston Americans,101
+1905,BRO,Brooklyn Superbas,93
+1905,BSN,Boston Beaneaters,98
+1905,CHW,Chicago White Sox,96
+1905,CHC,Chicago Cubs,104
+1905,CIN,Cincinnati Reds,111
+1905,CLE,Cleveland Naps,101
+1905,DET,Detroit Tigers,101
+1905,NYG,New York Giants,102
+1905,NYY,New York Highlanders,111
+1905,PHA,Philadelphia Athletics,102
+1905,PHI,Philadelphia Phillies,96
+1905,PIT,Pittsburgh Pirates,103
+1905,SLB,St. Louis Browns,95
+1905,STL,St. Louis Cardinals,97
+1905,WSH,Washington Senators,96
+1906,BOS,Boston Americans,100
+1906,BRO,Brooklyn Superbas,92
+1906,BSN,Boston Beaneaters,97
+1906,CHW,Chicago White Sox,98
+1906,CHC,Chicago Cubs,106
+1906,CIN,Cincinnati Reds,104
+1906,CLE,Cleveland Naps,99
+1906,DET,Detroit Tigers,103
+1906,NYG,New York Giants,102
+1906,NYY,New York Highlanders,110
+1906,PG,Philadelphia Giants,
+1906,PHA,Philadelphia Athletics,103
+1906,PHI,Philadelphia Phillies,100
+1906,PIT,Pittsburgh Pirates,104
+1906,SLB,St. Louis Browns,96
+1906,STL,St. Louis Cardinals,96
+1906,WSH,Washington Senators,95
+1907,BOS,Boston Americans,99
+1907,BRO,Brooklyn Superbas,92
+1907,BSN,Boston Doves,100
+1907,CHW,Chicago White Sox,97
+1907,CHC,Chicago Cubs,106
+1907,CIN,Cincinnati Reds,104
+1907,CLE,Cleveland Naps,101
+1907,DET,Detroit Tigers,103
+1907,NYG,New York Giants,103
+1907,NYY,New York Highlanders,108
+1907,PHA,Philadelphia Athletics,102
+1907,PHI,Philadelphia Phillies,99
+1907,PIT,Pittsburgh Pirates,102
+1907,SLB,St. Louis Browns,100
+1907,STL,St. Louis Cardinals,97
+1907,WSH,Washington Senators,92
+1908,BOS,Boston Red Sox,103
+1908,BRO,Brooklyn Superbas,96
+1908,BSN,Boston Doves,98
+1908,CHW,Chicago White Sox,98
+1908,CHC,Chicago Cubs,104
+1908,CIN,Cincinnati Reds,97
+1908,CLE,Cleveland Naps,101
+1908,CSH,Cuban Stars of Havana,
+1908,DET,Detroit Tigers,104
+1908,NYG,New York Giants,105
+1908,NYY,New York Highlanders,101
+1908,PG,Philadelphia Giants,
+1908,PHA,Philadelphia Athletics,107
+1908,PHI,Philadelphia Phillies,103
+1908,PIT,Pittsburgh Pirates,100
+1908,SLB,St. Louis Browns,101
+1908,STL,St. Louis Cardinals,95
+1908,WSH,Washington Senators,92
+1909,BOS,Boston Red Sox,102
+1909,BRO,Brooklyn Superbas,96
+1909,BSN,Boston Doves,104
+1909,CHW,Chicago White Sox,96
+1909,CHC,Chicago Cubs,103
+1909,CIN,Cincinnati Reds,99
+1909,CLE,Cleveland Naps,104
+1909,CSH,Cuban Stars of Havana,
+1909,DET,Detroit Tigers,104
+1909,LEL,Chicago Leland Giants,
+1909,NYG,New York Giants,102
+1909,NYY,New York Highlanders,101
+1909,PHA,Philadelphia Athletics,102
+1909,PHI,Philadelphia Phillies,101
+1909,PIT,Pittsburgh Pirates,105
+1909,SLB,St. Louis Browns,93
+1909,STL,St. Louis Cardinals,94
+1909,WSH,Washington Senators,95
+1910,BOS,Boston Red Sox,102
+1910,BRO,Brooklyn Superbas,97
+1910,CHW,Chicago White Sox,95
+1910,CHC,Chicago Cubs,99
+1910,CIN,Cincinnati Reds,96
+1910,CLE,Cleveland Naps,101
+1910,COG,Chicago Giants,
+1910,DET,Detroit Tigers,107
+1910,LEL,Chicago Leland Giants,
+1910,NYG,New York Giants,100
+1910,NYY,New York Highlanders,106
+1910,PHA,Philadelphia Athletics,99
+1910,PHI,Philadelphia Phillies,103
+1910,PIT,Pittsburgh Pirates,107
+1910,SLB,St. Louis Browns,94
+1910,STL,St. Louis Cardinals,96
+1910,WSH,Washington Senators,95
+1911,BOS,Boston Red Sox,99
+1911,BRO,Brooklyn Dodgers,96
+1911,BSN,Boston Rustlers,107
+1911,CAG,Chicago American Giants,
+1911,CHW,Chicago White Sox,98
+1911,CHC,Chicago Cubs,100
+1911,CIN,Cincinnati Reds,97
+1911,CLE,Cleveland Naps,101
+1911,COG,Chicago Giants,
+1911,CSH,Cuban Stars of Havana,
+1911,DET,Detroit Tigers,105
+1911,NYG,New York Giants,103
+1911,NYY,New York Highlanders,106
+1911,PHA,Philadelphia Athletics,98
+1911,PHI,Philadelphia Phillies,101
+1911,PIT,Pittsburgh Pirates,104
+1911,SLB,St. Louis Browns,96
+1911,SLG,St. Louis Giants,
+1911,STL,St. Louis Cardinals,97
+1911,WSH,Washington Senators,98
+1912,BOS,Boston Red Sox,105
+1912,BRO,Brooklyn Dodgers,96
+1912,BSN,Boston Braves,100
+1912,CAG,Chicago American Giants,
+1912,CHW,Chicago White Sox,97
+1912,CHC,Chicago Cubs,100
+1912,CIN,Cincinnati Reds,97
+1912,CLE,Cleveland Naps,103
+1912,CSH,Cuban Stars of Havana,
+1912,DET,Detroit Tigers,97
+1912,NLG,New York Lincoln Giants,
+1912,NYG,New York Giants,104
+1912,NYY,New York Highlanders,106
+1912,PHA,Philadelphia Athletics,97
+1912,PHI,Philadelphia Phillies,106
+1912,PIT,Pittsburgh Pirates,99
+1912,SLB,St. Louis Browns,96
+1912,STL,St. Louis Cardinals,98
+1912,WSH,Washington Senators,101
+1913,BOS,Boston Red Sox,103
+1913,BRO,Brooklyn Superbas,103
+1913,BSN,Boston Braves,100
+1913,CAG,Chicago American Giants,
+1913,CHW,Chicago White Sox,99
+1913,CHC,Chicago Cubs,100
+1913,CIN,Cincinnati Reds,100
+1913,CLE,Cleveland Naps,103
+1913,CSH,Cuban Stars of Havana,
+1913,DET,Detroit Tigers,99
+1913,NLG,New York Lincoln Giants,
+1913,NYG,New York Giants,101
+1913,NYY,New York Yankees,100
+1913,PHA,Philadelphia Athletics,98
+1913,PHI,Philadelphia Phillies,104
+1913,PIT,Pittsburgh Pirates,96
+1913,SLB,St. Louis Browns,97
+1913,STL,St. Louis Cardinals,98
+1913,WSH,Washington Senators,102
+1914,ABC,Indianapolis ABCs,
+1914,BLF,Baltimore Terrapins,103
+1914,BOS,Boston Red Sox,100
+1914,BRF,Brooklyn Tip-Tops,99
+1914,BRO,Brooklyn Robins,102
+1914,BSN,Boston Braves,104
+1914,BUF,Buffalo Buffeds,102
+1914,CAG,Chicago American Giants,
+1914,CHW,Chicago White Sox,99
+1914,CHF,Chicago Chi-Feds,94
+1914,CHC,Chicago Cubs,100
+1914,CIN,Cincinnati Reds,103
+1914,CLE,Cleveland Naps,104
+1914,CSH,Cuban Stars of Havana,
+1914,DET,Detroit Tigers,103
+1914,IND,Indianapolis Hoosiers,111
+1914,NLG,New York Lincoln Giants,
+1914,NYG,New York Giants,97
+1914,NYY,New York Yankees,100
+1914,PHA,Philadelphia Athletics,96
+1914,PHI,Philadelphia Phillies,106
+1914,PIT,Pittsburgh Pirates,96
+1914,PTF,Pittsburgh Rebels,99
+1914,SLB,St. Louis Browns,96
+1914,SLF,St. Louis Terriers,105
+1914,STL,St. Louis Cardinals,99
+1914,WSH,Washington Senators,104
+1915,ABC,Indianapolis ABCs,
+1915,BLF,Baltimore Terrapins,103
+1915,BOS,Boston Red Sox,97
+1915,BRF,Brooklyn Tip-Tops,99
+1915,BRO,Brooklyn Robins,102
+1915,BSN,Boston Braves,98
+1915,BUF,Buffalo Blues,102
+1915,CAG,Chicago American Giants,
+1915,CHW,Chicago White Sox,103
+1915,CHF,Chicago Whales,94
+1915,CHC,Chicago Cubs,100
+1915,CIN,Cincinnati Reds,102
+1915,CLE,Cleveland Indians,102
+1915,CSH,Cuban Stars of Havana,
+1915,DET,Detroit Tigers,105
+1915,KCF,Kansas City Packers,97
+1915,NEW,Newark Pepper,94
+1915,NLG,New York Lincoln Giants,
+1915,NLS,New York Lincoln Stars,
+1915,NYG,New York Giants,94
+1915,NYY,New York Yankees,100
+1915,PHA,Philadelphia Athletics,96
+1915,PHI,Philadelphia Phillies,101
+1915,PIT,Pittsburgh Pirates,99
+1915,PTF,Pittsburgh Rebels,99
+1915,SLB,St. Louis Browns,96
+1915,SLF,St. Louis Terriers,105
+1915,STL,St. Louis Cardinals,100
+1915,WSH,Washington Senators,102
+1916,ABC,Indianapolis ABCs,
+1916,BOS,Boston Red Sox,101
+1916,BRO,Brooklyn Robins,103
+1916,BSN,Boston Braves,95
+1916,CAG,Chicago American Giants,
+1916,CHW,Chicago White Sox,101
+1916,CHC,Chicago Cubs,110
+1916,CIN,Cincinnati Reds,98
+1916,CLE,Cleveland Indians,106
+1916,CSW,Cuban Stars West,
+1916,DET,Detroit Tigers,104
+1916,NLG,New York Lincoln Giants,
+1916,NYG,New York Giants,95
+1916,NYY,New York Yankees,102
+1916,PHA,Philadelphia Athletics,95
+1916,PHI,Philadelphia Phillies,104
+1916,PIT,Pittsburgh Pirates,101
+1916,SLB,St. Louis Browns,95
+1916,SLG,St. Louis Giants,
+1916,STL,St. Louis Cardinals,99
+1916,WSH,Washington Senators,99
+1917,ABC,Indianapolis ABCs,
+1917,BOS,Boston Red Sox,99
+1917,BRG,Brooklyn Royal Giants,
+1917,BRO,Brooklyn Robins,103
+1917,BSN,Boston Braves,94
+1917,CAG,Chicago American Giants,
+1917,CHW,Chicago White Sox,102
+1917,CHC,Chicago Cubs,108
+1917,CIN,Cincinnati Reds,96
+1917,CLE,Cleveland Indians,107
+1917,DET,Detroit Tigers,100
+1917,NLG,New York Lincoln Giants,
+1917,NYG,New York Giants,97
+1917,NYY,New York Yankees,101
+1917,PHA,Philadelphia Athletics,98
+1917,PHI,Philadelphia Phillies,104
+1917,PIT,Pittsburgh Pirates,103
+1917,SLB,St. Louis Browns,96
+1917,STL,St. Louis Cardinals,97
+1917,WSH,Washington Senators,99
+1918,ABC,Indianapolis ABCs,
+1918,BOS,Boston Red Sox,98
+1918,BRO,Brooklyn Robins,100
+1918,BSN,Boston Braves,96
+1918,CAG,Chicago American Giants,
+1918,CHW,Chicago White Sox,101
+1918,CHC,Chicago Cubs,102
+1918,CIN,Cincinnati Reds,98
+1918,CLE,Cleveland Indians,109
+1918,CSW,Cuban Stars West,
+1918,DET,Detroit Tigers,96
+1918,NLG,New York Lincoln Giants,
+1918,NYG,New York Giants,98
+1918,NYY,New York Yankees,102
+1918,PHA,Philadelphia Athletics,101
+1918,PHI,Philadelphia Phillies,107
+1918,PIT,Pittsburgh Pirates,103
+1918,SLB,St. Louis Browns,97
+1918,STL,St. Louis Cardinals,97
+1918,WSH,Washington Senators,99
+1919,BOS,Boston Red Sox,94
+1919,BRO,Brooklyn Robins,103
+1919,BSN,Boston Braves,95
+1919,CAG,Chicago American Giants,
+1919,CHW,Chicago White Sox,100
+1919,CHC,Chicago Cubs,100
+1919,CIN,Cincinnati Reds,97
+1919,CLE,Cleveland Indians,106
+1919,DET,Detroit Tigers,98
+1919,DS,Detroit Stars,
+1919,NLG,New York Lincoln Giants,
+1919,NYG,New York Giants,100
+1919,NYY,New York Yankees,101
+1919,PHA,Philadelphia Athletics,101
+1919,PHI,Philadelphia Phillies,107
+1919,PIT,Pittsburgh Pirates,104
+1919,SLB,St. Louis Browns,102
+1919,STL,St. Louis Cardinals,94
+1919,WSH,Washington Senators,99
+1920,ABC,Indianapolis ABCs,
+1920,AC,Atlantic City Bacharach Giants,
+1920,BOS,Boston Red Sox,96
+1920,BRO,Brooklyn Robins,104
+1920,BSN,Boston Braves,95
+1920,CAG,Chicago American Giants,
+1920,CHW,Chicago White Sox,99
+1920,CHC,Chicago Cubs,101
+1920,CIN,Cincinnati Reds,98
+1920,CLE,Cleveland Indians,104
+1920,COG,Chicago Giants,
+1920,DET,Detroit Tigers,97
+1920,DS,Detroit Stars,
+1920,KCM,Kansas City Monarchs,
+1920,NLG,New York Lincoln Giants,
+1920,NYG,New York Giants,100
+1920,NYY,New York Yankees,104
+1920,PHA,Philadelphia Athletics,101
+1920,PHI,Philadelphia Phillies,104
+1920,PIT,Pittsburgh Pirates,103
+1920,SLB,St. Louis Browns,103
+1920,SLG,St. Louis Giants,
+1920,STL,St. Louis Cardinals,98
+1920,WSH,Washington Senators,97
+1921,ABC,Indianapolis ABCs,
+1921,AC,Atlantic City Bacharach Giants,
+1921,BOS,Boston Red Sox,97
+1921,BRO,Brooklyn Robins,105
+1921,CAG,Chicago American Giants,
+1921,CHW,Chicago White Sox,98
+1921,CHC,Chicago Cubs,100
+1921,CIN,Cincinnati Reds,95
+1921,CLE,Cleveland Indians,102
+1921,COB,Columbus Buckeyes,
+1921,COG,Chicago Giants,
+1921,DET,Detroit Tigers,99
+1921,DS,Detroit Stars,
+1921,HIL,Hilldale Club,
+1921,KCM,Kansas City Monarchs,
+1921,NYG,New York Giants,102
+1921,NYY,New York Yankees,102
+1921,PHA,Philadelphia Athletics,100
+1921,PHI,Philadelphia Phillies,107
+1921,PIT,Pittsburgh Pirates,102
+1921,SLB,St. Louis Browns,106
+1921,SLG,St. Louis Giants,
+1921,STL,St. Louis Cardinals,97
+1921,WSH,Washington Senators,95
+1922,ABC,Indianapolis ABCs,
+1922,BBS,Baltimore Black Sox,
+1922,BOS,Boston Red Sox,99
+1922,BRO,Brooklyn Robins,100
+1922,BSN,Boston Braves,95
+1922,CAG,Chicago American Giants,
+1922,CHW,Chicago White Sox,99
+1922,CHC,Chicago Cubs,102
+1922,CIN,Cincinnati Reds,98
+1922,CLE,Cleveland Indians,102
+1922,DET,Detroit Tigers,97
+1922,DS,Detroit Stars,
+1922,HIL,Hilldale Club,
+1922,KCM,Kansas City Monarchs,
+1922,NLG,New York Lincoln Giants,
+1922,NYG,New York Giants,102
+1922,NYY,New York Yankees,102
+1922,NYB,New York Bacharach Giants,
+1922,PHA,Philadelphia Athletics,102
+1922,PHI,Philadelphia Phillies,108
+1922,PIT,Pittsburgh Pirates,102
+1922,SLB,St. Louis Browns,104
+1922,STL,St. Louis Cardinals,95
+1922,SLS,St. Louis Stars,
+1922,WSH,Washington Senators,95
+1923,ABC,Indianapolis ABCs,
+1923,ACB,Atlantic City Bacharach Giants,
+1923,BBB,Birmingham Black Barons,
+1923,BBS,Baltimore Black Sox,
+1923,BOS,Boston Red Sox,100
+1923,BRO,Brooklyn Robins,98
+1923,BSN,Boston Braves,95
+1923,CAG,Chicago American Giants,
+1923,CHW,Chicago White Sox,99
+1923,CHC,Chicago Cubs,100
+1923,CIN,Cincinnati Reds,98
+1923,CLE,Cleveland Indians,100
+1923,CSE,Cuban Stars East,
+1923,DET,Detroit Tigers,98
+1923,DS,Detroit Stars,
+1923,HIL,Hilldale Club,
+1923,KCM,Kansas City Monarchs,
+1923,NLG,New York Lincoln Giants,
+1923,NYG,New York Giants,100
+1923,NYY,New York Yankees,103
+1923,PHA,Philadelphia Athletics,101
+1923,PHI,Philadelphia Phillies,111
+1923,PIT,Pittsburgh Pirates,102
+1923,SLB,St. Louis Browns,106
+1923,STL,St. Louis Cardinals,97
+1923,SLS,St. Louis Stars,
+1923,WSH,Washington Senators,95
+1924,ACB,Atlantic City Bacharach Giants,
+1924,BBB,Birmingham Black Barons,
+1924,BBS,Baltimore Black Sox,
+1924,BOS,Boston Red Sox,99
+1924,BRG,Brooklyn Royal Giants,
+1924,BRO,Brooklyn Robins,97
+1924,BSN,Boston Braves,95
+1924,CAG,Chicago American Giants,
+1924,CHW,Chicago White Sox,97
+1924,CHC,Chicago Cubs,101
+1924,CIN,Cincinnati Reds,99
+1924,CLE,Cleveland Indians,102
+1924,CSE,Cuban Stars East,
+1924,DET,Detroit Tigers,98
+1924,DS,Detroit Stars,
+1924,HBG,Harrisburg Giants,
+1924,HIL,Hilldale Club,
+1924,KCM,Kansas City Monarchs,
+1924,MRS,Memphis Red Sox,
+1924,NLG,New York Lincoln Giants,
+1924,NYG,New York Giants,98
+1924,NYY,New York Yankees,100
+1924,PHA,Philadelphia Athletics,101
+1924,PHI,Philadelphia Phillies,112
+1924,PIT,Pittsburgh Pirates,102
+1924,SLB,St. Louis Browns,106
+1924,STL,St. Louis Cardinals,98
+1924,SLS,St. Louis Stars,
+1924,WP,Washington Potomacs,
+1924,WSH,Washington Senators,98
+1928,ACB,Atlantic City Bacharach Giants,
+1928,BBB,Birmingham Black Barons,
+1928,BBS,Baltimore Black Sox,
+1928,BOS,Boston Red Sox,96
+1928,BRO,Brooklyn Robins,99
+1928,BSN,Boston Braves,94
+1928,CAG,Chicago American Giants,
+1928,CHW,Chicago White Sox,98
+1928,CHC,Chicago Cubs,99
+1928,CIN,Cincinnati Reds,98
+1928,CLE,Cleveland Indians,101
+1928,CTG,Cleveland Tigers,
+1928,DET,Detroit Tigers,102
+1928,DS,Detroit Stars,
+1928,HG,Homestead Grays,
+1928,HIL,Hilldale Club,
+1928,KCM,Kansas City Monarchs,
+1928,MRS,Memphis Red Sox,
+1928,NLG,New York Lincoln Giants,
+1928,NYG,New York Giants,100
+1928,NYY,New York Yankees,98
+1928,PHA,Philadelphia Athletics,103
+1928,PHI,Philadelphia Phillies,106
+1928,PIT,Pittsburgh Pirates,104
+1928,SLB,St. Louis Browns,103
+1928,STL,St. Louis Cardinals,103
+1928,SLS,St. Louis Stars,
+1928,WSH,Washington Senators,99
+1929,ACB,Atlantic City Bacharach Giants,
+1929,BBB,Birmingham Black Barons,
+1929,BBS,Baltimore Black Sox,
+1929,BOS,Boston Red Sox,97
+1929,BRO,Brooklyn Robins,98
+1929,BSN,Boston Braves,95
+1929,CAG,Chicago American Giants,
+1929,CHW,Chicago White Sox,98
+1929,CHC,Chicago Cubs,100
+1929,CIN,Cincinnati Reds,95
+1929,CLE,Cleveland Indians,103
+1929,CSE,Cuban Stars East,
+1929,DET,Detroit Tigers,101
+1929,DS,Detroit Stars,
+1929,HG,Homestead Grays,
+1929,HIL,Hilldale Club,
+1929,KCM,Kansas City Monarchs,
+1929,MRS,Memphis Red Sox,
+1929,NLG,New York Lincoln Giants,
+1929,NYG,New York Giants,100
+1929,NYY,New York Yankees,94
+1929,PHA,Philadelphia Athletics,104
+1929,PHI,Philadelphia Phillies,106
+1929,PIT,Pittsburgh Pirates,103
+1929,SLB,St. Louis Browns,104
+1929,STL,St. Louis Cardinals,103
+1929,SLS,St. Louis Stars,
+1929,WSH,Washington Senators,101
+1930,BBB,Birmingham Black Barons,
+1930,BBS,Baltimore Black Sox,
+1930,BRO,Brooklyn Robins,99
+1930,BSN,Boston Braves,97
+1930,CAG,Chicago American Giants,
+1930,CHW,Chicago White Sox,96
+1930,CHC,Chicago Cubs,101
+1930,CIN,Cincinnati Reds,94
+1930,CLE,Cleveland Indians,103
+1930,CSW,Cuban Stars West,
+1930,DET,Detroit Tigers,102
+1930,DS,Detroit Stars,
+1930,HG,Homestead Grays,
+1930,KCM,Kansas City Monarchs,
+1930,MRS,Memphis Red Sox,
+1930,NLG,New York Lincoln Giants,
+1930,NYG,New York Giants,98
+1930,NYY,New York Yankees,96
+1930,PHA,Philadelphia Athletics,105
+1930,PHI,Philadelphia Phillies,107
+1930,PIT,Pittsburgh Pirates,100
+1930,SLB,St. Louis Browns,103
+1930,STL,St. Louis Cardinals,104
+1930,SLS,St. Louis Stars,
+1930,WSH,Washington Senators,101
+1931,AB2,Indianapolis ABCs,
+1931,BBS,Baltimore Black Sox,
+1931,BRO,Brooklyn Robins,100
+1931,BSN,Boston Braves,97
+1931,CCU,Cleveland Cubs,
+1931,CHW,Chicago White Sox,94
+1931,CHC,Chicago Cubs,102
+1931,CIN,Cincinnati Reds,93
+1931,CLE,Cleveland Indians,105
+1931,DET,Detroit Tigers,103
+1931,HAR,Harlem Stars,
+1931,HG,Homestead Grays,
+1931,HIL,Hilldale Club,
+1931,KCM,Kansas City Monarchs,
+1931,NYG,New York Giants,97
+1931,NYY,New York Yankees,95
+1931,PHA,Philadelphia Athletics,106
+1931,PHI,Philadelphia Phillies,108
+1931,PIT,Pittsburgh Pirates,98
+1931,SLB,St. Louis Browns,103
+1931,STL,St. Louis Cardinals,105
+1931,SLS,St. Louis Stars,
+1931,WSH,Washington Senators,101
+1932,BBS,Baltimore Black Sox,
+1932,BRO,Brooklyn Dodgers,98
+1932,BSN,Boston Braves,96
+1932,CAG,Chicago American Giants,
+1932,CHW,Chicago White Sox,93
+1932,CHC,Chicago Cubs,100
+1932,CIN,Cincinnati Reds,96
+1932,CLE,Cleveland Indians,109
+1932,CUP,Pollock's Cuban Stars,
+1932,DET,Detroit Tigers,104
+1932,MRM,Monroe Monarchs,
+1932,MRS,Memphis Red Sox,
+1932,NBY,New York Black Yankees,
+1932,NYG,New York Giants,98
+1932,NYY,New York Yankees,96
+1932,PC,Pittsburgh Crawfords,
+1932,PHA,Philadelphia Athletics,104
+1932,PHI,Philadelphia Phillies,112
+1932,PIT,Pittsburgh Pirates,97
+1932,SLB,St. Louis Browns,105
+1932,STL,St. Louis Cardinals,104
+1932,WAP,Washington Pilots,
+1932,WSH,Washington Senators,99
+1933,BOS,Boston Red Sox,103
+1933,BRO,Brooklyn Dodgers,96
+1933,BSN,Boston Braves,92
+1933,CAG,Chicago American Giants,
+1933,CBB,Columbus Blue Birds,
+1933,CHW,Chicago White Sox,95
+1933,CHC,Chicago Cubs,100
+1933,CIN,Cincinnati Reds,97
+1933,CLE,Cleveland Indians,106
+1933,DET,Detroit Tigers,102
+1933,HG,Homestead Grays,
+1933,ID,Indianapolis ABCs/Detroit Stars,
+1933,NBY,New York Black Yankees,
+1933,NEG,Nashville Elite Giants,
+1933,NYG,New York Giants,99
+1933,NYY,New York Yankees,95
+1933,PC,Pittsburgh Crawfords,
+1933,PHA,Philadelphia Athletics,101
+1933,PHI,Philadelphia Phillies,112
+1933,PIT,Pittsburgh Pirates,100
+1933,PS,Philadelphia Stars,
+1933,SLB,St. Louis Browns,106
+1933,STL,St. Louis Cardinals,106
+1933,SOX,Baltimore Sox,
+1933,WSH,Washington Senators,99
+1934,BOS,Boston Red Sox,105
+1934,BRO,Brooklyn Dodgers,95
+1934,BSN,Boston Braves,92
+1934,CAG,Chicago American Giants,
+1934,CHW,Chicago White Sox,103
+1934,CHC,Chicago Cubs,99
+1934,CIN,Cincinnati Reds,96
+1934,CLE,Cleveland Indians,101
+1934,CRS,Cleveland Red Sox,
+1934,DET,Detroit Tigers,100
+1934,ND,Newark Dodgers,
+1934,NEG,Nashville Elite Giants,
+1934,NYG,New York Giants,98
+1934,NYY,New York Yankees,94
+1934,PC,Pittsburgh Crawfords,
+1934,PHA,Philadelphia Athletics,96
+1934,PHI,Philadelphia Phillies,113
+1934,PIT,Pittsburgh Pirates,103
+1934,PS,Philadelphia Stars,
+1934,SLB,St. Louis Browns,107
+1934,STL,St. Louis Cardinals,107
+1934,WSH,Washington Senators,96
+1935,BE,Brooklyn Eagles,
+1935,BOS,Boston Red Sox,107
+1935,BRO,Brooklyn Dodgers,98
+1935,BSN,Boston Braves,92
+1935,CAG,Chicago American Giants,
+1935,CEG,Columbus Elite Giants,
+1935,CHW,Chicago White Sox,102
+1935,CHC,Chicago Cubs,101
+1935,CIN,Cincinnati Reds,96
+1935,CLE,Cleveland Indians,102
+1935,DET,Detroit Tigers,96
+1935,HG,Homestead Grays,
+1935,KCM,Kansas City Monarchs,
+1935,ND,Newark Dodgers,
+1935,NYG,New York Giants,99
+1935,NYY,New York Yankees,95
+1935,NYC,New York Cubans,
+1935,PC,Pittsburgh Crawfords,
+1935,PHA,Philadelphia Athletics,99
+1935,PHI,Philadelphia Phillies,110
+1935,PIT,Pittsburgh Pirates,103
+1935,PS,Philadelphia Stars,
+1935,SLB,St. Louis Browns,104
+1935,STL,St. Louis Cardinals,104
+1935,WSH,Washington Senators,97
+1936,BOS,Boston Red Sox,106
+1936,BRO,Brooklyn Dodgers,101
+1936,BSN,Boston Bees,93
+1936,CAG,Chicago American Giants,
+1936,CHW,Chicago White Sox,104
+1936,CHC,Chicago Cubs,103
+1936,CIN,Cincinnati Reds,93
+1936,CLE,Cleveland Indians,103
+1936,DET,Detroit Tigers,100
+1936,HG,Homestead Grays,
+1936,NBY,New York Black Yankees,
+1936,NE,Newark Eagles,
+1936,NYG,New York Giants,100
+1936,NYY,New York Yankees,97
+1936,NYC,New York Cubans,
+1936,PC,Pittsburgh Crawfords,
+1936,PHA,Philadelphia Athletics,97
+1936,PHI,Philadelphia Phillies,111
+1936,PIT,Pittsburgh Pirates,102
+1936,PS,Philadelphia Stars,
+1936,SLB,St. Louis Browns,102
+1936,STL,St. Louis Cardinals,99
+1936,WEG,Washington Elite Giants,
+1936,WSH,Washington Senators,94
+1937,BBB,Birmingham Black Barons,
+1937,BOS,Boston Red Sox,104
+1937,BRO,Brooklyn Dodgers,102
+1937,BSN,Boston Bees,91
+1937,CAG,Chicago American Giants,
+1937,CHW,Chicago White Sox,100
+1937,CHC,Chicago Cubs,104
+1937,CIN,Cincinnati Reds,95
+1937,CLE,Cleveland Indians,98
+1937,CT,Cincinnati Tigers,
+1937,DET,Detroit Tigers,102
+1937,HG,Homestead Grays,
+1937,KCM,Kansas City Monarchs,
+1937,NBY,New York Black Yankees,
+1937,NE,Newark Eagles,
+1937,NYG,New York Giants,102
+1937,NYY,New York Yankees,102
+1937,PC,Pittsburgh Crawfords,
+1937,PHA,Philadelphia Athletics,98
+1937,PHI,Philadelphia Phillies,109
+1937,PIT,Pittsburgh Pirates,100
+1937,PS,Philadelphia Stars,
+1937,SLB,St. Louis Browns,100
+1937,STL,St. Louis Cardinals,102
+1937,WEG,Washington Elite Giants,
+1937,WSH,Washington Senators,95
+1938,BCA,Atlanta Black Crackers,
+1938,BEG,Baltimore Elite Giants,
+1938,BOS,Boston Red Sox,105
+1938,BRO,Brooklyn Dodgers,103
+1938,BSN,Boston Bees,89
+1938,CAG,Chicago American Giants,
+1938,CHW,Chicago White Sox,103
+1938,CHC,Chicago Cubs,103
+1938,CIN,Cincinnati Reds,98
+1938,CLE,Cleveland Indians,98
+1938,DET,Detroit Tigers,107
+1938,HG,Homestead Grays,
+1938,KCM,Kansas City Monarchs,
+1938,MRS,Memphis Red Sox,
+1938,NBY,New York Black Yankees,
+1938,NE,Newark Eagles,
+1938,NYG,New York Giants,101
+1938,NYY,New York Yankees,100
+1938,PC,Pittsburgh Crawfords,
+1938,PHA,Philadelphia Athletics,96
+1938,PHI,Philadelphia Phillies,99
+1938,PIT,Pittsburgh Pirates,100
+1938,PS,Philadelphia Stars,
+1938,SLB,St. Louis Browns,99
+1938,STL,St. Louis Cardinals,105
+1938,WSH,Washington Senators,93
+1939,BEG,Baltimore Elite Giants,
+1939,BOS,Boston Red Sox,104
+1939,BRO,Brooklyn Dodgers,105
+1939,BSN,Boston Bees,92
+1939,CAG,Chicago American Giants,
+1939,CBR,Cleveland Bears,
+1939,CHW,Chicago White Sox,103
+1939,CHC,Chicago Cubs,102
+1939,CIN,Cincinnati Reds,102
+1939,CLE,Cleveland Indians,97
+1939,DET,Detroit Tigers,107
+1939,HG,Homestead Grays,
+1939,KCM,Kansas City Monarchs,
+1939,MRS,Memphis Red Sox,
+1939,NBY,New York Black Yankees,
+1939,NE,Newark Eagles,
+1939,NYG,New York Giants,101
+1939,NYY,New York Yankees,99
+1939,NYC,New York Cubans,
+1939,PHA,Philadelphia Athletics,97
+1939,PHI,Philadelphia Phillies,94
+1939,PIT,Pittsburgh Pirates,98
+1939,PS,Philadelphia Stars,
+1939,SL3,St. Louis Stars,
+1939,SLB,St. Louis Browns,102
+1939,STL,St. Louis Cardinals,106
+1939,WSH,Washington Senators,92
+1940,BBB,Birmingham Black Barons,
+1940,BEG,Baltimore Elite Giants,
+1940,BOS,Boston Red Sox,104
+1940,BRO,Brooklyn Dodgers,108
+1940,BSN,Boston Bees,94
+1940,CHW,Chicago White Sox,102
+1940,CHC,Chicago Cubs,98
+1940,CIN,Cincinnati Reds,102
+1940,CLE,Cleveland Indians,98
+1940,DET,Detroit Tigers,109
+1940,HG,Homestead Grays,
+1940,KCM,Kansas City Monarchs,
+1940,MRS,Memphis Red Sox,
+1940,NBY,New York Black Yankees,
+1940,NE,Newark Eagles,
+1940,NYG,New York Giants,101
+1940,NYY,New York Yankees,96
+1940,NYC,New York Cubans,
+1940,PHA,Philadelphia Athletics,97
+1940,PHI,Philadelphia Phillies,95
+1940,PIT,Pittsburgh Pirates,99
+1940,PS,Philadelphia Stars,
+1940,SLB,St. Louis Browns,102
+1940,STL,St. Louis Cardinals,106
+1940,SNS,St. Louis-New Orleans Stars,
+1940,TIC,Toledo-Indianapolis Crawfords,
+1940,WSH,Washington Senators,93
+1941,BBB,Birmingham Black Barons,
+1941,BEG,Baltimore Elite Giants,
+1941,BOS,Boston Red Sox,103
+1941,BRO,Brooklyn Dodgers,106
+1941,BSN,Boston Braves,94
+1941,CAG,Chicago American Giants,
+1941,CHW,Chicago White Sox,99
+1941,CHC,Chicago Cubs,96
+1941,CIN,Cincinnati Reds,101
+1941,CLE,Cleveland Indians,95
+1941,DET,Detroit Tigers,110
+1941,HG,Homestead Grays,
+1941,KCM,Kansas City Monarchs,
+1941,MRS,Memphis Red Sox,
+1941,NBY,New York Black Yankees,
+1941,NE,Newark Eagles,
+1941,NYG,New York Giants,103
+1941,NYY,New York Yankees,99
+1941,NYC,New York Cubans,
+1941,PHA,Philadelphia Athletics,98
+1941,PHI,Philadelphia Phillies,95
+1941,PIT,Pittsburgh Pirates,100
+1941,PS,Philadelphia Stars,
+1941,SLB,St. Louis Browns,104
+1941,STL,St. Louis Cardinals,107
+1941,SNS,St. Louis-New Orleans Stars,
+1941,WSH,Washington Senators,95
+1942,BBB,Birmingham Black Barons,
+1942,BEG,Baltimore Elite Giants,
+1942,BOS,Boston Red Sox,104
+1942,BRO,Brooklyn Dodgers,103
+1942,BSN,Boston Braves,97
+1942,CAG,Chicago American Giants,
+1942,CCB,Cincinnati-Cleveland Buckeyes,
+1942,CHW,Chicago White Sox,97
+1942,CHC,Chicago Cubs,96
+1942,CIN,Cincinnati Reds,100
+1942,CLE,Cleveland Indians,94
+1942,DET,Detroit Tigers,108
+1942,HG,Homestead Grays,
+1942,KCM,Kansas City Monarchs,
+1942,MRS,Memphis Red Sox,
+1942,NBY,New York Black Yankees,
+1942,NE,Newark Eagles,
+1942,NYG,New York Giants,101
+1942,NYY,New York Yankees,98
+1942,NYC,New York Cubans,
+1942,PHA,Philadelphia Athletics,100
+1942,PHI,Philadelphia Phillies,94
+1942,PIT,Pittsburgh Pirates,103
+1942,PS,Philadelphia Stars,
+1942,SLB,St. Louis Browns,102
+1942,STL,St. Louis Cardinals,108
+1942,WSH,Washington Senators,99
+1943,BBB,Birmingham Black Barons,
+1943,BEG,Baltimore Elite Giants,
+1943,BOS,Boston Red Sox,102
+1943,BRO,Brooklyn Dodgers,101
+1943,BSN,Boston Braves,98
+1943,CAG,Chicago American Giants,
+1943,CBE,Cleveland Buckeyes,
+1943,CHW,Chicago White Sox,99
+1943,CHC,Chicago Cubs,98
+1943,CIN,Cincinnati Reds,99
+1943,CLE,Cleveland Indians,93
+1943,DET,Detroit Tigers,107
+1943,HG,Homestead Grays,
+1943,KCM,Kansas City Monarchs,
+1943,MRS,Memphis Red Sox,
+1943,NBY,New York Black Yankees,
+1943,NE,Newark Eagles,
+1943,NYG,New York Giants,100
+1943,NYY,New York Yankees,101
+1943,NYC,New York Cubans,
+1943,PHA,Philadelphia Athletics,99
+1943,PHI,Philadelphia Blue Jays,95
+1943,PIT,Pittsburgh Pirates,104
+1943,PS,Philadelphia Stars,
+1943,SLB,St. Louis Browns,104
+1943,STL,St. Louis Cardinals,106
+1943,WSH,Washington Senators,96
+1944,BBB,Birmingham Black Barons,
+1944,BEG,Baltimore Elite Giants,
+1944,BOS,Boston Red Sox,99
+1944,BRO,Brooklyn Dodgers,98
+1944,BSN,Boston Braves,104
+1944,CAG,Chicago American Giants,
+1944,CBE,Cleveland Buckeyes,
+1944,CHW,Chicago White Sox,98
+1944,CHC,Chicago Cubs,99
+1944,CIN,Cincinnati Reds,96
+1944,CLE,Cleveland Indians,96
+1944,DET,Detroit Tigers,105
+1944,HG,Homestead Grays,
+1944,KCM,Kansas City Monarchs,
+1944,MRS,Memphis Red Sox,
+1944,NE,Newark Eagles,
+1944,NYG,New York Giants,99
+1944,NYY,New York Yankees,104
+1944,NYC,New York Cubans,
+1944,PHA,Philadelphia Athletics,97
+1944,PHI,Philadelphia Blue Jays,96
+1944,PIT,Pittsburgh Pirates,105
+1944,PS,Philadelphia Stars,
+1944,SLB,St. Louis Browns,107
+1944,STL,St. Louis Cardinals,103
+1944,WSH,Washington Senators,95
+1945,BBB,Birmingham Black Barons,
+1945,BEG,Baltimore Elite Giants,
+1945,BOS,Boston Red Sox,103
+1945,BRO,Brooklyn Dodgers,99
+1945,BSN,Boston Braves,100
+1945,CAG,Chicago American Giants,
+1945,CBE,Cleveland Buckeyes,
+1945,CHW,Chicago White Sox,97
+1945,CHC,Chicago Cubs,98
+1945,CIC,Cincinnati-Indianapolis Clowns,
+1945,CIN,Cincinnati Reds,98
+1945,CLE,Cleveland Indians,95
+1945,DET,Detroit Tigers,107
+1945,HG,Homestead Grays,
+1945,KCM,Kansas City Monarchs,
+1945,MRS,Memphis Red Sox,
+1945,NBY,New York Black Yankees,
+1945,NE,Newark Eagles,
+1945,NYG,New York Giants,101
+1945,NYY,New York Yankees,105
+1945,NYC,New York Cubans,
+1945,PHA,Philadelphia Athletics,98
+1945,PHI,Philadelphia Phillies,96
+1945,PIT,Pittsburgh Pirates,104
+1945,PS,Philadelphia Stars,
+1945,SLB,St. Louis Browns,106
+1945,STL,St. Louis Cardinals,103
+1945,WSH,Washington Senators,91
+1946,BEG,Baltimore Elite Giants,
+1946,BOS,Boston Red Sox,106
+1946,BRO,Brooklyn Dodgers,101
+1946,BSN,Boston Braves,101
+1946,CAG,Chicago American Giants,
+1946,CBE,Cleveland Buckeyes,
+1946,CHW,Chicago White Sox,96
+1946,CHC,Chicago Cubs,98
+1946,CIN,Cincinnati Reds,97
+1946,CLE,Cleveland Indians,93
+1946,DET,Detroit Tigers,107
+1946,HG,Homestead Grays,
+1946,KCM,Kansas City Monarchs,
+1946,NBY,New York Black Yankees,
+1946,NE,Newark Eagles,
+1946,NYG,New York Giants,100
+1946,NYY,New York Yankees,101
+1946,NYC,New York Cubans,
+1946,PHA,Philadelphia Athletics,98
+1946,PHI,Philadelphia Phillies,97
+1946,PIT,Pittsburgh Pirates,103
+1946,PS,Philadelphia Stars,
+1946,SLB,St. Louis Browns,106
+1946,STL,St. Louis Cardinals,104
+1946,WSH,Washington Senators,94
+1947,BEG,Baltimore Elite Giants,
+1947,BOS,Boston Red Sox,107
+1947,BRO,Brooklyn Dodgers,104
+1947,BSN,Boston Braves,98
+1947,CAG,Chicago American Giants,
+1947,CBE,Cleveland Buckeyes,
+1947,CHW,Chicago White Sox,96
+1947,CHC,Chicago Cubs,96
+1947,CIC,Cincinnati-Indianapolis Clowns,
+1947,CIN,Cincinnati Reds,100
+1947,CLE,Cleveland Indians,98
+1947,DET,Detroit Tigers,104
+1947,HG,Homestead Grays,
+1947,KCM,Kansas City Monarchs,
+1947,NBY,New York Black Yankees,
+1947,NE,Newark Eagles,
+1947,NYG,New York Giants,101
+1947,NYY,New York Yankees,99
+1947,NYC,New York Cubans,
+1947,PHA,Philadelphia Athletics,102
+1947,PHI,Philadelphia Phillies,96
+1947,PIT,Pittsburgh Pirates,103
+1947,PS,Philadelphia Stars,
+1947,SLB,St. Louis Browns,102
+1947,STL,St. Louis Cardinals,104
+1947,WSH,Washington Senators,97
+1948,BBB,Birmingham Black Barons,
+1948,BEG,Baltimore Elite Giants,
+1948,BOS,Boston Red Sox,105
+1948,BRO,Brooklyn Dodgers,104
+1948,BSN,Boston Braves,99
+1948,CAG,Chicago American Giants,
+1948,CBE,Cleveland Buckeyes,
+1948,CHW,Chicago White Sox,96
+1948,CHC,Chicago Cubs,95
+1948,CIN,Cincinnati Reds,97
+1948,CLE,Cleveland Indians,97
+1948,DET,Detroit Tigers,103
+1948,HG,Homestead Grays,
+1948,IC,Indianapolis Clowns,
+1948,KCM,Kansas City Monarchs,
+1948,MRS,Memphis Red Sox,
+1948,NBY,New York Black Yankees,
+1948,NE,Newark Eagles,
+1948,NYG,New York Giants,101
+1948,NYY,New York Yankees,99
+1948,NYC,New York Cubans,
+1948,PHA,Philadelphia Athletics,101
+1948,PHI,Philadelphia Phillies,98
+1948,PIT,Pittsburgh Pirates,102
+1948,PS,Philadelphia Stars,
+1948,STL,St. Louis Cardinals,106
+1948,WSH,Washington Senators,97
+1949,BOS,Boston Red Sox,108
+1949,BRO,Brooklyn Dodgers,105
+1949,BSN,Boston Braves,95
+1949,CHW,Chicago White Sox,96
+1949,CHC,Chicago Cubs,97
+1949,CIN,Cincinnati Reds,101
+1949,CLE,Cleveland Indians,98
+1949,DET,Detroit Tigers,101
+1949,NYG,New York Giants,101
+1949,NYY,New York Yankees,100
+1949,PHA,Philadelphia Athletics,97
+1949,PHI,Philadelphia Phillies,97
+1949,PIT,Pittsburgh Pirates,102
+1949,SLB,St. Louis Browns,105
+1949,STL,St. Louis Cardinals,104
+1949,WSH,Washington Senators,98
+1950,BOS,Boston Red Sox,111
+1950,BRO,Brooklyn Dodgers,103
+1950,BSN,Boston Braves,94
+1950,CHW,Chicago White Sox,97
+1950,CHC,Chicago Cubs,99
+1950,CIN,Cincinnati Reds,100
+1950,CLE,Cleveland Indians,97
+1950,DET,Detroit Tigers,103
+1950,NYG,New York Giants,101
+1950,NYY,New York Yankees,97
+1950,PHA,Philadelphia Athletics,98
+1950,PHI,Philadelphia Phillies,98
+1950,PIT,Pittsburgh Pirates,103
+1950,SLB,St. Louis Browns,104
+1950,STL,St. Louis Cardinals,104
+1950,WSH,Washington Senators,95
+1951,BOS,Boston Red Sox,110
+1951,BRO,Brooklyn Dodgers,102
+1951,BSN,Boston Braves,93
+1951,CHW,Chicago White Sox,98
+1951,CHC,Chicago Cubs,102
+1951,CIN,Cincinnati Reds,101
+1951,CLE,Cleveland Indians,95
+1951,DET,Detroit Tigers,100
+1951,NYG,New York Giants,101
+1951,NYY,New York Yankees,97
+1951,PHA,Philadelphia Athletics,101
+1951,PHI,Philadelphia Phillies,99
+1951,PIT,Pittsburgh Pirates,102
+1951,SLB,St. Louis Browns,103
+1951,STL,St. Louis Cardinals,100
+1951,WSH,Washington Senators,98
+1952,BOS,Boston Red Sox,108
+1952,BRO,Brooklyn Dodgers,102
+1952,BSN,Boston Braves,97
+1952,CHW,Chicago White Sox,101
+1952,CHC,Chicago Cubs,101
+1952,CIN,Cincinnati Reds,99
+1952,CLE,Cleveland Indians,94
+1952,DET,Detroit Tigers,100
+1952,NYG,New York Giants,101
+1952,NYY,New York Yankees,95
+1952,PHA,Philadelphia Athletics,106
+1952,PHI,Philadelphia Phillies,99
+1952,PIT,Pittsburgh Pirates,102
+1952,SLB,St. Louis Browns,103
+1952,STL,St. Louis Cardinals,100
+1952,WSH,Washington Senators,97
+1953,BOS,Boston Red Sox,105
+1953,BRO,Brooklyn Dodgers,103
+1953,CHW,Chicago White Sox,103
+1953,CHC,Chicago Cubs,102
+1953,CIN,Cincinnati Reds,100
+1953,CLE,Cleveland Indians,98
+1953,DET,Detroit Tigers,98
+1953,ML1,Milwaukee Braves,94
+1953,NYG,New York Giants,103
+1953,NYY,New York Yankees,97
+1953,PHA,Philadelphia Athletics,104
+1953,PHI,Philadelphia Phillies,99
+1953,PIT,Pittsburgh Pirates,99
+1953,SLB,St. Louis Browns,102
+1953,STL,St. Louis Cardinals,100
+1953,WSH,Washington Senators,98
+1954,BAL,Baltimore Orioles,92
+1954,BOS,Boston Red Sox,111
+1954,BRO,Brooklyn Dodgers,104
+1954,CHW,Chicago White Sox,103
+1954,CHC,Chicago Cubs,101
+1954,CIN,Cincinnati Redlegs,102
+1954,CLE,Cleveland Indians,102
+1954,DET,Detroit Tigers,99
+1954,ML1,Milwaukee Braves,94
+1954,NYG,New York Giants,101
+1954,NYY,New York Yankees,97
+1954,PHA,Philadelphia Athletics,100
+1954,PHI,Philadelphia Phillies,100
+1954,PIT,Pittsburgh Pirates,98
+1954,STL,St. Louis Cardinals,100
+1954,WSH,Washington Senators,94
+1955,BAL,Baltimore Orioles,92
+1955,BOS,Boston Red Sox,110
+1955,BRO,Brooklyn Dodgers,104
+1955,CHW,Chicago White Sox,103
+1955,CHC,Chicago Cubs,100
+1955,CIN,Cincinnati Redlegs,105
+1955,CLE,Cleveland Indians,104
+1955,DET,Detroit Tigers,98
+1955,KCA,Kansas City Athletics,100
+1955,ML1,Milwaukee Braves,96
+1955,NYG,New York Giants,101
+1955,NYY,New York Yankees,99
+1955,PHI,Philadelphia Phillies,98
+1955,PIT,Pittsburgh Pirates,98
+1955,STL,St. Louis Cardinals,99
+1955,WSH,Washington Senators,97
+1956,BAL,Baltimore Orioles,92
+1956,BOS,Boston Red Sox,113
+1956,BRO,Brooklyn Dodgers,109
+1956,CHW,Chicago White Sox,101
+1956,CHC,Chicago Cubs,99
+1956,CIN,Cincinnati Redlegs,106
+1956,CLE,Cleveland Indians,103
+1956,DET,Detroit Tigers,101
+1956,KCA,Kansas City Athletics,100
+1956,ML1,Milwaukee Braves,94
+1956,NYG,New York Giants,99
+1956,NYY,New York Yankees,97
+1956,PHI,Philadelphia Phillies,98
+1956,PIT,Pittsburgh Pirates,97
+1956,STL,St. Louis Cardinals,100
+1956,WSH,Washington Senators,96
+1957,BAL,Baltimore Orioles,93
+1957,BOS,Boston Red Sox,106
+1957,BRO,Brooklyn Dodgers,109
+1957,CHW,Chicago White Sox,101
+1957,CHC,Chicago Cubs,99
+1957,CIN,Cincinnati Redlegs,106
+1957,CLE,Cleveland Indians,100
+1957,DET,Detroit Tigers,103
+1957,KCA,Kansas City Athletics,101
+1957,ML1,Milwaukee Braves,93
+1957,NYG,New York Giants,100
+1957,NYY,New York Yankees,99
+1957,PHI,Philadelphia Phillies,97
+1957,PIT,Pittsburgh Pirates,97
+1957,STL,St. Louis Cardinals,102
+1957,WSH,Washington Senators,98
+1958,BAL,Baltimore Orioles,94
+1958,BOS,Boston Red Sox,106
+1958,CHW,Chicago White Sox,99
+1958,CHC,Chicago Cubs,98
+1958,CIN,Cincinnati Redlegs,106
+1958,CLE,Cleveland Indians,99
+1958,DET,Detroit Tigers,107
+1958,KCA,Kansas City Athletics,102
+1958,LAD,Los Angeles Dodgers,104
+1958,ML1,Milwaukee Braves,92
+1958,NYY,New York Yankees,96
+1958,PHI,Philadelphia Phillies,99
+1958,PIT,Pittsburgh Pirates,97
+1958,SFG,San Francisco Giants,98
+1958,STL,St. Louis Cardinals,104
+1958,WSH,Washington Senators,98
+1959,BAL,Baltimore Orioles,97
+1959,BOS,Boston Red Sox,104
+1959,CHW,Chicago White Sox,99
+1959,CHC,Chicago Cubs,99
+1959,CIN,Cincinnati Redlegs,104
+1959,CLE,Cleveland Indians,97
+1959,DET,Detroit Tigers,106
+1959,KCA,Kansas City Athletics,102
+1959,LAD,Los Angeles Dodgers,107
+1959,ML1,Milwaukee Braves,92
+1959,NYY,New York Yankees,96
+1959,PHI,Philadelphia Phillies,101
+1959,PIT,Pittsburgh Pirates,99
+1959,SFG,San Francisco Giants,98
+1959,STL,St. Louis Cardinals,106
+1959,WSH,Washington Senators,100
+1960,BAL,Baltimore Orioles,99
+1960,BOS,Boston Red Sox,103
+1960,CHW,Chicago White Sox,100
+1960,CHC,Chicago Cubs,99
+1960,CIN,Cincinnati Reds,102
+1960,CLE,Cleveland Indians,97
+1960,DET,Detroit Tigers,103
+1960,KCA,Kansas City Athletics,100
+1960,LAD,Los Angeles Dodgers,106
+1960,ML1,Milwaukee Braves,93
+1960,NYY,New York Yankees,94
+1960,PHI,Philadelphia Phillies,100
+1960,PIT,Pittsburgh Pirates,101
+1960,SFG,San Francisco Giants,95
+1960,STL,St. Louis Cardinals,108
+1960,WSH,Washington Senators,101
+1961,BAL,Baltimore Orioles,96
+1961,BOS,Boston Red Sox,102
+1961,CHW,Chicago White Sox,99
+1961,CHC,Chicago Cubs,101
+1961,CIN,Cincinnati Reds,102
+1961,CLE,Cleveland Indians,97
+1961,DET,Detroit Tigers,103
+1961,KCA,Kansas City Athletics,101
+1961,LAA,Los Angeles Angels,111
+1961,LAD,Los Angeles Dodgers,108
+1961,MIN,Minnesota Twins,106
+1961,ML1,Milwaukee Braves,94
+1961,NYY,New York Yankees,95
+1961,PHI,Philadelphia Phillies,98
+1961,PIT,Pittsburgh Pirates,101
+1961,SFG,San Francisco Giants,97
+1961,STL,St. Louis Cardinals,110
+1961,WSA,Washington Senators,95
+1962,BAL,Baltimore Orioles,94
+1962,BOS,Boston Red Sox,103
+1962,CHW,Chicago White Sox,100
+1962,CHC,Chicago Cubs,104
+1962,CIN,Cincinnati Reds,104
+1962,CLE,Cleveland Indians,97
+1962,DET,Detroit Tigers,103
+1962,HOU,Houston Colt .45's,93
+1962,KCA,Kansas City Athletics,104
+1962,LAA,Los Angeles Angels,97
+1962,LAD,Los Angeles Dodgers,93
+1962,MIN,Minnesota Twins,104
+1962,ML1,Milwaukee Braves,97
+1962,NYY,New York Yankees,97
+1962,NYM,New York Mets,100
+1962,PHI,Philadelphia Phillies,97
+1962,PIT,Pittsburgh Pirates,101
+1962,SFG,San Francisco Giants,99
+1962,STL,St. Louis Cardinals,111
+1962,WSA,Washington Senators,100
+1963,BAL,Baltimore Orioles,96
+1963,BOS,Boston Red Sox,103
+1963,CHW,Chicago White Sox,98
+1963,CHC,Chicago Cubs,106
+1963,CIN,Cincinnati Reds,103
+1963,CLE,Cleveland Indians,100
+1963,DET,Detroit Tigers,103
+1963,HOU,Houston Colt .45's,94
+1963,KCA,Kansas City Athletics,106
+1963,LAA,Los Angeles Angels,94
+1963,LAD,Los Angeles Dodgers,93
+1963,MIN,Minnesota Twins,102
+1963,ML1,Milwaukee Braves,99
+1963,NYY,New York Yankees,100
+1963,NYM,New York Mets,100
+1963,PHI,Philadelphia Phillies,99
+1963,PIT,Pittsburgh Pirates,101
+1963,SFG,San Francisco Giants,99
+1963,STL,St. Louis Cardinals,110
+1963,WSA,Washington Senators,100
+1964,BAL,Baltimore Orioles,100
+1964,BOS,Boston Red Sox,105
+1964,CHW,Chicago White Sox,97
+1964,CHC,Chicago Cubs,104
+1964,CIN,Cincinnati Reds,103
+1964,CLE,Cleveland Indians,99
+1964,DET,Detroit Tigers,102
+1964,HOU,Houston Colt .45's,95
+1964,KCA,Kansas City Athletics,104
+1964,LAA,Los Angeles Angels,90
+1964,LAD,Los Angeles Dodgers,93
+1964,MIN,Minnesota Twins,101
+1964,ML1,Milwaukee Braves,101
+1964,NYY,New York Yankees,101
+1964,NYM,New York Mets,97
+1964,PHI,Philadelphia Phillies,99
+1964,PIT,Pittsburgh Pirates,100
+1964,SFG,San Francisco Giants,102
+1964,STL,St. Louis Cardinals,109
+1964,WSA,Washington Senators,100
+1965,BAL,Baltimore Orioles,102
+1965,BOS,Boston Red Sox,106
+1965,CAL,California Angels,97
+1965,CHW,Chicago White Sox,93
+1965,CHC,Chicago Cubs,102
+1965,CIN,Cincinnati Reds,107
+1965,CLE,Cleveland Indians,101
+1965,DET,Detroit Tigers,102
+1965,HOU,Houston Astros,92
+1965,KCA,Kansas City Athletics,99
+1965,LAD,Los Angeles Dodgers,93
+1965,MIN,Minnesota Twins,105
+1965,ML1,Milwaukee Braves,101
+1965,NYY,New York Yankees,99
+1965,NYM,New York Mets,96
+1965,PHI,Philadelphia Phillies,98
+1965,PIT,Pittsburgh Pirates,101
+1965,SFG,San Francisco Giants,104
+1965,STL,St. Louis Cardinals,110
+1965,WSA,Washington Senators,98
+1969,ATL,Atlanta Braves,101
+1969,BAL,Baltimore Orioles,101
+1969,BOS,Boston Red Sox,107
+1969,CAL,California Angels,94
+1969,CHW,Chicago White Sox,106
+1969,CHC,Chicago Cubs,113
+1969,CIN,Cincinnati Reds,105
+1969,CLE,Cleveland Indians,103
+1969,DET,Detroit Tigers,105
+1969,HOU,Houston Astros,98
+1969,KCR,Kansas City Royals,100
+1969,LAD,Los Angeles Dodgers,93
+1969,MIN,Minnesota Twins,104
+1969,MON,Montreal Expos,100
+1969,NYY,New York Yankees,96
+1969,NYM,New York Mets,102
+1969,OAK,Oakland Athletics,95
+1969,PHI,Philadelphia Phillies,98
+1969,PIT,Pittsburgh Pirates,98
+1969,SDP,San Diego Padres,96
+1969,SE1,Seattle Pilots,97
+1969,SFG,San Francisco Giants,99
+1969,STL,St. Louis Cardinals,100
+1969,WSA,Washington Senators,94
+1970,ATL,Atlanta Braves,106
+1970,BAL,Baltimore Orioles,101
+1970,BOS,Boston Red Sox,108
+1970,CAL,California Angels,96
+1970,CHW,Chicago White Sox,101
+1970,CHC,Chicago Cubs,111
+1970,CIN,Cincinnati Reds,104
+1970,CLE,Cleveland Indians,104
+1970,DET,Detroit Tigers,101
+1970,HOU,Houston Astros,96
+1970,KCR,Kansas City Royals,99
+1970,LAD,Los Angeles Dodgers,95
+1970,MIN,Minnesota Twins,103
+1970,MIL,Milwaukee Brewers,100
+1970,MON,Montreal Expos,99
+1970,NYY,New York Yankees,95
+1970,NYM,New York Mets,100
+1970,OAK,Oakland Athletics,97
+1970,PHI,Philadelphia Phillies,98
+1970,PIT,Pittsburgh Pirates,97
+1970,SDP,San Diego Padres,96
+1970,SFG,San Francisco Giants,100
+1970,STL,St. Louis Cardinals,103
+1970,WSA,Washington Senators,95
+1971,ATL,Atlanta Braves,106
+1971,BAL,Baltimore Orioles,99
+1971,BOS,Boston Red Sox,108
+1971,CAL,California Angels,93
+1971,CHW,Chicago White Sox,104
+1971,CHC,Chicago Cubs,113
+1971,CIN,Cincinnati Reds,95
+1971,CLE,Cleveland Indians,109
+1971,DET,Detroit Tigers,105
+1971,HOU,Houston Astros,98
+1971,KCR,Kansas City Royals,99
+1971,LAD,Los Angeles Dodgers,94
+1971,MIN,Minnesota Twins,103
+1971,MIL,Milwaukee Brewers,98
+1971,MON,Montreal Expos,100
+1971,NYY,New York Yankees,94
+1971,NYM,New York Mets,98
+1971,OAK,Oakland Athletics,98
+1971,PHI,Philadelphia Phillies,100
+1971,PIT,Pittsburgh Pirates,102
+1971,SDP,San Diego Padres,93
+1971,SFG,San Francisco Giants,99
+1971,STL,St. Louis Cardinals,104
+1971,WSA,Washington Senators,94
+1972,ATL,Atlanta Braves,109
+1972,BAL,Baltimore Orioles,103
+1972,BOS,Boston Red Sox,106
+1972,CAL,California Angels,94
+1972,CHW,Chicago White Sox,103
+1972,CHC,Chicago Cubs,110
+1972,CIN,Cincinnati Reds,94
+1972,CLE,Cleveland Indians,104
+1972,DET,Detroit Tigers,103
+1972,HOU,Houston Astros,98
+1972,KCR,Kansas City Royals,99
+1972,LAD,Los Angeles Dodgers,98
+1972,MIN,Minnesota Twins,105
+1972,MIL,Milwaukee Brewers,97
+1972,MON,Montreal Expos,101
+1972,NYY,New York Yankees,97
+1972,NYM,New York Mets,97
+1972,OAK,Oakland Athletics,95
+1972,PHI,Philadelphia Phillies,102
+1972,PIT,Pittsburgh Pirates,99
+1972,SDP,San Diego Padres,92
+1972,SFG,San Francisco Giants,102
+1972,STL,St. Louis Cardinals,99
+1972,TEX,Texas Rangers,96
+1976,ATL,Atlanta Braves,106
+1976,BAL,Baltimore Orioles,94
+1976,BOS,Boston Red Sox,113
+1976,CAL,California Angels,93
+1976,CHW,Chicago White Sox,101
+1976,CHC,Chicago Cubs,108
+1976,CIN,Cincinnati Reds,102
+1976,CLE,Cleveland Indians,98
+1976,DET,Detroit Tigers,103
+1976,HOU,Houston Astros,91
+1976,KCR,Kansas City Royals,102
+1976,LAD,Los Angeles Dodgers,98
+1976,MIN,Minnesota Twins,103
+1976,MIL,Milwaukee Brewers,98
+1976,MON,Montreal Expos,105
+1976,NYY,New York Yankees,100
+1976,NYM,New York Mets,94
+1976,OAK,Oakland Athletics,95
+1976,PHI,Philadelphia Phillies,104
+1976,PIT,Pittsburgh Pirates,100
+1976,SDP,San Diego Padres,92
+1976,SFG,San Francisco Giants,103
+1976,STL,St. Louis Cardinals,101
+1976,TEX,Texas Rangers,102
+1977,ATL,Atlanta Braves,112
+1977,BAL,Baltimore Orioles,94
+1977,BOS,Boston Red Sox,113
+1977,CAL,California Angels,96
+1977,CHW,Chicago White Sox,100
+1977,CHC,Chicago Cubs,111
+1977,CIN,Cincinnati Reds,102
+1977,CLE,Cleveland Indians,96
+1977,DET,Detroit Tigers,105
+1977,HOU,Houston Astros,91
+1977,KCR,Kansas City Royals,102
+1977,LAD,Los Angeles Dodgers,100
+1977,MIN,Minnesota Twins,99
+1977,MIL,Milwaukee Brewers,100
+1977,MON,Montreal Expos,97
+1977,NYY,New York Yankees,99
+1977,NYM,New York Mets,95
+1977,OAK,Oakland Athletics,97
+1977,PHI,Philadelphia Phillies,105
+1977,PIT,Pittsburgh Pirates,102
+1977,SDP,San Diego Padres,90
+1977,SEA,Seattle Mariners,99
+1977,SFG,San Francisco Giants,99
+1977,STL,St. Louis Cardinals,99
+1977,TEX,Texas Rangers,101
+1977,TOR,Toronto Blue Jays,101
+1978,ATL,Atlanta Braves,112
+1978,BAL,Baltimore Orioles,94
+1978,BOS,Boston Red Sox,112
+1978,CAL,California Angels,96
+1978,CHW,Chicago White Sox,101
+1978,CHC,Chicago Cubs,112
+1978,CIN,Cincinnati Reds,100
+1978,CLE,Cleveland Indians,99
+1978,DET,Detroit Tigers,103
+1978,HOU,Houston Astros,92
+1978,KCR,Kansas City Royals,103
+1978,LAD,Los Angeles Dodgers,100
+1978,MIN,Minnesota Twins,102
+1978,MIL,Milwaukee Brewers,100
+1978,MON,Montreal Expos,99
+1978,NYY,New York Yankees,97
+1978,NYM,New York Mets,96
+1978,OAK,Oakland Athletics,94
+1978,PHI,Philadelphia Phillies,101
+1978,PIT,Pittsburgh Pirates,105
+1978,SDP,San Diego Padres,91
+1978,SEA,Seattle Mariners,100
+1978,SFG,San Francisco Giants,96
+1978,STL,St. Louis Cardinals,99
+1978,TEX,Texas Rangers,100
+1978,TOR,Toronto Blue Jays,101
+1979,ATL,Atlanta Braves,107
+1979,BAL,Baltimore Orioles,97
+1979,BOS,Boston Red Sox,106
+1979,CAL,California Angels,96
+1979,CHW,Chicago White Sox,100
+1979,CHC,Chicago Cubs,110
+1979,CIN,Cincinnati Reds,101
+1979,CLE,Cleveland Indians,101
+1979,DET,Detroit Tigers,103
+1979,HOU,Houston Astros,94
+1979,KCR,Kansas City Royals,102
+1979,LAD,Los Angeles Dodgers,99
+1979,MIN,Minnesota Twins,104
+1979,MIL,Milwaukee Brewers,100
+1979,MON,Montreal Expos,99
+1979,NYY,New York Yankees,98
+1979,NYM,New York Mets,96
+1979,OAK,Oakland Athletics,94
+1979,PHI,Philadelphia Phillies,103
+1979,PIT,Pittsburgh Pirates,105
+1979,SDP,San Diego Padres,93
+1979,SEA,Seattle Mariners,102
+1979,SFG,San Francisco Giants,93
+1979,STL,St. Louis Cardinals,102
+1979,TEX,Texas Rangers,99
+1979,TOR,Toronto Blue Jays,100
+1980,ATL,Atlanta Braves,103
+1980,BAL,Baltimore Orioles,99
+1980,BOS,Boston Red Sox,106
+1980,CAL,California Angels,97
+1980,CHW,Chicago White Sox,100
+1980,CHC,Chicago Cubs,107
+1980,CIN,Cincinnati Reds,101
+1980,CLE,Cleveland Indians,101
+1980,DET,Detroit Tigers,102
+1980,HOU,Houston Astros,92
+1980,KCR,Kansas City Royals,100
+1980,LAD,Los Angeles Dodgers,99
+1980,MIN,Minnesota Twins,108
+1980,MIL,Milwaukee Brewers,97
+1980,MON,Montreal Expos,100
+1980,NYY,New York Yankees,98
+1980,NYM,New York Mets,97
+1980,OAK,Oakland Athletics,93
+1980,PHI,Philadelphia Phillies,105
+1980,PIT,Pittsburgh Pirates,103
+1980,SDP,San Diego Padres,94
+1980,SEA,Seattle Mariners,101
+1980,SFG,San Francisco Giants,97
+1980,STL,St. Louis Cardinals,104
+1980,TEX,Texas Rangers,97
+1980,TOR,Toronto Blue Jays,105
+1981,ATL,Atlanta Braves,102
+1981,BAL,Baltimore Orioles,100
+1981,BOS,Boston Red Sox,107
+1981,CAL,California Angels,100
+1981,CHW,Chicago White Sox,98
+1981,CHC,Chicago Cubs,104
+1981,CIN,Cincinnati Reds,102
+1981,CLE,Cleveland Indians,100
+1981,DET,Detroit Tigers,104
+1981,HOU,Houston Astros,95
+1981,KCR,Kansas City Royals,99
+1981,LAD,Los Angeles Dodgers,97
+1981,MIN,Minnesota Twins,107
+1981,MIL,Milwaukee Brewers,95
+1981,MON,Montreal Expos,101
+1981,NYY,New York Yankees,98
+1981,NYM,New York Mets,98
+1981,OAK,Oakland Athletics,95
+1981,PHI,Philadelphia Phillies,104
+1981,PIT,Pittsburgh Pirates,104
+1981,SDP,San Diego Padres,93
+1981,SEA,Seattle Mariners,105
+1981,SFG,San Francisco Giants,98
+1981,STL,St. Louis Cardinals,103
+1981,TEX,Texas Rangers,94
+1981,TOR,Toronto Blue Jays,106
+1982,ATL,Atlanta Braves,104
+1982,BAL,Baltimore Orioles,100
+1982,BOS,Boston Red Sox,107
+1982,CAL,California Angels,100
+1982,CHW,Chicago White Sox,100
+1982,CHC,Chicago Cubs,102
+1982,CIN,Cincinnati Reds,102
+1982,CLE,Cleveland Indians,101
+1982,DET,Detroit Tigers,100
+1982,HOU,Houston Astros,92
+1982,KCR,Kansas City Royals,100
+1982,LAD,Los Angeles Dodgers,98
+1982,MIN,Minnesota Twins,103
+1982,MIL,Milwaukee Brewers,94
+1982,MON,Montreal Expos,102
+1982,NYY,New York Yankees,98
+1982,NYM,New York Mets,99
+1982,OAK,Oakland Athletics,94
+1982,PHI,Philadelphia Phillies,103
+1982,PIT,Pittsburgh Pirates,104
+1982,SDP,San Diego Padres,96
+1982,SEA,Seattle Mariners,103
+1982,SFG,San Francisco Giants,99
+1982,STL,St. Louis Cardinals,101
+1982,TEX,Texas Rangers,95
+1982,TOR,Toronto Blue Jays,110
+1986,ATL,Atlanta Braves,105
+1986,BAL,Baltimore Orioles,98
+1986,BOS,Boston Red Sox,101
+1986,CAL,California Angels,99
+1986,CHW,Chicago White Sox,104
+1986,CHC,Chicago Cubs,107
+1986,CIN,Cincinnati Reds,104
+1986,CLE,Cleveland Indians,98
+1986,DET,Detroit Tigers,100
+1986,HOU,Houston Astros,97
+1986,KCR,Kansas City Royals,102
+1986,LAD,Los Angeles Dodgers,93
+1986,MIN,Minnesota Twins,102
+1986,MIL,Milwaukee Brewers,103
+1986,MON,Montreal Expos,100
+1986,NYY,New York Yankees,99
+1986,NYM,New York Mets,98
+1986,OAK,Oakland Athletics,92
+1986,PHI,Philadelphia Phillies,104
+1986,PIT,Pittsburgh Pirates,102
+1986,SDP,San Diego Padres,98
+1986,SEA,Seattle Mariners,100
+1986,SFG,San Francisco Giants,95
+1986,STL,St. Louis Cardinals,100
+1986,TEX,Texas Rangers,102
+1986,TOR,Toronto Blue Jays,103
+1987,ATL,Atlanta Braves,104
+1987,BAL,Baltimore Orioles,97
+1987,BOS,Boston Red Sox,103
+1987,CAL,California Angels,97
+1987,CHW,Chicago White Sox,103
+1987,CHC,Chicago Cubs,103
+1987,CIN,Cincinnati Reds,104
+1987,CLE,Cleveland Indians,100
+1987,DET,Detroit Tigers,96
+1987,HOU,Houston Astros,96
+1987,KCR,Kansas City Royals,102
+1987,LAD,Los Angeles Dodgers,98
+1987,MIN,Minnesota Twins,103
+1987,MIL,Milwaukee Brewers,103
+1987,MON,Montreal Expos,103
+1987,NYY,New York Yankees,99
+1987,NYM,New York Mets,95
+1987,OAK,Oakland Athletics,93
+1987,PHI,Philadelphia Phillies,103
+1987,PIT,Pittsburgh Pirates,100
+1987,SDP,San Diego Padres,96
+1987,SEA,Seattle Mariners,105
+1987,SFG,San Francisco Giants,96
+1987,STL,St. Louis Cardinals,102
+1987,TEX,Texas Rangers,100
+1987,TOR,Toronto Blue Jays,102
+1988,ATL,Atlanta Braves,104
+1988,BAL,Baltimore Orioles,97
+1988,BOS,Boston Red Sox,105
+1988,CAL,California Angels,97
+1988,CHW,Chicago White Sox,100
+1988,CHC,Chicago Cubs,105
+1988,CIN,Cincinnati Reds,104
+1988,CLE,Cleveland Indians,102
+1988,DET,Detroit Tigers,97
+1988,HOU,Houston Astros,96
+1988,KCR,Kansas City Royals,101
+1988,LAD,Los Angeles Dodgers,98
+1988,MIN,Minnesota Twins,103
+1988,MIL,Milwaukee Brewers,101
+1988,MON,Montreal Expos,104
+1988,NYY,New York Yankees,99
+1988,NYM,New York Mets,95
+1988,OAK,Oakland Athletics,97
+1988,PHI,Philadelphia Phillies,101
+1988,PIT,Pittsburgh Pirates,98
+1988,SDP,San Diego Padres,99
+1988,SEA,Seattle Mariners,104
+1988,SFG,San Francisco Giants,96
+1988,STL,St. Louis Cardinals,101
+1988,TEX,Texas Rangers,102
+1988,TOR,Toronto Blue Jays,100
+1989,ATL,Atlanta Braves,102
+1989,BAL,Baltimore Orioles,96
+1989,BOS,Boston Red Sox,107
+1989,CAL,California Angels,98
+1989,CHW,Chicago White Sox,97
+1989,CHC,Chicago Cubs,108
+1989,CIN,Cincinnati Reds,104
+1989,CLE,Cleveland Indians,101
+1989,DET,Detroit Tigers,98
+1989,HOU,Houston Astros,97
+1989,KCR,Kansas City Royals,100
+1989,LAD,Los Angeles Dodgers,99
+1989,MIN,Minnesota Twins,107
+1989,MIL,Milwaukee Brewers,99
+1989,MON,Montreal Expos,102
+1989,NYY,New York Yankees,99
+1989,NYM,New York Mets,95
+1989,OAK,Oakland Athletics,97
+1989,PHI,Philadelphia Phillies,99
+1989,PIT,Pittsburgh Pirates,96
+1989,SDP,San Diego Padres,101
+1989,SEA,Seattle Mariners,103
+1989,SFG,San Francisco Giants,97
+1989,STL,St. Louis Cardinals,103
+1989,TEX,Texas Rangers,102
+1989,TOR,Toronto Blue Jays,94
+1990,ATL,Atlanta Braves,105
+1990,BAL,Baltimore Orioles,97
+1990,BOS,Boston Red Sox,105
+1990,CAL,California Angels,97
+1990,CHW,Chicago White Sox,98
+1990,CHC,Chicago Cubs,108
+1990,CIN,Cincinnati Reds,105
+1990,CLE,Cleveland Indians,100
+1990,DET,Detroit Tigers,101
+1990,HOU,Houston Astros,97
+1990,KCR,Kansas City Royals,98
+1990,LAD,Los Angeles Dodgers,98
+1990,MIN,Minnesota Twins,107
+1990,MIL,Milwaukee Brewers,99
+1990,MON,Montreal Expos,96
+1990,NYY,New York Yankees,100
+1990,NYM,New York Mets,100
+1990,OAK,Oakland Athletics,96
+1990,PHI,Philadelphia Phillies,99
+1990,PIT,Pittsburgh Pirates,96
+1990,SDP,San Diego Padres,101
+1990,SEA,Seattle Mariners,101
+1990,SFG,San Francisco Giants,96
+1990,STL,St. Louis Cardinals,100
+1990,TEX,Texas Rangers,100
+1990,TOR,Toronto Blue Jays,106
+1991,ATL,Atlanta Braves,106
+1991,BAL,Baltimore Orioles,96
+1991,BOS,Boston Red Sox,105
+1991,CAL,California Angels,99
+1991,CHW,Chicago White Sox,98
+1991,CHC,Chicago Cubs,104
+1991,CIN,Cincinnati Reds,104
+1991,CLE,Cleveland Indians,101
+1991,DET,Detroit Tigers,102
+1991,HOU,Houston Astros,93
+1991,KCR,Kansas City Royals,100
+1991,LAD,Los Angeles Dodgers,98
+1991,MIN,Minnesota Twins,105
+1991,MIL,Milwaukee Brewers,98
+1991,MON,Montreal Expos,99
+1991,NYY,New York Yankees,100
+1991,NYM,New York Mets,99
+1991,OAK,Oakland Athletics,94
+1991,PHI,Philadelphia Phillies,99
+1991,PIT,Pittsburgh Pirates,99
+1991,SDP,San Diego Padres,103
+1991,SEA,Seattle Mariners,100
+1991,SFG,San Francisco Giants,96
+1991,STL,St. Louis Cardinals,100
+1991,TEX,Texas Rangers,98
+1991,TOR,Toronto Blue Jays,104
+1992,ATL,Atlanta Braves,107
+1992,BAL,Baltimore Orioles,102
+1992,BOS,Boston Red Sox,106
+1992,CAL,California Angels,100
+1992,CHW,Chicago White Sox,99
+1992,CHC,Chicago Cubs,102
+1992,CIN,Cincinnati Reds,103
+1992,CLE,Cleveland Indians,99
+1992,DET,Detroit Tigers,101
+1992,HOU,Houston Astros,95
+1992,KCR,Kansas City Royals,102
+1992,LAD,Los Angeles Dodgers,99
+1992,MIN,Minnesota Twins,103
+1992,MIL,Milwaukee Brewers,99
+1992,MON,Montreal Expos,99
+1992,NYY,New York Yankees,100
+1992,NYM,New York Mets,99
+1992,OAK,Oakland Athletics,94
+1992,PHI,Philadelphia Phillies,100
+1992,PIT,Pittsburgh Pirates,99
+1992,SDP,San Diego Padres,101
+1992,SEA,Seattle Mariners,100
+1992,SFG,San Francisco Giants,94
+1992,STL,St. Louis Cardinals,97
+1992,TEX,Texas Rangers,97
+1992,TOR,Toronto Blue Jays,105
+1993,ATL,Atlanta Braves,101
+1993,BAL,Baltimore Orioles,104
+1993,BOS,Boston Red Sox,106
+1993,CAL,California Angels,103
+1993,CHW,Chicago White Sox,98
+1993,CHC,Chicago Cubs,98
+1993,CIN,Cincinnati Reds,101
+1993,CLE,Cleveland Indians,100
+1993,COL,Colorado Rockies,117
+1993,DET,Detroit Tigers,99
+1993,FLA,Florida Marlins,104
+1993,HOU,Houston Astros,96
+1993,KCR,Kansas City Royals,106
+1993,LAD,Los Angeles Dodgers,95
+1993,MIN,Minnesota Twins,100
+1993,MIL,Milwaukee Brewers,99
+1993,MON,Montreal Expos,105
+1993,NYY,New York Yankees,97
+1993,NYM,New York Mets,99
+1993,OAK,Oakland Athletics,94
+1993,PHI,Philadelphia Phillies,99
+1993,PIT,Pittsburgh Pirates,99
+1993,SDP,San Diego Padres,102
+1993,SEA,Seattle Mariners,101
+1993,SFG,San Francisco Giants,97
+1993,STL,St. Louis Cardinals,98
+1993,TEX,Texas Rangers,96
+1993,TOR,Toronto Blue Jays,101
+1994,ATL,Atlanta Braves,102
+1994,BAL,Baltimore Orioles,105
+1994,BOS,Boston Red Sox,105
+1994,CAL,California Angels,101
+1994,CHW,Chicago White Sox,99
+1994,CHC,Chicago Cubs,99
+1994,CIN,Cincinnati Reds,99
+1994,CLE,Cleveland Indians,99
+1994,COL,Colorado Rockies,117
+1994,DET,Detroit Tigers,101
+1994,FLA,Florida Marlins,102
+1994,HOU,Houston Astros,95
+1994,KCR,Kansas City Royals,104
+1994,LAD,Los Angeles Dodgers,94
+1994,MIN,Minnesota Twins,100
+1994,MIL,Milwaukee Brewers,104
+1994,MON,Montreal Expos,101
+1994,NYY,New York Yankees,97
+1994,NYM,New York Mets,99
+1994,OAK,Oakland Athletics,91
+1994,PHI,Philadelphia Phillies,102
+1994,PIT,Pittsburgh Pirates,101
+1994,SDP,San Diego Padres,97
+1994,SEA,Seattle Mariners,102
+1994,SFG,San Francisco Giants,94
+1994,STL,St. Louis Cardinals,98
+1994,TEX,Texas Rangers,100
+1994,TOR,Toronto Blue Jays,100
+1995,ATL,Atlanta Braves,103
+1995,BAL,Baltimore Orioles,102
+1995,BOS,Boston Red Sox,103
+1995,CAL,California Angels,99
+1995,CHW,Chicago White Sox,96
+1995,CHC,Chicago Cubs,98
+1995,CIN,Cincinnati Reds,100
+1995,CLE,Cleveland Indians,101
+1995,COL,Colorado Rockies,129
+1995,DET,Detroit Tigers,100
+1995,FLA,Florida Marlins,101
+1995,HOU,Houston Astros,93
+1995,KCR,Kansas City Royals,101
+1995,LAD,Los Angeles Dodgers,91
+1995,MIN,Minnesota Twins,101
+1995,MIL,Milwaukee Brewers,105
+1995,MON,Montreal Expos,104
+1995,NYY,New York Yankees,99
+1995,NYM,New York Mets,96
+1995,OAK,Oakland Athletics,91
+1995,PHI,Philadelphia Phillies,100
+1995,PIT,Pittsburgh Pirates,102
+1995,SDP,San Diego Padres,97
+1995,SEA,Seattle Mariners,101
+1995,SFG,San Francisco Giants,96
+1995,STL,St. Louis Cardinals,99
+1995,TEX,Texas Rangers,103
+1995,TOR,Toronto Blue Jays,99
+1996,ATL,Atlanta Braves,106
+1996,BAL,Baltimore Orioles,100
+1996,BOS,Boston Red Sox,101
+1996,CAL,California Angels,98
+1996,CHW,Chicago White Sox,95
+1996,CHC,Chicago Cubs,103
+1996,CIN,Cincinnati Reds,101
+1996,CLE,Cleveland Indians,99
+1996,COL,Colorado Rockies,123
+1996,DET,Detroit Tigers,100
+1996,FLA,Florida Marlins,97
+1996,HOU,Houston Astros,92
+1996,KCR,Kansas City Royals,99
+1996,LAD,Los Angeles Dodgers,93
+1996,MIN,Minnesota Twins,101
+1996,MIL,Milwaukee Brewers,104
+1996,MON,Montreal Expos,102
+1996,NYY,New York Yankees,101
+1996,NYM,New York Mets,95
+1996,OAK,Oakland Athletics,101
+1996,PHI,Philadelphia Phillies,100
+1996,PIT,Pittsburgh Pirates,104
+1996,SDP,San Diego Padres,95
+1996,SEA,Seattle Mariners,100
+1996,SFG,San Francisco Giants,95
+1996,STL,St. Louis Cardinals,100
+1996,TEX,Texas Rangers,105
+1996,TOR,Toronto Blue Jays,99
+1997,ANA,Anaheim Angels,102
+1997,ATL,Atlanta Braves,102
+1997,BAL,Baltimore Orioles,97
+1997,BOS,Boston Red Sox,102
+1997,CHW,Chicago White Sox,96
+1997,CHC,Chicago Cubs,102
+1997,CIN,Cincinnati Reds,102
+1997,CLE,Cleveland Indians,103
+1997,COL,Colorado Rockies,122
+1997,DET,Detroit Tigers,99
+1997,FLA,Florida Marlins,95
+1997,HOU,Houston Astros,96
+1997,KCR,Kansas City Royals,101
+1997,LAD,Los Angeles Dodgers,93
+1997,MIN,Minnesota Twins,101
+1997,MIL,Milwaukee Brewers,101
+1997,MON,Montreal Expos,99
+1997,NYY,New York Yankees,100
+1997,NYM,New York Mets,97
+1997,OAK,Oakland Athletics,96
+1997,PHI,Philadelphia Phillies,100
+1997,PIT,Pittsburgh Pirates,103
+1997,SDP,San Diego Padres,93
+1997,SEA,Seattle Mariners,98
+1997,SFG,San Francisco Giants,98
+1997,STL,St. Louis Cardinals,99
+1997,TEX,Texas Rangers,105
+1997,TOR,Toronto Blue Jays,99
+2001,ANA,Anaheim Angels,101
+2001,ARI,Arizona Diamondbacks,108
+2001,ATL,Atlanta Braves,103
+2001,BAL,Baltimore Orioles,95
+2001,BOS,Boston Red Sox,102
+2001,CHW,Chicago White Sox,104
+2001,CHC,Chicago Cubs,95
+2001,CIN,Cincinnati Reds,105
+2001,CLE,Cleveland Indians,100
+2001,COL,Colorado Rockies,122
+2001,FLA,Florida Marlins,97
+2001,HOU,Houston Astros,107
+2001,KCR,Kansas City Royals,107
+2001,LAD,Los Angeles Dodgers,92
+2001,MIL,Milwaukee Brewers,98
+2001,MIN,Minnesota Twins,102
+2001,MON,Montreal Expos,101
+2001,NYY,New York Yankees,102
+2001,NYM,New York Mets,96
+2001,OAK,Oakland Athletics,99
+2001,PHI,Philadelphia Phillies,98
+2001,PIT,Pittsburgh Pirates,103
+2001,SDP,San Diego Padres,91
+2001,SEA,Seattle Mariners,94
+2001,SFG,San Francisco Giants,93
+2001,STL,St. Louis Cardinals,100
+2001,TBR,Tampa Bay Devil Rays,98
+2001,TEX,Texas Rangers,104
+2001,TOR,Toronto Blue Jays,102
+2002,ANA,Anaheim Angels,100
+2002,ARI,Arizona Diamondbacks,111
+2002,ATL,Atlanta Braves,102
+2002,BAL,Baltimore Orioles,95
+2002,BOS,Boston Red Sox,103
+2002,CHW,Chicago White Sox,102
+2002,CHC,Chicago Cubs,98
+2002,CIN,Cincinnati Reds,104
+2002,CLE,Cleveland Indians,97
+2002,COL,Colorado Rockies,116
+2002,DET,Detroit Tigers,92
+2002,FLA,Florida Marlins,97
+2002,HOU,Houston Astros,106
+2002,KCR,Kansas City Royals,110
+2002,LAD,Los Angeles Dodgers,92
+2002,MIL,Milwaukee Brewers,98
+2002,MIN,Minnesota Twins,100
+2002,MON,Montreal Expos,103
+2002,NYY,New York Yankees,100
+2002,NYM,New York Mets,97
+2002,OAK,Oakland Athletics,98
+2002,PHI,Philadelphia Phillies,94
+2002,PIT,Pittsburgh Pirates,102
+2002,SDP,San Diego Padres,90
+2002,SEA,Seattle Mariners,97
+2002,SFG,San Francisco Giants,95
+2002,STL,St. Louis Cardinals,98
+2002,TBR,Tampa Bay Devil Rays,97
+2002,TEX,Texas Rangers,106
+2002,TOR,Toronto Blue Jays,104
+2003,ANA,Anaheim Angels,98
+2003,ARI,Arizona Diamondbacks,108
+2003,ATL,Atlanta Braves,101
+2003,BAL,Baltimore Orioles,99
+2003,BOS,Boston Red Sox,105
+2003,CHW,Chicago White Sox,102
+2003,CHC,Chicago Cubs,101
+2003,CIN,Cincinnati Reds,95
+2003,CLE,Cleveland Indians,96
+2003,COL,Colorado Rockies,115
+2003,DET,Detroit Tigers,93
+2003,FLA,Florida Marlins,98
+2003,HOU,Houston Astros,103
+2003,KCR,Kansas City Royals,107
+2003,LAD,Los Angeles Dodgers,94
+2003,MIL,Milwaukee Brewers,98
+2003,MIN,Minnesota Twins,101
+2003,MON,Montreal Expos,105
+2003,NYY,New York Yankees,98
+2003,NYM,New York Mets,97
+2003,OAK,Oakland Athletics,99
+2003,PHI,Philadelphia Phillies,93
+2003,PIT,Pittsburgh Pirates,102
+2003,SDP,San Diego Padres,91
+2003,SEA,Seattle Mariners,95
+2003,SFG,San Francisco Giants,99
+2003,STL,St. Louis Cardinals,97
+2003,TBR,Tampa Bay Devil Rays,95
+2003,TEX,Texas Rangers,111
+2003,TOR,Toronto Blue Jays,104
+2004,ANA,Anaheim Angels,97
+2004,ARI,Arizona Diamondbacks,105
+2004,ATL,Atlanta Braves,101
+2004,BAL,Baltimore Orioles,98
+2004,BOS,Boston Red Sox,106
+2004,CHW,Chicago White Sox,102
+2004,CHC,Chicago Cubs,103
+2004,CIN,Cincinnati Reds,98
+2004,CLE,Cleveland Indians,94
+2004,COL,Colorado Rockies,113
+2004,DET,Detroit Tigers,95
+2004,FLA,Florida Marlins,95
+2004,HOU,Houston Astros,102
+2004,KCR,Kansas City Royals,102
+2004,LAD,Los Angeles Dodgers,95
+2004,MIL,Milwaukee Brewers,100
+2004,MIN,Minnesota Twins,103
+2004,MON,Montreal Expos,105
+2004,NYY,New York Yankees,98
+2004,NYM,New York Mets,99
+2004,OAK,Oakland Athletics,99
+2004,PHI,Philadelphia Phillies,105
+2004,PIT,Pittsburgh Pirates,99
+2004,SDP,San Diego Padres,90
+2004,SEA,Seattle Mariners,97
+2004,SFG,San Francisco Giants,101
+2004,STL,St. Louis Cardinals,100
+2004,TBR,Tampa Bay Devil Rays,96
+2004,TEX,Texas Rangers,108
+2004,TOR,Toronto Blue Jays,104
+2005,ARI,Arizona Diamondbacks,103
+2005,ATL,Atlanta Braves,101
+2005,BAL,Baltimore Orioles,99
+2005,BOS,Boston Red Sox,104
+2005,CHW,Chicago White Sox,103
+2005,CHC,Chicago Cubs,104
+2005,CIN,Cincinnati Reds,100
+2005,CLE,Cleveland Indians,96
+2005,COL,Colorado Rockies,112
+2005,DET,Detroit Tigers,98
+2005,FLA,Florida Marlins,94
+2005,HOU,Houston Astros,101
+2005,KCR,Kansas City Royals,99
+2005,LAA,Los Angeles Angels of Anaheim,98
+2005,LAD,Los Angeles Dodgers,98
+2005,MIL,Milwaukee Brewers,101
+2005,MIN,Minnesota Twins,102
+2005,NYY,New York Yankees,98
+2005,NYM,New York Mets,98
+2005,OAK,Oakland Athletics,101
+2005,PHI,Philadelphia Phillies,105
+2005,PIT,Pittsburgh Pirates,99
+2005,SDP,San Diego Padres,92
+2005,SEA,Seattle Mariners,95
+2005,SFG,San Francisco Giants,101
+2005,STL,St. Louis Cardinals,101
+2005,TBR,Tampa Bay Devil Rays,99
+2005,TEX,Texas Rangers,106
+2005,TOR,Toronto Blue Jays,102
+2005,WSN,Washington Nationals,95
+2006,ARI,Arizona Diamondbacks,105
+2006,ATL,Atlanta Braves,100
+2006,BAL,Baltimore Orioles,99
+2006,BOS,Boston Red Sox,105
+2006,CHW,Chicago White Sox,104
+2006,CHC,Chicago Cubs,103
+2006,CIN,Cincinnati Reds,104
+2006,CLE,Cleveland Indians,99
+2006,COL,Colorado Rockies,109
+2006,DET,Detroit Tigers,100
+2006,FLA,Florida Marlins,95
+2006,HOU,Houston Astros,100
+2006,KCR,Kansas City Royals,101
+2006,LAA,Los Angeles Angels of Anaheim,100
+2006,LAD,Los Angeles Dodgers,101
+2006,MIL,Milwaukee Brewers,101
+2006,MIN,Minnesota Twins,98
+2006,NYY,New York Yankees,101
+2006,NYM,New York Mets,98
+2006,OAK,Oakland Athletics,97
+2006,PHI,Philadelphia Phillies,105
+2006,PIT,Pittsburgh Pirates,98
+2006,SDP,San Diego Padres,91
+2006,SEA,Seattle Mariners,97
+2006,SFG,San Francisco Giants,100
+2006,STL,St. Louis Cardinals,99
+2006,TBR,Tampa Bay Devil Rays,99
+2006,TEX,Texas Rangers,101
+2006,TOR,Toronto Blue Jays,100
+2006,WSN,Washington Nationals,94
+2007,ARI,Arizona Diamondbacks,107
+2007,ATL,Atlanta Braves,98
+2007,BAL,Baltimore Orioles,101
+2007,BOS,Boston Red Sox,106
+2007,CHW,Chicago White Sox,104
+2007,CHC,Chicago Cubs,105
+2007,CIN,Cincinnati Reds,104
+2007,CLE,Cleveland Indians,101
+2007,COL,Colorado Rockies,107
+2007,DET,Detroit Tigers,102
+2007,FLA,Florida Marlins,97
+2007,HOU,Houston Astros,100
+2007,KCR,Kansas City Royals,100
+2007,LAA,Los Angeles Angels of Anaheim,101
+2007,LAD,Los Angeles Dodgers,101
+2007,MIL,Milwaukee Brewers,100
+2007,MIN,Minnesota Twins,95
+2007,NYY,New York Yankees,101
+2007,NYM,New York Mets,98
+2007,OAK,Oakland Athletics,94
+2007,PHI,Philadelphia Phillies,104
+2007,PIT,Pittsburgh Pirates,97
+2007,SDP,San Diego Padres,90
+2007,SEA,Seattle Mariners,96
+2007,SFG,San Francisco Giants,101
+2007,STL,St. Louis Cardinals,99
+2007,TBR,Tampa Bay Devil Rays,98
+2007,TEX,Texas Rangers,101
+2007,TOR,Toronto Blue Jays,100
+2007,WSN,Washington Nationals,94
+2008,ARI,Arizona Diamondbacks,108
+2008,ATL,Atlanta Braves,98
+2008,BAL,Baltimore Orioles,101
+2008,BOS,Boston Red Sox,108
+2008,CHW,Chicago White Sox,105
+2008,CHC,Chicago Cubs,108
+2008,CIN,Cincinnati Reds,102
+2008,CLE,Cleveland Indians,98
+2008,COL,Colorado Rockies,109
+2008,DET,Detroit Tigers,103
+2008,FLA,Florida Marlins,101
+2008,HOU,Houston Astros,98
+2008,KCR,Kansas City Royals,98
+2008,LAA,Los Angeles Angels of Anaheim,103
+2008,LAD,Los Angeles Dodgers,98
+2008,MIL,Milwaukee Brewers,98
+2008,MIN,Minnesota Twins,96
+2008,NYY,New York Yankees,103
+2008,NYM,New York Mets,99
+2008,OAK,Oakland Athletics,95
+2008,PHI,Philadelphia Phillies,103
+2008,PIT,Pittsburgh Pirates,96
+2008,SDP,San Diego Padres,88
+2008,SEA,Seattle Mariners,97
+2008,SFG,San Francisco Giants,102
+2008,STL,St. Louis Cardinals,99
+2008,TBR,Tampa Bay Rays,101
+2008,TEX,Texas Rangers,102
+2008,TOR,Toronto Blue Jays,98
+2008,WSN,Washington Nationals,99
+2009,ARI,Arizona Diamondbacks,105
+2009,ATL,Atlanta Braves,99
+2009,BAL,Baltimore Orioles,101
+2009,BOS,Boston Red Sox,106
+2009,CHW,Chicago White Sox,105
+2009,CHC,Chicago Cubs,107
+2009,CIN,Cincinnati Reds,100
+2009,CLE,Cleveland Indians,95
+2009,COL,Colorado Rockies,112
+2009,DET,Detroit Tigers,101
+2009,FLA,Florida Marlins,102
+2009,HOU,Houston Astros,98
+2009,KCR,Kansas City Royals,97
+2009,LAA,Los Angeles Angels of Anaheim,99
+2009,LAD,Los Angeles Dodgers,96
+2009,MIL,Milwaukee Brewers,98
+2009,MIN,Minnesota Twins,99
+2009,NYY,New York Yankees,105
+2009,NYM,New York Mets,97
+2009,OAK,Oakland Athletics,99
+2009,PHI,Philadelphia Phillies,101
+2009,PIT,Pittsburgh Pirates,98
+2009,SDP,San Diego Padres,90
+2009,SEA,Seattle Mariners,94
+2009,SFG,San Francisco Giants,102
+2009,STL,St. Louis Cardinals,98
+2009,TBR,Tampa Bay Rays,98
+2009,TEX,Texas Rangers,104
+2009,TOR,Toronto Blue Jays,100
+2009,WSN,Washington Nationals,99
+2010,ARI,Arizona Diamondbacks,104
+2010,ATL,Atlanta Braves,98
+2010,BAL,Baltimore Orioles,101
+2010,BOS,Boston Red Sox,106
+2010,CHW,Chicago White Sox,105
+2010,CHC,Chicago Cubs,108
+2010,CIN,Cincinnati Reds,99
+2010,CLE,Cleveland Indians,93
+2010,COL,Colorado Rockies,115
+2010,DET,Detroit Tigers,101
+2010,FLA,Florida Marlins,105
+2010,HOU,Houston Astros,95
+2010,KCR,Kansas City Royals,99
+2010,LAA,Los Angeles Angels of Anaheim,98
+2010,LAD,Los Angeles Dodgers,95
+2010,MIL,Milwaukee Brewers,98
+2010,MIN,Minnesota Twins,101
+2010,NYY,New York Yankees,105
+2010,NYM,New York Mets,97
+2010,OAK,Oakland Athletics,100
+2010,PHI,Philadelphia Phillies,101
+2010,PIT,Pittsburgh Pirates,99
+2010,SDP,San Diego Padres,91
+2010,SEA,Seattle Mariners,93
+2010,SFG,San Francisco Giants,101
+2010,STL,St. Louis Cardinals,97
+2010,TBR,Tampa Bay Rays,96
+2010,TEX,Texas Rangers,105
+2010,TOR,Toronto Blue Jays,100
+2010,WSN,Washington Nationals,99
+2011,ARI,Arizona Diamondbacks,107
+2011,ATL,Atlanta Braves,98
+2011,BAL,Baltimore Orioles,96
+2011,BOS,Boston Red Sox,106
+2011,CHW,Chicago White Sox,99
+2011,CHC,Chicago Cubs,96
+2011,CIN,Cincinnati Reds,107
+2011,CLE,Cleveland Indians,96
+2011,COL,Colorado Rockies,116
+2011,DET,Detroit Tigers,103
+2011,FLA,Florida Marlins,99
+2011,HOU,Houston Astros,102
+2011,KCR,Kansas City Royals,101
+2011,LAA,Los Angeles Angels of Anaheim,93
+2011,LAD,Los Angeles Dodgers,98
+2011,MIL,Milwaukee Brewers,103
+2011,MIN,Minnesota Twins,95
+2011,NYY,New York Yankees,108
+2011,NYM,New York Mets,98
+2011,OAK,Oakland Athletics,97
+2011,PHI,Philadelphia Phillies,105
+2011,PIT,Pittsburgh Pirates,96
+2011,SDP,San Diego Padres,92
+2011,SEA,Seattle Mariners,94
+2011,SFG,San Francisco Giants,89
+2011,STL,St. Louis Cardinals,95
+2011,TBR,Tampa Bay Rays,92
+2011,TEX,Texas Rangers,117
+2011,TOR,Toronto Blue Jays,104
+2011,WSN,Washington Nationals,100
+2012,ARI,Arizona Diamondbacks,105
+2012,ATL,Atlanta Braves,102
+2012,BAL,Baltimore Orioles,102
+2012,BOS,Boston Red Sox,106
+2012,CHW,Chicago White Sox,106
+2012,CHC,Chicago Cubs,98
+2012,CIN,Cincinnati Reds,107
+2012,CLE,Cleveland Indians,93
+2012,COL,Colorado Rockies,120
+2012,DET,Detroit Tigers,104
+2012,HOU,Houston Astros,99
+2012,KCR,Kansas City Royals,100
+2012,LAA,Los Angeles Angels of Anaheim,92
+2012,LAD,Los Angeles Dodgers,96
+2012,MIA,Miami Marlins,100
+2012,MIL,Milwaukee Brewers,104
+2012,MIN,Minnesota Twins,97
+2012,NYY,New York Yankees,103
+2012,NYM,New York Mets,96
+2012,OAK,Oakland Athletics,97
+2012,PHI,Philadelphia Phillies,102
+2012,PIT,Pittsburgh Pirates,93
+2012,SDP,San Diego Padres,92
+2012,SEA,Seattle Mariners,90
+2012,SFG,San Francisco Giants,88
+2012,STL,St. Louis Cardinals,98
+2012,TBR,Tampa Bay Rays,94
+2012,TEX,Texas Rangers,112
+2012,TOR,Toronto Blue Jays,103
+2012,WSN,Washington Nationals,99
+2013,ARI,Arizona Diamondbacks,102
+2013,ATL,Atlanta Braves,104
+2013,BAL,Baltimore Orioles,106
+2013,BOS,Boston Red Sox,102
+2013,CHW,Chicago White Sox,107
+2013,CHC,Chicago Cubs,104
+2013,CIN,Cincinnati Reds,103
+2013,CLE,Cleveland Indians,93
+2013,COL,Colorado Rockies,117
+2013,DET,Detroit Tigers,106
+2013,HOU,Houston Astros,99
+2013,KCR,Kansas City Royals,103
+2013,LAA,Los Angeles Angels of Anaheim,94
+2013,LAD,Los Angeles Dodgers,95
+2013,MIA,Miami Marlins,102
+2013,MIL,Milwaukee Brewers,105
+2013,MIN,Minnesota Twins,99
+2013,NYY,New York Yankees,102
+2013,NYM,New York Mets,94
+2013,OAK,Oakland Athletics,95
+2013,PHI,Philadelphia Phillies,101
+2013,PIT,Pittsburgh Pirates,94
+2013,SDP,San Diego Padres,91
+2013,SEA,Seattle Mariners,92
+2013,SFG,San Francisco Giants,90
+2013,STL,St. Louis Cardinals,99
+2013,TBR,Tampa Bay Rays,96
+2013,TEX,Texas Rangers,104
+2013,TOR,Toronto Blue Jays,102
+2013,WSN,Washington Nationals,102
+2014,ARI,Arizona Diamondbacks,102
+2014,ATL,Atlanta Braves,99
+2014,BAL,Baltimore Orioles,100
+2014,BOS,Boston Red Sox,102
+2014,CHW,Chicago White Sox,100
+2014,CHC,Chicago Cubs,103
+2014,CIN,Cincinnati Reds,98
+2014,CLE,Cleveland Indians,97
+2014,COL,Colorado Rockies,115
+2014,DET,Detroit Tigers,105
+2014,HOU,Houston Astros,101
+2014,KCR,Kansas City Royals,105
+2014,LAA,Los Angeles Angels of Anaheim,96
+2014,LAD,Los Angeles Dodgers,96
+2014,MIA,Miami Marlins,103
+2014,MIL,Milwaukee Brewers,102
+2014,MIN,Minnesota Twins,102
+2014,NYY,New York Yankees,100
+2014,NYM,New York Mets,94
+2014,OAK,Oakland Athletics,99
+2014,PHI,Philadelphia Phillies,100
+2014,PIT,Pittsburgh Pirates,98
+2014,SDP,San Diego Padres,91
+2014,SEA,Seattle Mariners,95
+2014,SFG,San Francisco Giants,95
+2014,STL,St. Louis Cardinals,101
+2014,TBR,Tampa Bay Rays,97
+2014,TEX,Texas Rangers,101
+2014,TOR,Toronto Blue Jays,102
+2014,WSN,Washington Nationals,104
+2015,ARI,Arizona Diamondbacks,107
+2015,ATL,Atlanta Braves,97
+2015,BAL,Baltimore Orioles,103
+2015,BOS,Boston Red Sox,104
+2015,CHW,Chicago White Sox,92
+2015,CHC,Chicago Cubs,100
+2015,CIN,Cincinnati Reds,101
+2015,CLE,Cleveland Indians,106
+2015,COL,Colorado Rockies,119
+2015,DET,Detroit Tigers,97
+2015,HOU,Houston Astros,97
+2015,KCR,Kansas City Royals,104
+2015,LAA,Los Angeles Angels of Anaheim,94
+2015,LAD,Los Angeles Dodgers,101
+2015,MIA,Miami Marlins,98
+2015,MIL,Milwaukee Brewers,101
+2015,MIN,Minnesota Twins,103
+2015,NYY,New York Yankees,99
+2015,NYM,New York Mets,94
+2015,OAK,Oakland Athletics,97
+2015,PHI,Philadelphia Phillies,98
+2015,PIT,Pittsburgh Pirates,99
+2015,SDP,San Diego Padres,98
+2015,SEA,Seattle Mariners,92
+2015,SFG,San Francisco Giants,99
+2015,STL,St. Louis Cardinals,102
+2015,TBR,Tampa Bay Rays,100
+2015,TEX,Texas Rangers,102
+2015,TOR,Toronto Blue Jays,99
+2015,WSN,Washington Nationals,102
+2016,ARI,Arizona Diamondbacks,107
+2016,ATL,Atlanta Braves,102
+2016,BAL,Baltimore Orioles,101
+2016,BOS,Boston Red Sox,108
+2016,CHW,Chicago White Sox,96
+2016,CHC,Chicago Cubs,95
+2016,CIN,Cincinnati Reds,99
+2016,CLE,Cleveland Indians,110
+2016,COL,Colorado Rockies,117
+2016,DET,Detroit Tigers,101
+2016,HOU,Houston Astros,90
+2016,KCR,Kansas City Royals,105
+2016,LAA,Los Angeles Angels of Anaheim,95
+2016,LAD,Los Angeles Dodgers,93
+2016,MIA,Miami Marlins,93
+2016,MIL,Milwaukee Brewers,99
+2016,MIN,Minnesota Twins,96
+2016,NYY,New York Yankees,105
+2016,NYM,New York Mets,102
+2016,OAK,Oakland Athletics,90
+2016,PHI,Philadelphia Phillies,91
+2016,PIT,Pittsburgh Pirates,100
+2016,SDP,San Diego Padres,99
+2016,SEA,Seattle Mariners,98
+2016,SFG,San Francisco Giants,103
+2016,STL,St. Louis Cardinals,100
+2016,TBR,Tampa Bay Rays,93
+2016,TEX,Texas Rangers,106
+2016,TOR,Toronto Blue Jays,111
+2016,WSN,Washington Nationals,100
+2017,ARI,Arizona Diamondbacks,110
+2017,ATL,Atlanta Braves,98
+2017,BAL,Baltimore Orioles,98
+2017,BOS,Boston Red Sox,105
+2017,CHW,Chicago White Sox,98
+2017,CHC,Chicago Cubs,102
+2017,CIN,Cincinnati Reds,100
+2017,CLE,Cleveland Indians,106
+2017,COL,Colorado Rockies,115
+2017,DET,Detroit Tigers,103
+2017,HOU,Houston Astros,91
+2017,KCR,Kansas City Royals,102
+2017,LAA,Los Angeles Angels of Anaheim,96
+2017,LAD,Los Angeles Dodgers,97
+2017,MIA,Miami Marlins,93
+2017,MIL,Milwaukee Brewers,101
+2017,MIN,Minnesota Twins,99
+2017,NYY,New York Yankees,104
+2017,NYM,New York Mets,97
+2017,OAK,Oakland Athletics,96
+2017,PIT,Pittsburgh Pirates,99
+2017,SDP,San Diego Padres,94
+2017,SEA,Seattle Mariners,97
+2017,SFG,San Francisco Giants,96
+2017,STL,St. Louis Cardinals,98
+2017,TBR,Tampa Bay Rays,94
+2017,TEX,Texas Rangers,107
+2017,TOR,Toronto Blue Jays,105
+2017,WSN,Washington Nationals,103
+2018,ARI,Arizona Diamondbacks,108
+2018,ATL,Atlanta Braves,100
+2018,BAL,Baltimore Orioles,96
+2018,BOS,Boston Red Sox,104
+2018,CHW,Chicago White Sox,97
+2018,CHC,Chicago Cubs,107
+2018,CIN,Cincinnati Reds,103
+2018,CLE,Cleveland Indians,104
+2018,COL,Colorado Rockies,117
+2018,DET,Detroit Tigers,101
+2018,HOU,Houston Astros,96
+2018,KCR,Kansas City Royals,99
+2018,LAA,Los Angeles Angels of Anaheim,97
+2018,LAD,Los Angeles Dodgers,98
+2018,MIA,Miami Marlins,89
+2018,MIL,Milwaukee Brewers,102
+2018,MIN,Minnesota Twins,102
+2018,NYY,New York Yankees,104
+2018,NYM,New York Mets,90
+2018,OAK,Oakland Athletics,98
+2018,PHI,Philadelphia Phillies,102
+2018,PIT,Pittsburgh Pirates,96
+2018,SDP,San Diego Padres,94
+2018,SEA,Seattle Mariners,94
+2018,SFG,San Francisco Giants,95
+2018,STL,St. Louis Cardinals,97
+2018,TBR,Tampa Bay Rays,97
+2018,TEX,Texas Rangers,112
+2018,TOR,Toronto Blue Jays,97
+2018,WSN,Washington Nationals,106
+2019,ARI,Arizona Diamondbacks,101
+2019,ATL,Atlanta Braves,105
+2019,BOS,Boston Red Sox,105
+2019,CHW,Chicago White Sox,97
+2019,CHC,Chicago Cubs,102
+2019,CIN,Cincinnati Reds,103
+2019,CLE,Cleveland Indians,104
+2019,COL,Colorado Rockies,118
+2019,DET,Detroit Tigers,102
+2019,HOU,Houston Astros,103
+2019,KCR,Kansas City Royals,101
+2019,LAA,Los Angeles Angels of Anaheim,98
+2019,LAD,Los Angeles Dodgers,96
+2019,MIA,Miami Marlins,94
+2019,MIL,Milwaukee Brewers,101
+2019,MIN,Minnesota Twins,100
+2019,NYY,New York Yankees,98
+2019,NYM,New York Mets,92
+2019,OAK,Oakland Athletics,95
+2019,PHI,Philadelphia Phillies,102
+2019,PIT,Pittsburgh Pirates,96
+2019,SDP,San Diego Padres,95
+2019,SEA,Seattle Mariners,93
+2019,SFG,San Francisco Giants,94
+2019,STL,St. Louis Cardinals,98
+2019,TBR,Tampa Bay Rays,97
+2019,TEX,Texas Rangers,111
+2019,TOR,Toronto Blue Jays,97
+2019,WSN,Washington Nationals,106
+2020,ARI,Arizona Diamondbacks,102
+2020,ATL,Atlanta Braves,107
+2020,BOS,Boston Red Sox,105
+2020,CHW,Chicago White Sox,99
+2020,CHC,Chicago Cubs,100
+2020,CIN,Cincinnati Reds,106
+2020,CLE,Cleveland Indians,104
+2020,COL,Colorado Rockies,116
+2020,DET,Detroit Tigers,102
+2020,HOU,Houston Astros,103
+2020,KCR,Kansas City Royals,102
+2020,LAA,Los Angeles Angels of Anaheim,100
+2020,LAD,Los Angeles Dodgers,97
+2020,MIA,Miami Marlins,97
+2020,MIL,Milwaukee Brewers,101
+2020,MIN,Minnesota Twins,99
+2020,NYY,New York Yankees,98
+2020,NYM,New York Mets,94
+2020,OAK,Oakland Athletics,94
+2020,PHI,Philadelphia Phillies,101
+2020,PIT,Pittsburgh Pirates,97
+2020,SDP,San Diego Padres,94
+2020,SEA,Seattle Mariners,94
+2020,SFG,San Francisco Giants,94
+2020,STL,St. Louis Cardinals,97
+2020,TBR,Tampa Bay Rays,96
+2020,TEX,Texas Rangers,102
+2020,TOR,Toronto Blue Jays,100
+2020,WSN,Washington Nationals,103
+2021,ARI,Arizona Diamondbacks,99
+2021,ATL,Atlanta Braves,107
+2021,BOS,Boston Red Sox,109
+2021,CHW,Chicago White Sox,101
+2021,CHC,Chicago Cubs,100
+2021,CIN,Cincinnati Reds,113
+2021,CLE,Cleveland Indians,101
+2021,COL,Colorado Rockies,112
+2021,DET,Detroit Tigers,96
+2021,HOU,Houston Astros,101
+2021,KCR,Kansas City Royals,105
+2021,LAA,Los Angeles Angels of Anaheim,102
+2021,LAD,Los Angeles Dodgers,100
+2021,MIA,Miami Marlins,98
+2021,MIL,Milwaukee Brewers,101
+2021,MIN,Minnesota Twins,98
+2021,NYY,New York Yankees,100
+2021,NYM,New York Mets,95
+2021,OAK,Oakland Athletics,95
+2021,PHI,Philadelphia Phillies,99
+2021,PIT,Pittsburgh Pirates,98
+2021,SDP,San Diego Padres,92
+2021,SEA,Seattle Mariners,95
+2021,SFG,San Francisco Giants,98
+2021,STL,St. Louis Cardinals,92
+2021,TBR,Tampa Bay Rays,92
+2021,TEX,Texas Rangers,99
+2021,TOR,Toronto Blue Jays,102
+2021,WSN,Washington Nationals,95
+2025,ARI,Arizona Diamondbacks,102
+2025,ATH,Athletics,102
+2025,ATL,Atlanta Braves,98
+2025,BAL,Baltimore Orioles,98
+2025,BOS,Boston Red Sox,101
+2025,CHC,Chicago Cubs,92
+2025,CIN,Cincinnati Reds,108
+2025,CLE,Cleveland Guardians,102
+2025,DET,Detroit Tigers,102
+2025,HOU,Houston Astros,102
+2025,KCR,Kansas City Royals,100
+2025,LAA,Los Angeles Angels of Anaheim,102
+2025,LAD,Los Angeles Dodgers,99
+2025,MIA,Miami Marlins,102
+2025,MIL,Milwaukee Brewers,100
+2025,MIN,Minnesota Twins,104
+2025,NYY,New York Yankees,100
+2025,NYM,New York Mets,96
+2025,PHI,Philadelphia Phillies,105
+2025,PIT,Pittsburgh Pirates,101
+2025,SDP,San Diego Padres,102
+2025,SEA,Seattle Mariners,92
+2025,SFG,San Francisco Giants,94
+2025,STL,St. Louis Cardinals,97
+2025,TBR,Tampa Bay Rays,100
+2025,TEX,Texas Rangers,89
+2025,TOR,Toronto Blue Jays,104

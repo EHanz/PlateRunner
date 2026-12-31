@@ -38,6 +38,10 @@ The **Player duel** tab is the terminal's `duel` command with pictures. A batter
 and a pitcher face each other; two batters or two pitchers take turns against
 average opposition. Every result is worth runs, and the higher total wins.
 
+The **Players** tab lists every player season with at least 100 plate appearances
+or batters faced. Search, filter and sort it, open a player to see his stats and
+seasons, and send him into a duel. The duel screen shows a card for each player.
+
 The **Playoffs** tab runs a bracket of two, four or eight teams in series of up to
 seven games. Enter any club or your drafted team, watch the games you care about
 and simulate the rest.
@@ -53,7 +57,16 @@ the stats, the teams or `web/page.html`, rebuild it with `make web`, which needs
 ## Adding stats from baseball-reference.com
 
 The 1927, 1968, 1975, 1985, 2000 and 2024 seasons are included, each with the
-two seasons before it. To add another:
+two seasons before it. Clubs can be picked from those seasons.
+
+The `data/careers-*.csv` files add the careers of about 1,600 stars from every
+other season back to 1871, for duels, drafts and team files: Hall of Famers,
+MVPs, Cy Young winners, Rookies of the Year, players with two or more All-Star
+seasons, and the best from before the first All-Star Game. They hold seasons of
+at least 100 plate appearances or batters faced, and each league's real totals,
+so that a star is still compared with his whole league.
+
+To add another full season:
 
 1. Open that season's **Standard Batting** or **Standard Pitching** page.
 2. Above the player table choose *Share & Export > Get table as CSV*.

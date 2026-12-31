@@ -36,6 +36,7 @@ const double kParkExponent = 0.5;
 // a hand-picked list, and their totals are no use as a league average.
 const double kMinLeaguePa = 5000;
 const size_t kMinLeagueTeams = 4;
+const char* const kLeagueTotal = "League Total";
 
 double sum(const Rates& r) {
     double total = 0;
@@ -57,7 +58,7 @@ bool allDigits(const std::string& s) {
 
 // One CSV row addressed by column name.
 struct Row {
-    const std::map<std::string, size_t>& columns;
+    const Columns& columns;
     const std::vector<std::string>& cells;
 
     std::string text(const char* name) const {
@@ -216,8 +217,15 @@ void Database::load(std::istream& in, const std::string& source) {
 }
 
 void Database::loadFielding(const std::vector<std::string>& cells,
-                            const std::map<std::string, size_t>& columns, int year) {
+                            const Columns& columns, int year) {
     const Row row{columns, cells};
+    const bool selected = columns.count("Year") > 0;
+    if (selected && wholeFielding_.count(year)) return;
+    if (selected && row.text("Player") == kLeagueTotal) {
+        fieldingYears_[year][{row.text("Lg"), row.text("Pos")}] = {row.num("G"), row.num("E")};
+        return;
+    }
+    if (!selected) wholeFielding_.insert(year);
     const std::string id = row.text("Player-additional", "Name-additional");
     if (id.empty() || !row.num("G")) return;
     Fielding f;
@@ -232,9 +240,11 @@ void Database::loadFielding(const std::vector<std::string>& cells,
     // another file is the same season loaded again.
     for (const Fielding& old : mine)
         if (old.file != files_ && old.team == f.team && old.league == f.league && old.position == f.position) return;
-    auto& total = fieldingYears_[year][{f.league, f.position}];
-    total.first += f.games;
-    total.second += f.errors;
+    if (!selected) {
+        auto& total = fieldingYears_[year][{f.league, f.position}];
+        total.first += f.games;
+        total.second += f.errors;
+    }
     mine.push_back(f);
 }
 
@@ -243,10 +253,12 @@ void Database::read(std::istream& in, const std::string& source) {
     int year = 0;
     if (source.size() >= 4 && allDigits(source.substr(0, 4))) year = std::stoi(source.substr(0, 4));
 
-    std::map<std::string, size_t> columns;
+    Columns columns;
     bool pitching = false;
     enum { Stats, Clubs, Gloves } table = Stats;
     std::vector<Player> loaded;
+    struct League { Rates counts{}; std::set<std::string> teams; bool given = false; };
+    std::map<int, std::map<std::string, League>> seasons;
     std::string line, totalName;
 
     while (std::getline(in, line)) {
@@ -254,7 +266,9 @@ void Database::read(std::istream& in, const std::string& source) {
         const std::vector<std::string> cells = splitCsv(line);
 
         // Exports start with a notice and may repeat the header mid-table.
-        const bool isHeader = std::any_of(cells.begin(), cells.end(), [](const std::string& c) {
+        const bool mayBeHeader = line.find("Player") != std::string::npos ||
+                                 line.find("Name") != std::string::npos || line.find("BPF") != std::string::npos;
+        const bool isHeader = mayBeHeader && std::any_of(cells.begin(), cells.end(), [](const std::string& c) {
             return c == "Player" || c == "Name" || c == "BPF";
         });
         if (isHeader) {
@@ -279,6 +293,8 @@ void Database::read(std::istream& in, const std::string& source) {
         if (columns.empty()) continue;
 
         const Row row{columns, cells};
+        const bool selected = columns.count("Year") > 0;
+        if (selected) year = row.num("Year");
         if (table == Gloves) {
             loadFielding(cells, columns, year);
             continue;
@@ -304,11 +320,12 @@ void Database::read(std::istream& in, const std::string& source) {
         p.league = row.text("Lg");
         p.id = row.text("Player-additional", "Name-additional");
         p.year = year;
+        p.wholeSeason = !selected;
         p.games = row.num("G");
 
         // A traded player has a combined row followed by one per team; keep the
         // combined one.
-        const std::string key = p.id.empty() ? p.name : p.id;
+        const std::string key = (p.id.empty() ? p.name : p.id) + "/" + std::to_string(year);
         if (isTotalRow(p.team)) totalName = key;
         else if (key == totalName) continue;
         else totalName.clear();
@@ -323,6 +340,11 @@ void Database::read(std::istream& in, const std::string& source) {
                          p.name.c_str());
             continue;
         }
+        if (selected && p.name == kLeagueTotal) {
+            seasons[year][p.league].counts = p.counts;
+            seasons[year][p.league].given = true;
+            continue;
+        }
         loaded.push_back(p);
     }
     if (columns.empty()) throw std::runtime_error(source + ": no header row with a Player column");
@@ -330,25 +352,27 @@ void Database::read(std::istream& in, const std::string& source) {
 
     // Compare each player with his own league. Leagues in one file can differ a
     // lot, and some (the 1927 Negro Leagues) have no batter strikeouts recorded.
-    struct League { Rates counts{}; std::set<std::string> teams; };
-    std::map<std::string, League> leagues;
     for (const Player& p : loaded) {
-        League& league = leagues[p.league];
+        League& league = seasons[p.year][p.league];
+        if (league.given) continue;
         for (int e = 0; e < NUM_EVENTS; ++e) league.counts[e] += p.counts[e];
         league.teams.insert(p.team);
     }
     // Everyone else, such as a player traded between leagues, is compared with
     // the fully recorded leagues combined, or failing that with MLB 2024.
-    Rates combined{};
-    std::map<std::string, Rates> baselines;
-    for (const auto& entry : leagues) {
-        const League& league = entry.second;
-        if (sum(league.counts) < kMinLeaguePa || league.teams.size() < kMinLeagueTeams) continue;
-        baselines[entry.first] = league.counts;
-        if (league.counts[SO] > 0)
-            for (int e = 0; e < NUM_EVENTS; ++e) combined[e] += league.counts[e];
+    std::map<int, Rates> combined;
+    std::map<std::pair<int, std::string>, Rates> baselines;
+    for (const auto& season : seasons) {
+        Rates& all = combined[season.first];
+        for (const auto& entry : season.second) {
+            const League& league = entry.second;
+            if (!league.given && (sum(league.counts) < kMinLeaguePa || league.teams.size() < kMinLeagueTeams)) continue;
+            baselines[{season.first, entry.first}] = league.counts;
+            if (league.counts[SO] > 0)
+                for (int e = 0; e < NUM_EVENTS; ++e) all[e] += league.counts[e];
+        }
+        if (sum(all) == 0) all = kBaseCounts;
     }
-    if (sum(combined) == 0) combined = kBaseCounts;
     int repeats = 0;
     std::vector<std::string> added;
     for (Player& p : loaded) {
@@ -361,17 +385,18 @@ void Database::read(std::istream& in, const std::string& source) {
             continue;
         }
         added.push_back(row);
-        const auto it = baselines.find(p.league);
-        p.leagueRates = it == baselines.end() ? combined : it->second;
+        const auto it = baselines.find({p.year, p.league});
+        p.leagueRates = it == baselines.end() ? combined[p.year] : it->second;
         if (p.kind == Kind::Pitcher) poolHits(p.leagueRates);
         const double total = sum(p.leagueRates);
         for (double& r : p.leagueRates) r /= total;
+        byYear_[p.year].push_back(players_.size());
         players_.push_back(p);
     }
     loaded_.insert(added.begin(), added.end());
     if (repeats)
-        std::fprintf(stderr, "note: %s: skipped %d players already loaded for %d from another file\n",
-                     source.c_str(), repeats, year);
+        std::fprintf(stderr, "note: %s: skipped %d player seasons already loaded from another file\n",
+                     source.c_str(), repeats);
 }
 
 void Database::estimateSkills() {
@@ -425,6 +450,12 @@ void Database::estimateSkills() {
         }
         if (p.kind == Kind::Pitcher) p.ratio[B2] = p.ratio[B3] = p.ratio[B1];
     }
+}
+
+const std::vector<size_t>& Database::season(int year) const {
+    static const std::vector<size_t> none;
+    const auto it = byYear_.find(year);
+    return it == byYear_.end() ? none : it->second;
 }
 
 Club Database::club(const std::string& code, int year) const {
