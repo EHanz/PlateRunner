@@ -35,6 +35,7 @@ double eventRuns(Event e);
 
 // What happens when `p` takes his turn in a duel with `rival`: a batter and a
 // pitcher face each other, two of a kind each face league-average opposition.
+Rates duelRates(const Player& p, const Player& rival);
 EventTable duelTable(const Player& p, const Player& rival);
 
 struct DuelResult {
@@ -82,19 +83,24 @@ struct Play {
     std::array<int, 3> bases;  // who is on base afterwards, -1 if empty
     int outs;                  // afterwards
     int runs[2];               // afterwards
+    std::string pitches;       // see Pitches.h; empty if no batter was up
 };
 
 class Matchup {
 public:
     Matchup(const Team& away, const Team& home);
     // Plays one game; with `log` set, prints play-by-play and a box score,
-    // and with `plays` set, records every play.
-    GameResult play(Rng& rng, std::ostream* log = nullptr, std::vector<Play>* plays = nullptr) const;
+    // and with `plays` set, records every play. Pitches are filled in only if
+    // `pitches` is set, and use only its numbers, so they never change a game.
+    GameResult play(Rng& rng, std::ostream* log = nullptr, std::vector<Play>* plays = nullptr,
+                    Rng* pitches = nullptr) const;
 
 private:
     const Team* teams_[2];
     // tables_[side][pitcher][batter]: `side` bats against the other's staff.
     std::vector<std::array<EventTable, 9>> tables_[2];
+    const Player& pitcherFor(int side, int index) const;
+    const Player bullpen_ = averagePlayer(Kind::Pitcher, "the bullpen");
     std::vector<int> limits_[2];  // batters each pitcher faces before leaving
 };
 

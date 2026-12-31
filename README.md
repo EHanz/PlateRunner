@@ -113,6 +113,13 @@ one unless you add a line such as `park: COL 2000`.
 - Error-prone fielders make more errors. Fielding range is not modelled: putouts
   and assists turned out to say almost nothing about hits prevented.
 
+Pitches are filled in after the result of each at-bat is known, so they never
+change a result or anybody's odds. A count-by-count model of balls, strikes,
+fouls and contact is bent to fit each batter and pitcher's strikeouts and walks,
+then a sequence is drawn from those that end in the known result. The baseline
+is a rough approximation of recent major-league pitches, and where each pitch
+crosses the plate is only for show.
+
 ### How accurate is it?
 
 Asked to predict hitters and pitchers one season ahead (the last season of each

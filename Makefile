@@ -13,7 +13,7 @@ CXXFLAGS := -O3 -Wall -Wextra -std=c++17 -pthread
 
 EXEC     := platerunner
 TESTEXEC := tests/tests.out
-LIBOBJS  := src/Stats.o src/Sim.o
+LIBOBJS  := src/Stats.o src/Sim.o src/Pitches.o
 OBJS     := src/Main.o $(LIBOBJS)
 TESTOBJS := tests/tests.o $(LIBOBJS)
 
@@ -36,7 +36,7 @@ test : $(TESTEXEC)
 
 # The page runs the same engine as the terminal game, compiled to JavaScript,
 # with the stats and teams embedded so that it is one file.
-WEBSRCS := web/bridge.cpp src/Stats.cpp src/Sim.cpp
+WEBSRCS := web/bridge.cpp src/Stats.cpp src/Sim.cpp src/Pitches.cpp
 web/engine.js : $(WEBSRCS) $(wildcard src/*.h)
 	emcc -O2 -std=c++17 -fexceptions -Isrc $(WEBSRCS) -o $@ \
 	  -sWASM=0 -sENVIRONMENT=web -sMODULARIZE -sEXPORT_NAME=PlateRunnerEngine \

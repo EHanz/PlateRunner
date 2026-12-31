@@ -5,6 +5,7 @@
 #include <sstream>
 #include <stdexcept>
 
+#include "Pitches.h"
 #include "Sim.h"
 #include "Stats.h"
 
@@ -242,12 +243,78 @@ static void testShippedData() {
     CHECK(throws([&] { parseTeam(db, shortTeam, "short"); }));
 }
 
+// Follows a pitch sequence and checks that it is legal and ends in `result`.
+static bool legal(const std::string& pitches, Event result) {
+    int balls = 0, strikes = 0;
+    for (size_t i = 0; i < pitches.size(); ++i) {
+        const bool last = i + 1 == pitches.size();
+        switch (pitches[i]) {
+        case 'B': ++balls; break;
+        case 'C': case 'S': ++strikes; break;
+        case 'F': strikes += strikes < 2; break;
+        case 'X': return last && result != SO && result != BB && result != HBP;
+        case 'H': return last && result == HBP;
+        default: return false;
+        }
+        if (balls == 4 || strikes == 3) return last && result == (balls == 4 ? BB : SO);
+    }
+    return false;
+}
+
+static void testPitches() {
+    Rng rng(11);
+    const Rates base = baseRates();
+    const PitchModel average(base);
+    CHECK(near(average.chanceOf(SO), base[SO], 0.001) && near(average.chanceOf(BB), base[BB], 0.001));
+    EventTable table(base);
+    double pitches = 0, balls = 0;
+    const int n = 50000;
+    for (int i = 0; i < n; ++i) {
+        const Event e = table.roll(rng);
+        const std::string s = average.draw(e, rng);
+        CHECK(legal(s, e));
+        pitches += s.size();
+        balls += std::count(s.begin(), s.end(), 'B');
+    }
+    // Real major-league averages are close to 3.9 a batter, 36% of them balls.
+    CHECK(near(pitches / n, 3.88, 0.15) && near(balls / pitches, 0.36, 0.03));
+
+    // Results that hardly ever happen still get a sensible at-bat.
+    Rates odd{};
+    odd[OUT] = 1;
+    const PitchModel never(odd);
+    odd[OUT] = 0.1;
+    odd[SO] = 0.9;
+    const PitchModel always(odd);
+    for (const PitchModel* m : {&never, &always})
+        for (int e = 0; e < NUM_EVENTS; ++e)
+            for (int i = 0; i < 200; ++i) CHECK(legal(m->draw(static_cast<Event>(e), rng), static_cast<Event>(e)));
+
+    // Showing the pitches does not change the game.
+    const Team a = averageTeam(), b = averageTeam();
+    const Matchup m(a, b);
+    for (uint64_t seed = 0; seed < 200; ++seed) {
+        Rng quiet(seed), loud(seed), extra = pitchRng(seed);
+        std::vector<Play> plain, shown;
+        m.play(quiet, nullptr, &plain);
+        m.play(loud, nullptr, &shown, &extra);
+        CHECK(quiet.next() == loud.next() && plain.size() == shown.size());
+        for (size_t i = 0; i < shown.size(); ++i) {
+            const int k = shown[i].kind;
+            CHECK(plain[i].kind == k && plain[i].runs[0] == shown[i].runs[0] && plain[i].pitches.empty());
+            if (k == STEAL || k == CAUGHT || k == WILD_PITCH) CHECK(shown[i].pitches.empty());
+            else CHECK(legal(shown[i].pitches, k < NUM_EVENTS ? static_cast<Event>(k) : OUT));
+        }
+    }
+}
+
 int main() {
     try {
         testImport();
         testMatchup();
         testDuel();
         testGames();
+        testPitches();
         testSkills();
         testShippedData();
     } catch (const std::exception& e) {

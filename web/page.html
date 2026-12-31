@@ -37,6 +37,9 @@ button[aria-pressed=true]{background:var(--ink);color:#fff}
 .view{position:relative}
 canvas{display:block;width:100%;image-rendering:pixelated;background:#3f9b45}
 #shout{position:absolute;inset:16% 0 auto;text-align:center;font-size:clamp(18px,5.2vw,44px);line-height:1.3;color:#fff;text-shadow:3px 3px 0 var(--ink),-2px -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 2px 0 var(--ink);pointer-events:none}
+#count{position:absolute;left:0;top:0;background:var(--screen);padding:5px 9px 6px;font-size:clamp(20px,3.6vw,28px);line-height:1;white-space:nowrap}
+#count i{display:inline-block;width:.5em;height:.5em;margin-left:.16em;border:2px solid #fff;border-radius:50%}
+#count span+span{margin-left:.6em}#count .b i.on{background:#5fd068;border-color:#5fd068}#count .s i.on{background:#ff6b5e;border-color:#ff6b5e}
 #call{min-height:3.75em;padding:10px 4px 0;font-size:24px}
 #call small{display:block;font-size:20px;color:#a9d8f0}
 .pad{margin-top:14px}
@@ -54,6 +57,7 @@ th,td{padding:3px 7px;text-align:right;font-weight:400}
 th:first-child,td:first-child{text-align:left}
 thead{background:#2c7434}
 tbody tr+tr{border-top:2px solid #57ae5c}
+table.arms{margin-top:14px}
 td small{display:block;font-size:18px;color:#d9f2d4;line-height:1}
 tr.up{background:#ffd23e;color:var(--ink)}tr.up small{color:var(--ink)}
 .line td:nth-last-child(-n+2){font-size:24px;background:#2c7434}
@@ -218,10 +222,10 @@ input{height:46px;width:100%;font:21px VT323,"Courier New",monospace;color:var(-
 <div class="odds" id="odds" role="img"></div>
 <div class="tv">
   <div class="score"><span id="sa">&nbsp;</span><span id="sh"></span><span id="si"></span><span><span class="dia" id="dia" role="img"><i style="left:.95em;top:0"></i><i style="left:0;top:.8em"></i><i style="left:1.9em;top:.8em"></i></span><span id="outs" role="img"><i></i><i></i></span></span></div>
-  <div class="view"><canvas id="cv" width="320" height="180" role="img" aria-label="Pixel art view of the game"></canvas><div id="shout"></div></div>
+  <div class="view"><canvas id="cv" width="320" height="180" role="img" aria-label="Pixel art view of the game"></canvas><div id="shout"></div><div id="count" role="img" hidden><span class="b">B<i></i><i></i><i></i></span><span class="s">S<i></i><i></i></span></div></div>
   <div id="call" aria-live="off">Warming up...</div>
 </div>
-<div class="row pad"><button id="pause">Pause</button><button id="speed" aria-label="Game speed">Speed 1x</button><button id="skip">Skip to end</button><button id="nextgame" class="go" hidden>Next game</button><button id="tobracket" hidden>Bracket</button><button id="sound" aria-pressed="false">Sound off</button></div>
+<div class="row pad"><button id="pause">Pause</button><button id="speed" aria-label="Game speed">Speed 1x</button><button id="nextbat">Next batter</button><button id="every" aria-pressed="true">Every pitch</button><button id="skip">Skip to end</button><button id="nextgame" class="go" hidden>Next game</button><button id="tobracket" hidden>Bracket</button><button id="sound" aria-pressed="false">Sound off</button></div>
 </div>
 </div></main>
 <section class="lower" id="lower"><div>
@@ -355,6 +359,7 @@ function fireworks(u) {
 }
 
 // ---- One play as a list of [seconds, draw(0..1), start()] ---------------------
+const howLong = p => { if (!p.pitches) return ''; const [b, s] = countAfter(p.pitches, p.pitches.length - 1), n = p.pitches.length; return n === 1 ? ' (first pitch)' : ` (${b}-${s}, ${n} pitches)`; };
 const VERB = {[SO]: 'strikes out', [BB]: 'walks', [HBP]: 'is hit by the pitch', [B1]: 'singles', [B2]: 'doubles', [B3]: 'triples', [HR]: 'homers', [ERROR]: 'reaches on an error', [DP]: 'grounds into a double play'};
 const SHOUT = {[SO]: 'Strike three!', [BB]: 'Ball four', [HBP]: 'Hit by pitch', [B1]: 'Base hit!', [B2]: 'Double!', [B3]: 'Triple!', [HR]: 'Home run!', [ERROR]: 'Error!', [DP]: 'Double play!', [OUT]: 'Out!', [STEAL]: 'Safe!', [CAUGHT]: 'Caught stealing!', [WILD]: 'Wild pitch!'};
 const chance = (i, salt) => { const x = Math.sin((i + 1) * 127.1 + salt * 311.7 + game.seed % 1000) * 43758.5; return x - Math.floor(x); };
@@ -368,6 +373,37 @@ function describe(p, i) {
   if (p.kind === CAUGHT) return `${name} is caught stealing`;
   if (p.kind === WILD) return `Wild pitch from ${pitcherOf(p).name}, runners move up`;
   return `${name} ${VERB[p.kind] || (isGrounder(p, i) ? 'grounds out' : 'flies out')}`;
+}
+// ---- Pitches: letters from the engine, see src/Pitches.h ------------------------------------
+const PITCH = {B: ['Ball', '#5fd068'], C: ['Strike!', '#ff6b5e'], S: ['Swing and a miss!', '#ff6b5e'], F: ['Foul', '#ffd23e'], X: ['', '#6fc3ff'], H: ['', '#ffffff']};
+function countAfter(pitches, n) {   // [balls, strikes] once n pitches are thrown
+  let b = 0, s = 0;
+  for (const c of pitches.slice(0, n)) if (c === 'B') b++; else if (c === 'C' || c === 'S' || c === 'F' && s < 2) s++;
+  return [b, s];
+}
+function showCount(b, s) {
+  $('count').hidden = false; $('count').setAttribute('aria-label', `Count: ${b} and ${s}`);
+  $('count').querySelectorAll('.b i').forEach((el, n) => el.classList.toggle('on', n < b));
+  $('count').querySelectorAll('.s i').forEach((el, n) => el.classList.toggle('on', n < s));
+}
+const ZONE = [147, 126, 26, 32];   // where strikes cross the plate: x, y, width, height
+// Where pitch n of play i crosses. Only the call is simulated; the spot is drawn to suit it.
+function spotOf(i, n) {
+  const p = game.plays[i], c = p.pitches[n], [x, y, w, h] = ZONE, u = chance(i, 20 + n * 3), v = chance(i, 21 + n * 3), t = chance(i, 22 + n * 3);
+  const left = batterOf(p).hand === 'L' || batterOf(p).hand === 'S' && pitcherOf(p).hand !== 'L';
+  if (c === 'H') return [left ? 206 : 114, 132];
+  if (c === 'B' || c === 'S' && t < .45) {   // off the plate: away, inside, high or low
+    const far = c === 'B' ? 5 + 13 * u : 3 + 6 * u, away = left ? x - far : x + w + far, inside = left ? x + w + far * .7 : x - far * .7;
+    return v < .45 ? [away, y + h * t] : v < .6 ? [inside, y + h * t] : v < .78 ? [x + w * t, y - far] : [x + w * t, y + h + far];
+  }
+  return [x + 3 + (w - 6) * u, y + 3 + (h - 6) * v];
+}
+// The strike zone chart at the right: a dot for every pitch so far.
+function drawChart(i, n) {
+  const [x, y, w, h] = ZONE, at = 272, top = 58;
+  box('#17223bdd', at, top, 46, 52); box('#fff', at + 10, top + 10, w, 1); box('#fff', at + 10, top + 9 + h, w, 1); box('#fff', at + 10, top + 10, 1, h); box('#fff', at + 9 + w, top + 10, 1, h);
+  for (let k = 0; k < n; k++) { const c = game.plays[i].pitches[k]; if (c === 'H') continue; const [px, py] = spotOf(i, k);
+    box(PITCH[c][1], clamp((px - x + 9) / 44) * 41 + at + 1, clamp((py - y + 9) / 50) * 47 + top + 1, k === n - 1 ? 4 : 3, k === n - 1 ? 4 : 3); }
 }
 function runnersFor(p) {
   const list = [], batting = p.kind < STEAL || p.kind >= ERROR;
@@ -394,23 +430,34 @@ function scenesFor(i) {
     out.push([1.3, () => drawField(p.side, [], null, -1), () => { shout(`${p.side ? 'Bottom' : 'Top'} ${p.inning}`); say(`${match[p.side].name} batting`, `${arm.name} pitching`); hud(p, true); }]);
   const previous = game.plays.slice(0, i).reverse().find(q => q.side === p.side);
   if (previous && previous.pitcher !== p.pitcher) out.push([1.4, u => drawPlate(p.side, bat.hand, arm.hand, 0, false), () => { shout('New pitcher'); say(`Now pitching: ${arm.name}`, arm.line || ''); }]);
-  const lands = () => { finish(i); shout(SHOUT[p.kind]); };
+  const lands = () => { finish(i); $('count').hidden = true; shout(SHOUT[p.kind]); };
 
   if (p.kind === STEAL || p.kind === CAUGHT) {
     out.push([1.1, u => drawField(p.side, runnersFor(p), [160, mix(168, 84, clamp(u * 1.4 - .3)), 8 * Math.sin(Math.PI * clamp(u * 1.4 - .3))], -1, null, u), () => { shout(''); say(`${bat.name} takes off for second...`); }]);
     out.push([.9, () => drawField(p.side, runnersFor(p), null, -1, null, 1), lands]);
     return out;
   }
-  const contact = ![SO, BB, HBP, WILD].includes(p.kind), swings = contact || p.kind === SO;
+  const pitches = p.pitches || '', last1 = pitches.length - 1;
+  const contact = ![SO, BB, HBP, WILD].includes(p.kind), swings = contact || p.kind === SO && pitches[last1] !== 'C';
   const left = bat.hand === 'L' || bat.hand === 'S' && arm.hand !== 'L';
-  const spot = {[HBP]: [left ? 206 : 114, 132], [BB]: [left ? 140 : 180, 160], [WILD]: [left ? 128 : 192, 176]}[p.kind] || [160, 142];
+  const spot = p.kind === WILD ? [left ? 128 : 192, 176] : spotOf(i, last1);
   out.push([.7, u => drawPlate(p.side, bat.hand, arm.hand, u > .55 ? 1 : 0, false), () => { shout(''); say(p.kind === WILD ? `${arm.name} deals...` : `${bat.name} vs ${arm.name}`, p.kind === WILD ? '' : bat.line); }]);
-  const from = [arm.hand === 'L' ? 151 : 169, 76];
-  out.push([.42, u => drawPlate(p.side, bat.hand, arm.hand, 2, swings && u > .78, [mix(from[0], spot[0], u), mix(from[1], spot[1], u * u), u]), () => beep(180, .04)]);
+  const from = [arm.hand === 'L' ? 151 : 169, 76], plate = (pose, swing, ball) => drawPlate(p.side, bat.hand, arm.hand, pose, swing, ball);
+  if (last1 >= 0) { const start = out[out.length - 1][2]; out[out.length - 1][2] = () => { start(); showCount(0, 0); }; }
+  if (every) for (let n = 0; n < last1; n++) {   // everything up to the pitch that decides it
+    const c = pitches[n], to = spotOf(i, n), swung = c === 'S' || c === 'F', [b, s] = countAfter(pitches, n + 1), off = chance(i, 60 + n) < .5 ? -1 : 1;
+    if (n) out.push([.32, u => { plate(u > .5 ? 1 : 0, false); drawChart(i, n); }, () => shout('')]);
+    out.push([.36, u => { plate(2, swung && u > .78, [mix(from[0], to[0], u), mix(from[1], to[1], u * u), u]); drawChart(i, n); }, () => beep(180, .04)]);
+    out.push([.5, u => { plate(2, swung, c === 'F' ? (u < .6 ? [to[0] + off * u * 150, to[1] - u * 170, 1 - u] : null) : c === 'B' && u < .5 ? [...to, 1] : null); drawChart(i, n + 1); },
+      () => { shout(PITCH[c][0]); showCount(b, s); beep(c === 'B' ? 240 : c === 'F' ? 520 : 330, .05); say(`${bat.name} vs ${arm.name}`, `${b}-${s}${b === 3 && s === 2 ? ', full count' : ''}`); }]);
+  }
+  if (every && last1 > 0) out.push([.32, u => { plate(u > .5 ? 1 : 0, false); drawChart(i, last1); }, () => shout('')]);
+  out.push([.42, u => { plate(2, swings && u > .78, [mix(from[0], spot[0], u), mix(from[1], spot[1], u * u), u]); if (every && last1 >= 0) drawChart(i, last1); }, () => { shout(''); if (last1 >= 0) showCount(...countAfter(pitches, last1)); beep(180, .04); }]);
+  out[out.length - 1].decides = true;
   if (!contact) {
     if (p.kind === WILD) out.push([1, u => drawField(p.side, runnersFor(p), [mix(160, 184, u), mix(164, 176, u), 0], 8, [182, 177], u), lands]);
     else {
-      out.push([.9, () => drawPlate(p.side, bat.hand, arm.hand, 2, swings), lands]);
+      out.push([.9, () => { plate(2, swings); if (every) drawChart(i, last1 + 1); }, () => { lands(); if (p.kind === SO && !swings) shout('Strike three, looking!'); }]);
       if (p.kind !== SO) out.push([.8, u => drawField(p.side, runnersFor(p), null, -1, null, u)]);
     }
     return out;
@@ -467,12 +514,17 @@ function tables(count) {
     $('b' + s).innerHTML = `<table><thead><tr><th>Batter</th><th>Pos</th><th>AB</th><th>H</th><th>HR</th><th>RBI</th></tr></thead><tbody>${game.teams[s].lineup.map((p, i) => {
       const b = box[s][i]; return `<tr${count < game.plays.length && now && now.side === s && now.player === i ? ' class="up"' : ''}><td>${esc(p.name)}<small>${esc(p.line)}</small></td><td>${esc(p.pos)}</td><td>${b.ab}</td><td>${b.h}</td><td>${b.hr}</td><td>${b.rbi}</td></tr>`; }).join('')}</tbody></table>`;
   }
+  for (const s of [0, 1]) {   // who pitched for team s
+    const arms = [];
+    for (const p of seen) if (p.side !== s && p.pitches) { const a = arms[p.pitcher] ||= {name: pitcherOf(p).name, faced: 0, p: 0, s: 0, h: 0, bb: 0, so: 0}; a.faced++; a.p += p.pitches.length; a.s += p.pitches.replace(/[BH]/g, '').length; a.h += p.kind >= B1 && p.kind <= HR; a.bb += p.kind === BB; a.so += p.kind === SO; }
+    $('b' + s).innerHTML += `<table class="arms"><thead><tr>${['Pitcher', 'BF', 'P-S', 'H', 'BB', 'SO'].map(t => `<th>${t}</th>`).join('')}</tr></thead><tbody>${arms.filter(Boolean).map(a => `<tr><td>${esc(a.name === 'the bullpen' ? 'Bullpen' : a.name)}</td><td>${a.faced}</td><td>${a.p}-${a.s}</td><td>${a.h}</td><td>${a.bb}</td><td>${a.so}</td></tr>`).join('') || '<tr><td colspan="6">Nobody yet</td></tr>'}</tbody></table>`;
+  }
   return box;
 }
 function logPlay(i) {
   const p = game.plays[i], last = game.plays[i - 1], rows = [];
   if (!game.duel && (!last || last.side !== p.side || last.inning !== p.inning)) rows.push(['inn', `${p.side ? 'Bottom' : 'Top'} ${p.inning}, ${match[p.side].name}`]);
-  rows.push([p.scored ? 'run' : '', describe(p, i) + (game.duel ? `, ${worthText(p)}` : p.scored ? `. ${p.scored} ${p.scored > 1 ? 'runs score' : 'run scores'}, ${p.runs[0]}-${p.runs[1]}` : '')]);
+  rows.push([p.scored ? 'run' : '', describe(p, i) + howLong(p) + (game.duel ? `, ${worthText(p)}` : p.scored ? `. ${p.scored} ${p.scored > 1 ? 'runs score' : 'run scores'}, ${p.runs[0]}-${p.runs[1]}` : '')]);
   for (const [cls, text] of rows) { const li = document.createElement('li'); li.className = cls; li.textContent = text; $('log').append(li); }
 }
 function finish(i) {   // the result of play i becomes public
@@ -486,7 +538,7 @@ function finish(i) {   // the result of play i becomes public
   else if (p.outs > (p.outsBefore || 0)) beep(140, .15);
 }
 function final() {
-  over = true; $('pause').textContent = 'Replay'; $('skip').disabled = true;
+  over = true; $('pause').textContent = 'Replay'; $('skip').disabled = $('nextbat').disabled = true; $('count').hidden = true;
   if (game.duel) return finalDuel();
   const p = game.plays[game.plays.length - 1], won = +(p.runs[1] > p.runs[0]), box = tables(done);
   const stars = box.flatMap((t, s) => t.map((b, i) => ({...b, name: game.teams[s].lineup[i].name, v: b.h + 2 * b.hr + b.rbi + (s === won)}))).sort((a, b) => b.v - a.v);
@@ -500,6 +552,7 @@ function final() {
 // ---- Running the game -----------------------------------------------------------
 let engine, match = [team('teams/legends.txt'), team('teams/moderns.txt')], game = null;
 let mode = 'play', drafting = false, picked = ['b|judgeaa01|2024', 'p|skubata01|2024'], kept = {};
+let every = true; try { every = localStorage.getItem('platerunner-pitches') !== 'off'; } catch {}
 let done = 0, scenes = [], clock = 0, begun = false, paused = false, over = false, speed = 1, lastFrame = 0;
 const call = (name, types, ...args) => { const r = JSON.parse(engine.cwrap(name, 'string', types)(...args)); if (r.error) throw Error(r.error); return r; };
 
@@ -509,7 +562,7 @@ function showOdds(away, what) {
   $('odds').setAttribute('aria-label', `Win odds over ${what}: ${match[0].name} ${Math.round(away)}%, ${match[1].name} ${Math.round(100 - away)}%`);
 }
 function begin(from) {
-  $('log').textContent = ''; $('pause').textContent = 'Pause'; $('skip').disabled = false; shout('');
+  $('log').textContent = ''; $('pause').textContent = 'Pause'; $('skip').disabled = $('nextbat').disabled = false; $('count').hidden = true; shout('');
   done = Math.min(from, game.plays.length); paused = over = false;
   for (let i = 0; i < done; i++) logPlay(i);
   tables(done); hud(game.plays[Math.max(0, done - 1)], !done); $('log').scrollTop = 1e6;
@@ -520,9 +573,9 @@ function startGame(seed, from = 0, specs = [$('away').value, $('home').value], c
   if (match[0].code === match[1].code) match = match.map(t => ({...t, code: t.spec.includes(' ') && match[0].spec !== match[1].spec ? `${t.code}'${t.spec.slice(-2)}` : t.code}));
   const raw = call('pr_game', ['string', 'string', 'number'], match[0].spec, match[1].spec, seed);
   game = {seed, teams: raw.teams, plays: [], cup: cupGame};
-  for (const [kind, inning, side, player, pitcher, a, b, c, outs, r0, r1] of raw.plays) {
+  for (const [kind, inning, side, player, pitcher, a, b, c, outs, r0, r1, pitches] of raw.plays) {
     const last = game.plays[game.plays.length - 1], same = last && last.side === side && last.inning === inning, runsBefore = last ? last.runs : [0, 0];
-    game.plays.push({kind, inning, side, player, pitcher, bases: [a, b, c], outs, runs: [r0, r1], runsBefore, scored: r0 + r1 - runsBefore[0] - runsBefore[1],
+    game.plays.push({kind, inning, side, player, pitcher, pitches, bases: [a, b, c], outs, runs: [r0, r1], runsBefore, scored: r0 + r1 - runsBefore[0] - runsBefore[1],
       before: same ? last.bases : [-1, -1, -1], outsBefore: same ? last.outs : 0});
   }
   $('cupline').hidden = $('tobracket').hidden = !cupGame; $('nextgame').hidden = true;
@@ -704,7 +757,7 @@ function startDuel(seed, from = 0, what = {picked, turns: +$('turns').value}) {
     const gain = bats[owner] ? raw.runs[kind] : -raw.runs[kind], bases = [-1, -1, -1];
     runs = runs.map((v, s) => v + (s === owner ? gain : direct ? -gain : 0));
     if (kind === BB || kind === HBP || kind === B1) bases[0] = 0; else if (kind === B2) bases[1] = 0; else if (kind === B3) bases[2] = 0;
-    game.plays.push({kind, owner, side, gain, runs, runsBefore, inning: 1, player: 0, pitcher: 0, bases, before: [-1, -1, -1],
+    game.plays.push({kind, owner, side, gain, pitches: raw.pitches[i], runs, runsBefore, inning: 1, player: 0, pitcher: 0, bases, before: [-1, -1, -1],
       outs: +(kind === OUT || kind === SO), outsBefore: 0, scored: 0, turn: direct ? i + 1 : (i >> 1) + 1});
   });
   const [a, b] = raw.odds; showOdds(a + b ? a / (a + b) * 100 : 50, '10,000 simulated duels');
@@ -720,9 +773,9 @@ function duelTable(count) {
   const seen = game.plays.slice(0, count), {direct, bats} = game.duel;
   const rows = match.map((t, s) => {
     const own = direct ? seen : seen.filter(p => p.owner === s), n = (...kinds) => own.filter(p => kinds.includes(p.kind)).length;
-    return [`${esc(t.name)}<small>${bats[s] ? 'Batting' : 'Pitching'}. ${esc((bats[s] ? game.teams[s].lineup : game.teams[s].staff)[0].line)}</small>`, own.length, n(B1, B2, B3, HR), n(HR), n(BB, HBP), n(SO), signed(seen.length ? seen[seen.length - 1].runs[s] : 0)];
+    return [`${esc(t.name)}<small>${bats[s] ? 'Batting' : 'Pitching'}. ${esc((bats[s] ? game.teams[s].lineup : game.teams[s].staff)[0].line)}</small>`, own.length, own.reduce((n, p) => n + p.pitches.length, 0), n(B1, B2, B3, HR), n(HR), n(BB, HBP), n(SO), signed(seen.length ? seen[seen.length - 1].runs[s] : 0)];
   });
-  $('duelbox').innerHTML = `<table><thead><tr>${['Duel', 'PA', 'H', 'HR', 'BB', 'SO', 'Runs'].map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>
+  $('duelbox').innerHTML = `<table><thead><tr>${['Duel', 'PA', 'Pitches', 'H', 'HR', 'BB', 'SO', 'Runs'].map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>
     <p class="note">${direct ? 'Every result moves the score: hits and walks toward the batter, outs toward the pitcher. It is set so that an average batter and pitcher would break even.' : `They take turns against average ${bats[0] ? 'pitching' : 'hitters'}. The score is runs ${bats[0] ? 'created' : 'saved'} compared with an average player.`} BB includes hit by pitch. The bar at the top shows who wins over 10,000 duels this long.</p>`;
 }
 function finalDuel() {
@@ -1100,6 +1153,16 @@ $('random').addEventListener('click', () => { for (const id of ['away', 'home'])
 $('pause').addEventListener('click', () => { if (!game) return; if (over) return game.duel ? startDuel(game.seed, 0, game.duel) : startGame(game.seed, 0, match.map(t => t.spec), game.cup); paused = !paused; $('pause').textContent = paused ? 'Resume' : 'Pause'; });
 const setSpeed = s => { speed = s; $('speed').textContent = `Speed ${s}x`; };
 $('speed').addEventListener('click', () => setSpeed(speed === 4 ? 1 : speed * 2));
+const showEvery = () => { $('every').textContent = every ? 'Every pitch' : 'Quick at-bats'; $('every').setAttribute('aria-pressed', every); };
+$('every').addEventListener('click', () => { every = !every; showEvery(); try { localStorage.setItem('platerunner-pitches', every ? 'on' : 'off'); } catch {} if (!every) toDecider(); });
+showEvery();
+// Jump to the pitch that decides this at-bat, if it has not been thrown yet.
+function toDecider() { const at = scenes.findIndex(s => s.decides); if (at < 1) return at === 0; scenes = scenes.slice(at); clock = 0; begun = false; return true; }
+$('nextbat').addEventListener('click', () => {
+  if (!game || over) return;
+  if (scenes.length && !toDecider()) { const i = done; scenes = []; if (i < game.plays.length) { scenes = scenesFor(i); clock = 0; begun = false; toDecider(); } }
+  if (paused) $('pause').click();
+});
 $('skip').addEventListener('click', () => { if (!game || over) return; const was = loud; loud = false; while (done < game.plays.length) finish(done); loud = was; scenes = []; final(); });
 $('sound').addEventListener('click', () => { loud = !loud; if (loud) { try { audio = audio || new AudioContext(); audio.resume(); } catch { loud = false; } } $('sound').textContent = loud ? 'Sound on' : 'Sound off'; $('sound').setAttribute('aria-pressed', loud); beep(660, .08); });
 

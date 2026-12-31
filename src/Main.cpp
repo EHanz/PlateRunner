@@ -7,6 +7,7 @@
 #include <string>
 #include <vector>
 
+#include "Pitches.h"
 #include "Sim.h"
 #include "Stats.h"
 
@@ -144,8 +145,9 @@ void cmdGame(const Database& db, const Options& o) {
 
 void cmdPlay(const Database& db, const Options& o) {
     const Team away = loadTeam(db, o.args[1]), home = loadTeam(db, o.args[2]);
-    Rng rng(o.seed);
-    const GameResult g = Matchup(away, home).play(rng, &std::cout);
+    Rng rng(o.seed), pitches = pitchRng(o.seed);
+    std::cout << "Pitches: B ball, C called strike, S swinging strike, F foul, X in play, H hit batter\n";
+    const GameResult g = Matchup(away, home).play(rng, &std::cout, nullptr, &pitches);
     std::cout << "\n" << (g.runs[0] > g.runs[1] ? away : home).name << " win "
               << std::max(g.runs[0], g.runs[1]) << "-" << std::min(g.runs[0], g.runs[1])
               << "   (replay with --seed " << o.seed << ")\n" << std::flush;
