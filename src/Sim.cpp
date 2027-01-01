@@ -31,6 +31,15 @@ const double kWildPitch = 0.022;  // or passed ball, per batter with men on
 //                               OUT   SO    BB   HBP  1B   2B   3B    HR
 const int kRunValue[NUM_EVENTS] = {-270, -270, 310, 330, 450, 770, 1050, 1400};
 
+// Bunts with a runner on, roughly as they go in the majors. With a runner on
+// third they work less often. What is left over is a pop-up or a strikeout.
+const double kBuntHit = 0.08;
+const double kBuntWorks = 0.72, kSqueezeWorks = 0.56;
+const double kBuntLosesRunner = 0.10, kSqueezeLosesRunner = 0.26;
+
+// A tired pitcher, per batter past his usual number, for up to 20 batters.
+const double kTiredHits = 0.02, kTiredHomers = 0.03, kTiredStrikeouts = 0.01;
+
 const char* const kCall[NUM_EVENTS] = {"is out",  "strikes out", "walks",  "is hit by a pitch",
                                        "singles", "doubles",     "triples", "HOMERS"};
 
@@ -74,15 +83,17 @@ Rates matchup(const Player& batter, const Player& pitcher, double park) {
     return r;
 }
 
-namespace {
-
-// Batters a pitcher faces before leaving a game.
 int battersPerGame(const Player& pitcher) {
     const double perGame = pitcher.games ? double(pitcher.pa) / pitcher.games : 0;
     return std::max(3, std::min(36, static_cast<int>(std::lround(perGame))));
 }
 
-}  // namespace
+double stealChance(const Player& runner, int from) {
+    // Success rates come from the times a runner chose to go. One who hardly
+    // ever ran would do worse if sent at any moment.
+    const double willing = std::min(1.0, runner.stealAttempt / 0.10);
+    return runner.stealSuccess * (0.62 + 0.38 * willing) * (from ? 0.93 : 1.0);
+}
 
 double runsPerGame(const Player& p) {
     const bool bats = p.kind == Kind::Batter;
@@ -367,7 +378,16 @@ const Player& Matchup::pitcherFor(int side, int index) const {
     return index < static_cast<int>(staff.size()) ? staff[index] : bullpen_;
 }
 
-GameResult Matchup::play(Rng& rng, std::ostream* log, std::vector<Play>* plays, Rng* pitches) const {
+static Player tired(Player p, int batters) {
+    const int n = std::min(batters, 20);
+    for (int e : {BB, HBP, B1, B2, B3}) p.ratio[e] *= 1 + kTiredHits * n;
+    p.ratio[HR] *= 1 + kTiredHomers * n;
+    p.ratio[SO] *= 1 - kTiredStrikeouts * n;
+    return p;
+}
+
+GameResult Matchup::play(Rng& rng, std::ostream* log, std::vector<Play>* plays, Rng* pitches,
+                         const Manager* manager) const {
     struct Line { int ab = 0, h = 0, hr = 0, rbi = 0; };
     GameResult game;
     int upNext[2] = {0, 0}, pitcher[2] = {0, 0}, faced[2] = {0, 0};
@@ -379,6 +399,19 @@ GameResult Matchup::play(Rng& rng, std::ostream* log, std::vector<Play>* plays, 
 
     auto pitcherName = [&](int side) { return pitcherFor(side, pitcher[side]).name; };
 
+    int byHand = manager ? manager->sides : 0, moment = -1;
+    std::vector<bool> used[2];  // pitchers who have been in the game
+    for (int side = 0; side < 2; ++side) {
+        used[side].assign(limits_[side].size(), false);
+        used[side][0] = true;
+    }
+    auto bringIn = [&](int side, int arm) {
+        pitcher[side] = arm;
+        used[side][arm] = true;
+        faced[side] = 0;
+        if (log) *log << "  Now pitching: " << pitcherName(side) << "\n";
+    };
+
     bool over = false;
     for (int inning = 1; !over; ++inning) {
         game.innings = inning;
@@ -389,22 +422,50 @@ GameResult Matchup::play(Rng& rng, std::ostream* log, std::vector<Play>* plays, 
             bool mayRun = false;         // runner on first has not yet decided to go
             int outs = 0;
             const int before = game.runs[side];
-            auto record = [&](int kind, int player, const std::string& sequence = "") {
+            auto record = [&](int kind, int player, const std::string& sequence = "",
+                              bool bunt = false) {
                 if (plays)
                     plays->push_back({kind, inning, side, player, pitcher[side],
-                                      {base[0], base[1], base[2]}, outs, {game.runs[0], game.runs[1]}, sequence});
+                                      {base[0], base[1], base[2]}, outs, {game.runs[0], game.runs[1]}, sequence, moment, bunt});
             };
             if (log)
                 *log << "\n" << (side ? "Bottom " : "Top ") << inning << " - " << teams_[side]->name
                      << " vs " << pitcherName(side) << "\n";
 
             while (outs < 3 && !over) {
-                if (faced[side] >= limits_[side][pitcher[side]]) {
-                    ++pitcher[side];
-                    faced[side] = 0;
-                    if (log) *log << "  Now pitching: " << pitcherName(side) << "\n";
+                ++moment;
+                const bool batsByHand = byHand >> side & 1, pitchesByHand = byHand >> (1 - side) & 1;
+                if (!pitchesByHand && faced[side] >= limits_[side][pitcher[side]]) {
+                    // The next man up. The bullpen at the end never runs out.
+                    int arm = 0;
+                    while (arm + 1 < static_cast<int>(used[side].size()) && used[side][arm]) ++arm;
+                    bringIn(side, arm);
                 }
-                if (mayRun && base[0] >= 0 && base[1] < 0) {
+                Call call;
+                if (byHand)
+                    call = manager->decide({moment, inning, side, upNext[side], pitcher[side], faced[side],
+                                            {base[0], base[1], base[2]}, outs, {game.runs[0], game.runs[1]}});
+                if (call.what == Call::HAND_OVER) {
+                    byHand = 0;
+                    continue;
+                }
+                if (call.what == Call::NEW_PITCHER && pitchesByHand && call.arg >= 0 &&
+                    call.arg < static_cast<int>(used[side].size()) && !used[side][call.arg]) {
+                    bringIn(side, call.arg);
+                    continue;
+                }
+                if (call.what == Call::STEAL_BASE && batsByHand && (call.arg == 0 || call.arg == 1) &&
+                    base[call.arg] >= 0 && base[call.arg + 1] < 0) {
+                    const int thief = base[call.arg];
+                    const bool safe = rng.chance(stealChance(lineup[thief], call.arg));
+                    base[call.arg] = -1;
+                    if (safe) base[call.arg + 1] = thief;
+                    else ++outs;
+                    mayRun = false;
+                    record(safe ? STEAL : CAUGHT, thief);
+                    continue;
+                }
+                if (!batsByHand && mayRun && base[0] >= 0 && base[1] < 0) {
                     const Player& runner = lineup[base[0]];
                     if (rng.chance(runner.stealAttempt)) {
                         const bool safe = rng.chance(runner.stealSuccess);
@@ -437,27 +498,68 @@ GameResult Matchup::play(Rng& rng, std::ostream* log, std::vector<Play>* plays, 
                         if (log) *log << "  WALK-OFF!\n";
                         break;
                     }
+                    if (byHand) continue;  // things have changed, so ask again
                 }
 
                 const int batter = upNext[side];
                 upNext[side] = (batter + 1) % 9;
                 ++faced[side];
-                const Event event = tables_[side][pitcher[side]][batter].roll(rng);
+                const bool walked = call.what == Call::WALK_HIM && pitchesByHand;
+                const bool bunts = !walked && call.what == Call::BUNT && batsByHand && outs < 2 &&
+                                   (base[0] >= 0 || base[1] >= 0 || base[2] >= 0);
+                const int extra = pitchesByHand ? faced[side] - limits_[side][pitcher[side]] : 0;
+                Event event;
+                if (walked) event = BB;
+                else if (extra <= 0) event = tables_[side][pitcher[side]][batter].roll(rng);
+                else event = EventTable(matchup(lineup[batter], tired(pitcherFor(side, pitcher[side]), extra),
+                                                teams_[1]->park)).roll(rng);
                 std::string sequence;
-                if (pitches) {
-                    sequence = PitchModel(matchup(lineup[batter], pitcherFor(side, pitcher[side]), teams_[1]->park))
-                                   .draw(event, *pitches);
-                    thrown[side].resize(pitcher[side] + 1);
-                    auto& count = thrown[side].back();
+                if (bunts) event = OUT;  // at least, the ball is in play
+                if (pitches && !walked) {
+                    const Player& arm = pitcherFor(side, pitcher[side]);
+                    sequence = PitchModel(matchup(lineup[batter], extra > 0 ? tired(arm, extra) : arm,
+                                                  teams_[1]->park)).draw(event, *pitches);
+                    if (static_cast<int>(thrown[side].size()) <= pitcher[side]) thrown[side].resize(pitcher[side] + 1);
+                    auto& count = thrown[side][pitcher[side]];
                     count[0] += static_cast<int>(sequence.size());
                     count[1] += static_cast<int>(std::count_if(sequence.begin(), sequence.end(),
                                                                [](char c) { return c != 'B' && c != 'H'; }));
                 }
                 int scored = 0;
                 const char* note = "";
-                int kind = event;
+                int kind = walked ? static_cast<int>(INTENTIONAL_WALK) : event;
 
-                switch (event) {
+                if (bunts) {
+                    const bool squeeze = base[2] >= 0;
+                    const double works = squeeze ? kSqueezeWorks : kBuntWorks;
+                    const double loses = squeeze ? kSqueezeLosesRunner : kBuntLosesRunner;
+                    const double u = rng.uniform();
+                    if (u < kBuntHit + works) {  // everyone moves up one
+                        scored += base[2] >= 0;
+                        base[2] = base[1];
+                        base[1] = base[0];
+                        base[0] = -1;
+                        if (u < kBuntHit) {
+                            event = B1;
+                            kind = B1;
+                            base[0] = batter;
+                        } else {
+                            kind = SACRIFICE;
+                            ++outs;
+                        }
+                    } else {
+                        ++outs;
+                        if (u < kBuntHit + works + loses) {
+                            kind = FORCED;
+                            base[base[2] >= 0 ? 2 : base[1] >= 0 ? 1 : 0] = -1;
+                            if (base[0] >= 0) {
+                                if (base[1] >= 0) base[2] = base[1];
+                                base[1] = base[0];
+                            }
+                            base[0] = batter;
+                        }
+                    }
+                } else switch (event) {
                 case HR:
                     for (int& r : base) { scored += r >= 0; r = -1; }
                     ++scored;
@@ -552,7 +654,7 @@ GameResult Matchup::play(Rng& rng, std::ostream* log, std::vector<Play>* plays, 
                     over = true;
                 }
                 game.runs[side] += scored;
-                record(kind, batter, sequence);
+                record(kind, batter, sequence, bunts);
 
                 if (log) {
                     const bool hit = event >= B1;

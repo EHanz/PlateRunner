@@ -1,6 +1,7 @@
 #pragma once
 #include <array>
 #include <cstdint>
+#include <functional>
 #include <iosfwd>
 #include <string>
 #include <vector>
@@ -75,7 +76,10 @@ struct GameResult {
 
 // One moment of a game, for front ends that draw it. `kind` is an Event or one
 // of these extras.
-enum PlayKind { STEAL = NUM_EVENTS, CAUGHT, WILD_PITCH, ERROR, DOUBLE_PLAY };
+enum PlayKind { STEAL = NUM_EVENTS, CAUGHT, WILD_PITCH, ERROR, DOUBLE_PLAY,
+                SACRIFICE,         // a bunt: batter out, runners up one
+                FORCED,            // a bunt that costs the lead runner instead
+                INTENTIONAL_WALK };
 struct Play {
     int kind, inning, side;  // side 0 is the away team batting
     int player;              // lineup index of the batter, or of the base stealer
@@ -84,7 +88,45 @@ struct Play {
     int outs;                  // afterwards
     int runs[2];               // afterwards
     std::string pitches;       // see Pitches.h; empty if no batter was up
+    int moment;                // the Moment it came from
+    bool bunt;
 };
+
+// The state of the game whenever a manager could step in.
+struct Moment {
+    int index, inning, side;   // side 0 is the away team batting
+    int batter, pitcher;       // as in Play
+    int faced;                 // batters this pitcher has already faced
+    std::array<int, 3> bases;
+    int outs;
+    int runs[2];
+};
+
+// What a manager can say. Calls that make no sense at the time are ignored.
+struct Call {
+    enum What {
+        PLAY_ON,
+        STEAL_BASE,      // arg: 0 for the runner on first, 1 for the one on second
+        BUNT,            // needs a runner and fewer than two outs
+        WALK_HIM,
+        NEW_PITCHER,     // arg: index into the staff; nobody comes back
+        HAND_OVER        // the simulation manages from here
+    } what = PLAY_ON;
+    int arg = 0;
+};
+
+// Runs one or both teams by hand. They never steal or change pitchers unless
+// told to, and a pitcher kept in past his usual number of batters gets tired.
+struct Manager {
+    int sides = 0;  // 1 for the away team, 2 for the home team, 3 for both
+    std::function<Call(const Moment&)> decide;
+};
+
+// Chance that `runner` makes it when sent, from first (0) or from second (1).
+double stealChance(const Player& runner, int from);
+
+// Batters a pitcher faces before he leaves, or starts to tire.
+int battersPerGame(const Player& pitcher);
 
 class Matchup {
 public:
@@ -93,7 +135,7 @@ public:
     // and with `plays` set, records every play. Pitches are filled in only if
     // `pitches` is set, and use only its numbers, so they never change a game.
     GameResult play(Rng& rng, std::ostream* log = nullptr, std::vector<Play>* plays = nullptr,
-                    Rng* pitches = nullptr) const;
+                    Rng* pitches = nullptr, const Manager* manager = nullptr) const;
 
 private:
     const Team* teams_[2];

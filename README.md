@@ -120,6 +120,19 @@ then a sequence is drawn from those that end in the known result. The baseline
 is a rough approximation of recent major-league pitches, and where each pitch
 crosses the plate is only for show.
 
+### Managing a team
+
+In the browser, choose who you manage before you press Play ball, or press
+Manage in the playoffs. The game stops at key moments, or at every batter if you
+prefer, and lets you steal second or third, bunt, walk a batter on purpose or
+change pitchers. Your team does none of these unless you say so, and a pitcher
+left in past a usual outing gives up more hits and homers with each batter.
+
+A managed game is its seed plus the list of your calls, replayed from the first
+pitch each time, so nothing that has already happened can change. Steal chances
+come from each runner's own record. Bunt results and how fast pitchers tire are
+rough estimates. The win odds shown are for the computer managing both sides.
+
 ### How accurate is it?
 
 Asked to predict hitters and pitchers one season ahead (the last season of each
