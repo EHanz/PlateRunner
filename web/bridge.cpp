@@ -7,6 +7,7 @@
 #include <map>
 #include <stdexcept>
 
+#include "Pitches.h"
 #include "Sim.h"
 #include "Stats.h"
 
@@ -147,13 +148,13 @@ EMSCRIPTEN_KEEPALIVE const char* pr_clubs() {
 }
 
 // One game. Plays are [kind, inning, side, player, pitcher, on1, on2, on3,
-// outs, awayRuns, homeRuns].
+// outs, awayRuns, homeRuns, pitches], with pitches as in Pitches.h.
 EMSCRIPTEN_KEEPALIVE const char* pr_game(const char* away, const char* home, unsigned seed) {
     return answer([&] {
         const Team teams[2] = {loadTeam(db(), away), loadTeam(db(), home)};
         std::vector<Play> plays;
-        Rng rng(seed);
-        Matchup(teams[0], teams[1]).play(rng, nullptr, &plays);
+        Rng rng(seed), pitches = pitchRng(seed);
+        Matchup(teams[0], teams[1]).play(rng, nullptr, &plays, &pitches);
         std::string out = "{\"teams\":[";
         for (int s = 0; s < 2; ++s)
             out += (s ? ",{\"lineup\":" : "{\"lineup\":") + playersJson(teams[s].batters, teams[s].positions) +
@@ -165,7 +166,7 @@ EMSCRIPTEN_KEEPALIVE const char* pr_game(const char* away, const char* home, uns
             for (int v : {p.kind, p.inning, p.side, p.player, p.pitcher, p.bases[0], p.bases[1], p.bases[2],
                           p.outs, p.runs[0]})
                 out += std::to_string(v) + ",";
-            out += std::to_string(p.runs[1]) + "]";
+            out += std::to_string(p.runs[1]) + ",\"" + p.pitches + "\"]";
         }
         return out + "]}";
     });
@@ -228,18 +229,23 @@ EMSCRIPTEN_KEEPALIVE const char* pr_seasons(const char* id) {
 }
 
 // One duel of `pa` turns each: the result of every turn (A, B, A, B, ... or, for
-// a batter against a pitcher, their shared turns), what each kind of result is
+// a batter against a pitcher, their shared turns), the pitches of each, what each kind of result is
 // worth in runs to the batter, and how often each player wins such a duel.
 EMSCRIPTEN_KEEPALIVE const char* pr_duel(const char* first, const char* second, int pa, unsigned seed) {
     return answer([&] {
         const Player &a = db().find(first), &b = db().find(second);
         const EventTable tables[2] = {duelTable(a, b), duelTable(b, a)};
         const DuelResult odds = duel(a, b, 10000, pa, 1);
-        Rng rng(seed);
-        std::string out = "{\"players\":" + playersJson({a, b}, {}) + ",\"events\":[";
-        for (int i = 0; i < pa * (odds.direct ? 1 : 2); ++i)
-            out += (i ? "," : "") + std::to_string(tables[odds.direct ? 0 : i % 2].roll(rng));
-        out += "],\"runs\":[";
+        const PitchModel models[2] = {PitchModel(duelRates(a, b)), PitchModel(duelRates(b, a))};
+        Rng rng(seed), pitches = pitchRng(seed);
+        std::string thrown, out = "{\"players\":" + playersJson({a, b}, {}) + ",\"events\":[";
+        for (int i = 0; i < pa * (odds.direct ? 1 : 2); ++i) {
+            const int turn = odds.direct ? 0 : i % 2;
+            const Event event = tables[turn].roll(rng);
+            out += (i ? "," : "") + std::to_string(event);
+            thrown += (i ? ",\"" : "\"") + models[turn].draw(event, pitches) + "\"";
+        }
+        out += "],\"pitches\":[" + thrown + "],\"runs\":[";
         for (int e = 0; e < NUM_EVENTS; ++e)
             out += (e ? "," : "") + std::to_string(eventRuns(static_cast<Event>(e)));
         return out + "],\"odds\":[" + std::to_string(odds.wins[0] / 10000.0) + "," +

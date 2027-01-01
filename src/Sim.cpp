@@ -1,5 +1,7 @@
 #include "Sim.h"
 
+#include "Pitches.h"
+
 #include <algorithm>
 #include <atomic>
 #include <cctype>
@@ -108,12 +110,14 @@ double eventRuns(Event e) {
     return (kRunValue[e] - average) / 1000;
 }
 
-EventTable duelTable(const Player& p, const Player& rival) {
+Rates duelRates(const Player& p, const Player& rival) {
     const bool bats = p.kind == Kind::Batter;
     const Player average = averagePlayer(bats ? Kind::Pitcher : Kind::Batter, "average");
     const Player& other = p.kind == rival.kind ? average : rival;
-    return EventTable(bats ? matchup(p, other) : matchup(other, p));
+    return bats ? matchup(p, other) : matchup(other, p);
 }
+
+EventTable duelTable(const Player& p, const Player& rival) { return EventTable(duelRates(p, rival)); }
 
 DuelResult duel(const Player& a, const Player& b, uint64_t sims, int pa, uint64_t seed) {
     const bool direct = a.kind != b.kind;
@@ -347,7 +351,7 @@ Matchup::Matchup(const Team& away, const Team& home) : teams_{&away, &home} {
     for (int side = 0; side < 2; ++side) {
         // The staff `side` bats against, plus an average bullpen to finish up.
         std::vector<Player> staff = teams_[1 - side]->pitchers;
-        staff.push_back(averagePlayer(Kind::Pitcher, "the bullpen"));
+        staff.push_back(bullpen_);
         for (const Player& pitcher : staff) {
             std::array<EventTable, 9> row;
             for (int b = 0; b < 9; ++b) row[b] = EventTable(matchup(teams_[side]->batters[b], pitcher, home.park));
@@ -358,7 +362,12 @@ Matchup::Matchup(const Team& away, const Team& home) : teams_{&away, &home} {
     }
 }
 
-GameResult Matchup::play(Rng& rng, std::ostream* log, std::vector<Play>* plays) const {
+const Player& Matchup::pitcherFor(int side, int index) const {
+    const auto& staff = teams_[1 - side]->pitchers;
+    return index < static_cast<int>(staff.size()) ? staff[index] : bullpen_;
+}
+
+GameResult Matchup::play(Rng& rng, std::ostream* log, std::vector<Play>* plays, Rng* pitches) const {
     struct Line { int ab = 0, h = 0, hr = 0, rbi = 0; };
     GameResult game;
     int upNext[2] = {0, 0}, pitcher[2] = {0, 0}, faced[2] = {0, 0};
@@ -366,11 +375,9 @@ GameResult Matchup::play(Rng& rng, std::ostream* log, std::vector<Play>* plays) 
     int hits[2] = {0, 0};
     Line box[2][9];
 
-    auto pitcherName = [&](int side) {
-        const auto& staff = teams_[1 - side]->pitchers;
-        const size_t i = pitcher[side];
-        return i < staff.size() ? staff[i].name : std::string("the bullpen");
-    };
+    std::vector<std::array<int, 2>> thrown[2];  // pitches and strikes by each pitcher `side` faced
+
+    auto pitcherName = [&](int side) { return pitcherFor(side, pitcher[side]).name; };
 
     bool over = false;
     for (int inning = 1; !over; ++inning) {
@@ -382,10 +389,10 @@ GameResult Matchup::play(Rng& rng, std::ostream* log, std::vector<Play>* plays) 
             bool mayRun = false;         // runner on first has not yet decided to go
             int outs = 0;
             const int before = game.runs[side];
-            auto record = [&](int kind, int player) {
+            auto record = [&](int kind, int player, const std::string& sequence = "") {
                 if (plays)
                     plays->push_back({kind, inning, side, player, pitcher[side],
-                                      {base[0], base[1], base[2]}, outs, {game.runs[0], game.runs[1]}});
+                                      {base[0], base[1], base[2]}, outs, {game.runs[0], game.runs[1]}, sequence});
             };
             if (log)
                 *log << "\n" << (side ? "Bottom " : "Top ") << inning << " - " << teams_[side]->name
@@ -436,6 +443,16 @@ GameResult Matchup::play(Rng& rng, std::ostream* log, std::vector<Play>* plays) 
                 upNext[side] = (batter + 1) % 9;
                 ++faced[side];
                 const Event event = tables_[side][pitcher[side]][batter].roll(rng);
+                std::string sequence;
+                if (pitches) {
+                    sequence = PitchModel(matchup(lineup[batter], pitcherFor(side, pitcher[side]), teams_[1]->park))
+                                   .draw(event, *pitches);
+                    thrown[side].resize(pitcher[side] + 1);
+                    auto& count = thrown[side].back();
+                    count[0] += static_cast<int>(sequence.size());
+                    count[1] += static_cast<int>(std::count_if(sequence.begin(), sequence.end(),
+                                                               [](char c) { return c != 'B' && c != 'H'; }));
+                }
                 int scored = 0;
                 const char* note = "";
                 int kind = event;
@@ -535,7 +552,7 @@ GameResult Matchup::play(Rng& rng, std::ostream* log, std::vector<Play>* plays) 
                     over = true;
                 }
                 game.runs[side] += scored;
-                record(kind, batter);
+                record(kind, batter, sequence);
 
                 if (log) {
                     const bool hit = event >= B1;
@@ -546,6 +563,7 @@ GameResult Matchup::play(Rng& rng, std::ostream* log, std::vector<Play>* plays) 
                     line.rbi += scored;
                     hits[side] += hit;
                     *log << "  " << lineup[batter].name << " " << kCall[event] << note;
+                    if (pitches) *log << "  [" << sequence << "]";
                     if (scored)
                         *log << "  ** " << scored << (scored == 1 ? " run scores" : " runs score") << ", "
                              << game.runs[0] << "-" << game.runs[1];
@@ -579,6 +597,10 @@ GameResult Matchup::play(Rng& rng, std::ostream* log, std::vector<Play>* plays) 
                      << std::setw(3) << l.ab << std::setw(3) << l.h << std::setw(3) << l.hr << std::setw(4)
                      << l.rbi << "\n";
             }
+            for (size_t i = 0; i < thrown[1 - side].size(); ++i)
+                *log << (i ? ", " : "  Pitches: ") << pitcherFor(1 - side, static_cast<int>(i)).name << " "
+                     << thrown[1 - side][i][0] << " (" << thrown[1 - side][i][1] << " strikes)";
+            if (pitches) *log << "\n";
         }
     }
     return game;
