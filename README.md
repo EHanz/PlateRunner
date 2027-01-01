@@ -88,6 +88,10 @@ regulars at each position plus a designated hitter, the busiest starter and
 three relievers. A hitter traded mid-season can appear for a club he played 40
 games for; a traded pitcher can only be named in a team file.
 
+Add up to four `bench:` lines for reserves. A real club's bench is its busiest
+other hitters, one of them a catcher if it has a spare; a few small 1920s rosters
+have fewer than four, or none.
+
 To choose who plays where, use positions in place of `bat:` for all nine: `C:`,
 `1B:`, `2B:`, `3B:`, `SS:`, three `OF:` and `DH:`. If two players share a name,
 use the id from the stats file, as in `bat: id:judgeaa01 2024`.
@@ -124,9 +128,16 @@ crosses the plate is only for show.
 
 In the browser, choose who you manage before you press Play ball, or press
 Manage in the playoffs. The game stops at key moments, or at every batter if you
-prefer, and lets you steal second or third, bunt, walk a batter on purpose or
-change pitchers. Your team does none of these unless you say so, and a pitcher
+prefer, and lets you steal second or third, bunt, walk a batter on purpose,
+change pitchers or use your bench. Your team does none of these unless you say so, and a pitcher
 left in past a usual outing gives up more hits and homers with each batter.
+
+A team has up to four reserves who can pinch hit, pinch run or take over in the
+field. Whoever they replace is out of the game. A reserve fielding a position he
+played fewer than 10 times that season makes more errors. Pinch runners only
+matter for steals. Left- and right-handed matchups are not part of the
+simulation, so judge a pinch hitter by his numbers. The computer does not use
+its bench.
 
 A managed game is its seed plus the list of your calls, replayed from the first
 pitch each time, so nothing that has already happened can change. Steal chances

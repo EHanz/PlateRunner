@@ -56,11 +56,21 @@ double runsPerGame(const Player& p);
 // each other; two of a kind each face league-average opposition.
 DuelResult duel(const Player& a, const Player& b, uint64_t sims, int pa, uint64_t seed);
 
+// Reserves a team can have, and lineup spots plus reserves.
+const int kBench = 4, kRoster = 9 + kBench;
+// Error ratio of a fielder at a position he hardly ever played that season.
+const double kOutOfPosition = 2.5;
+
 struct Team {
     std::string name;
     std::vector<Player> batters;   // exactly nine, in order
     std::vector<Player> pitchers;  // starter first, then relievers in order
     std::vector<std::string> positions;  // one per batter, empty if unknown
+    std::vector<Player> bench;  // up to kBench batters, used only by a manager
+    // Share of errors that come from each lineup spot's position, and the error
+    // ratio there of each batter and then each reserve. Empty if unknown.
+    std::array<double, 9> errorShare{};
+    std::vector<std::array<double, 9>> gloves;
     double errors = 1;  // how error-prone the fielders are, 1 = average
     double park = 1;    // effect of the home park on hits, 1 = neutral
 };
@@ -79,7 +89,10 @@ struct GameResult {
 enum PlayKind { STEAL = NUM_EVENTS, CAUGHT, WILD_PITCH, ERROR, DOUBLE_PLAY,
                 SACRIFICE,         // a bunt: batter out, runners up one
                 FORCED,            // a bunt that costs the lead runner instead
-                INTENTIONAL_WALK };
+                INTENTIONAL_WALK,
+                // A reserve comes in: `player` is the lineup spot he takes.
+                PINCH_HIT, PINCH_RUN,
+                NEW_FIELDER };     // for the team in the field
 struct Play {
     int kind, inning, side;  // side 0 is the away team batting
     int player;              // lineup index of the batter, or of the base stealer
@@ -90,6 +103,7 @@ struct Play {
     std::string pitches;       // see Pitches.h; empty if no batter was up
     int moment;                // the Moment it came from
     bool bunt;
+    int reserve;               // index into the bench if he is coming in, else -1
 };
 
 // The state of the game whenever a manager could step in.
@@ -110,13 +124,17 @@ struct Call {
         BUNT,            // needs a runner and fewer than two outs
         WALK_HIM,
         NEW_PITCHER,     // arg: index into the staff; nobody comes back
-        HAND_OVER        // the simulation manages from here
+        HAND_OVER,       // the simulation manages from here
+        // Whoever is replaced is out of the game, and no reserve comes in twice.
+        PINCH_HITTER,    // arg: index into the bench
+        PINCH_RUNNER,    // arg: base (0 is first) * kBench + index into the bench
+        FIELDER          // arg: lineup spot * kBench + index into the bench
     } what = PLAY_ON;
     int arg = 0;
 };
 
-// Runs one or both teams by hand. They never steal or change pitchers unless
-// told to, and a pitcher kept in past his usual number of batters gets tired.
+// Runs one or both teams by hand. They never steal or make changes unless told
+// to, and a pitcher kept in past his usual number of batters gets tired.
 struct Manager {
     int sides = 0;  // 1 for the away team, 2 for the home team, 3 for both
     std::function<Call(const Moment&)> decide;
@@ -140,8 +158,10 @@ public:
 private:
     const Team* teams_[2];
     // tables_[side][pitcher][batter]: `side` bats against the other's staff.
-    std::vector<std::array<EventTable, 9>> tables_[2];
+    // Batters are followed by reserves.
+    std::vector<std::array<EventTable, kRoster>> tables_[2];
     const Player& pitcherFor(int side, int index) const;
+    const Player& batterFor(int side, int index) const;
     const Player bullpen_ = averagePlayer(Kind::Pitcher, "the bullpen");
     std::vector<int> limits_[2];  // batters each pitcher faces before leaving
 };

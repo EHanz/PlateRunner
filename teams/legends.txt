@@ -1,4 +1,4 @@
-# Nine batters in order, then the starter and any relievers.
+# Nine batters in order, then the starter and any relievers, then up to four reserves.
 # Add "park: COL 2000" to play home games in a real club's park.
 name: Legends
 bat: Rogers Hornsby 1927
@@ -12,3 +12,7 @@ bat: Johnny Bench 1968
 bat: Travis Jackson 1927
 pit: Bob Gibson 1968
 pit: Hoyt Wilhelm 1968
+bench: Yogi Berra 1956
+bench: Joe Morgan 1975
+bench: Rickey Henderson 1985
+bench: Willie McCovey 1968

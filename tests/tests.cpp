@@ -217,6 +217,17 @@ static void testShippedData() {
     CHECK(loadTeam(db, "CIN 1975").batters.size() == 9 && loadTeam(db, "KCR 1985").batters.size() == 9);
     const Team legends = loadTeam(db, "teams/legends.txt"), moderns = loadTeam(db, "teams/moderns.txt");
     CHECK(legends.batters.size() == 9 && moderns.batters.size() == 9);
+    CHECK(legends.bench.size() == kBench && moderns.bench.size() == kBench);
+    // The bench holds the club's other hitters, one a catcher and none a pitcher.
+    const Team yankees = loadTeam(db, "NYY 1927");
+    CHECK(yankees.bench.size() == kBench && yankees.gloves.size() == size_t(kRoster));
+    bool catcher = false;
+    for (const Player& p : yankees.bench) {
+        catcher |= db.gamesAt(p, "C") >= 10;
+        CHECK(p.team == "NYY" && p.name != "Waite Hoyt" && p.name != "Herb Pennock");
+        for (const Player& q : yankees.batters) CHECK(p.id != q.id);
+    }
+    CHECK(catcher);
     CHECK(loadTeam(db, "nyy 1927").batters.size() == 9);
     CHECK(throws([&] { loadTeam(db, "XXX 2024"); }));
     CHECK(throws([&] { loadTeam(db, "2TM 2024"); }) && throws([&] { loadTeam(db, "2tm"); }));
@@ -236,6 +247,10 @@ static void testShippedData() {
     CHECK(throws([&] { parseTeam(db, twoCatchers, "two"); }));
     std::istringstream mixed(nine + "bat: Juan Soto 2024\npit: Tarik Skubal 2024\n");
     CHECK(throws([&] { parseTeam(db, mixed, "mixed"); }));
+    std::string crowd = nine + "OF: Juan Soto 2024\npit: Tarik Skubal 2024\n";
+    for (int i = 0; i <= kBench; ++i) crowd += "bench: Yogi Berra 1956\n";
+    std::istringstream crowded(crowd);
+    CHECK(throws([&] { parseTeam(db, crowded, "crowded"); }));
     CHECK(near(runsPerGame(averagePlayer(Kind::Batter, "b")), 0, 1e-9));
     CHECK(runsPerGame(judge) > 0.4 && runsPerGame(pedro) > 1);
 
@@ -309,9 +324,11 @@ static void testPitches() {
 }
 
 static void testManager() {
-    const Team a = averageTeam(), b = averageTeam();
+    Team a = averageTeam(), b = averageTeam();
+    a.bench.assign(kBench, averagePlayer(Kind::Batter, "Reserve"));
+    b.bench.assign(2, averagePlayer(Kind::Batter, "Reserve"));
     const Matchup m(a, b);
-    int kinds[INTENTIONAL_WALK + 1] = {}, changes = 0;
+    int kinds[NEW_FIELDER + 1] = {}, changes = 0;
     for (uint64_t seed = 0; seed < 400; ++seed) {
         // Handing over at once is the same as never managing.
         Rng r1(seed), r2(seed);
@@ -327,7 +344,8 @@ static void testManager() {
         std::vector<Call> calls;
         const Manager wild{3, [&](const Moment& x) {
             moments.push_back(x);
-            calls.push_back({static_cast<Call::What>(dice.next() % 5), static_cast<int>(dice.next() % 6) - 1});
+            calls.push_back({static_cast<Call::What>(dice.next() % 9), static_cast<int>(dice.next() % 6) - 1});
+            if (calls.back().what == Call::HAND_OVER) calls.back().what = Call::PLAY_ON;
             return calls.back();
         }};
         std::vector<Play> plays;
@@ -335,9 +353,18 @@ static void testManager() {
         const GameResult g = m.play(r3, nullptr, &plays, &p3, &wild);
         CHECK(g.runs[0] != g.runs[1] && g.innings >= 9);
         for (size_t i = 0; i < moments.size(); ++i) CHECK(moments[i].index == static_cast<int>(i));
+        bool came[2][kBench] = {};
         for (size_t i = 0; i < plays.size(); ++i) {
             const Play& p = plays[i];
             ++kinds[p.kind];
+            if (p.kind >= PINCH_HIT) {  // a reserve, once only, and nothing else happens
+                const int team = p.kind == NEW_FIELDER ? 1 - p.side : p.side;
+                CHECK(p.reserve >= 0 && p.reserve < (team ? 2 : kBench) && p.player >= 0 && p.player < 9);
+                CHECK(!came[team][p.reserve]);
+                came[team][p.reserve] = true;
+            } else {
+                CHECK(p.reserve == -1);
+            }
             CHECK(p.outs <= 3 && p.runs[0] >= 0 && p.moment < static_cast<int>(moments.size()));
             for (int x = 0; x < 3; ++x)
                 for (int y = 0; y < x; ++y) CHECK(p.bases[x] < 0 || p.bases[x] != p.bases[y]);
@@ -345,7 +372,8 @@ static void testManager() {
             const Play& q = plays[i - 1];
             // Everyone is accounted for: on base, in, or out.
             auto on = [](const Play& x) { return (x.bases[0] >= 0) + (x.bases[1] >= 0) + (x.bases[2] >= 0); };
-            const bool batted = p.kind != STEAL && p.kind != CAUGHT && p.kind != WILD_PITCH;
+            const bool batted = p.kind != STEAL && p.kind != CAUGHT && p.kind != WILD_PITCH &&
+                                p.kind < PINCH_HIT;
             const int scored = p.runs[p.side] - q.runs[p.side];
             const bool last = i + 1 == plays.size();
             if (!last) CHECK(on(q) + batted == on(p) + scored + p.outs - q.outs);
@@ -364,8 +392,56 @@ static void testManager() {
             CHECK(again[i].kind == plays[i].kind && again[i].player == plays[i].player &&
                   again[i].bases == plays[i].bases && again[i].pitches == plays[i].pitches);
     }
-    for (int k : {STEAL, CAUGHT, WILD_PITCH, SACRIFICE, FORCED, INTENTIONAL_WALK}) CHECK(kinds[k] > 50);
+    for (int k : {STEAL, CAUGHT, WILD_PITCH, SACRIFICE, FORCED, INTENTIONAL_WALK, PINCH_HIT, PINCH_RUN, NEW_FIELDER})
+        CHECK(kinds[k] > 50);
     CHECK(changes > 100);
+}
+
+static void testBench() {
+    // A reserve bats, runs and fields as himself: a team of outs with one
+    // slugger on the bench scores only once he is in.
+    Team weak = averageTeam(), other = averageTeam();
+    for (Player& p : weak.batters) p.ratio = {1, 1, 0, 0, 0, 0, 0, 0};
+    Player slugger = averagePlayer(Kind::Batter, "Slugger");
+    slugger.ratio = {0, 0, 0, 0, 0, 0, 0, 1};
+    weak.bench.push_back(slugger);
+    const Matchup m(weak, other);
+    const Manager manager{1, [](const Moment& x) {
+        return x.index == 0 ? Call{Call::PINCH_HITTER, 0} : Call{};
+    }};
+    for (uint64_t seed = 0; seed < 50; ++seed) {
+        Rng rng(seed);
+        std::vector<Play> plays;
+        m.play(rng, nullptr, &plays, nullptr, &manager);
+        CHECK(plays[0].kind == PINCH_HIT && plays[0].reserve == 0 && plays[0].player == 0);
+        for (const Play& p : plays)
+            if (p.side == 0 && p.kind < STEAL) CHECK((p.kind == HR) == (p.player == 0));
+    }
+
+    // Fielders who do not know the position make more errors.
+    Team home = averageTeam();
+    home.positions = {"SS", "C", "1B", "2B", "3B", "OF", "OF", "OF", "DH"};
+    home.errorShare.fill(0.125);
+    home.bench.assign(kBench, averagePlayer(Kind::Batter, "Reserve"));
+    std::array<double, 9> fine, lost;
+    fine.fill(1);
+    lost.fill(kOutOfPosition);
+    home.gloves.assign(9, fine);
+    home.gloves.insert(home.gloves.end(), kBench, lost);
+    const Matchup f(other, home);
+    int errors[2] = {0, 0};
+    for (int swap = 0; swap < 2; ++swap) {
+        const Manager glove{2, [&](const Moment& x) {
+            return swap && x.index < kBench ? Call{Call::FIELDER, x.index * kBench + x.index} : Call{};
+        }};
+        Rng rng(5);
+        for (int i = 0; i < 4000; ++i) {
+            std::vector<Play> plays;
+            f.play(rng, nullptr, &plays, nullptr, &glove);
+            for (const Play& p : plays) errors[swap] += p.side == 0 && p.kind == ERROR;
+        }
+    }
+    CHECK(near(double(errors[1]) / errors[0], 1 + kBench * 0.125 * (kOutOfPosition - 1), 0.15));
 }
 
 int main() {
@@ -376,6 +452,7 @@ int main() {
         testGames();
         testPitches();
         testManager();
+        testBench();
         testSkills();
         testShippedData();
     } catch (const std::exception& e) {

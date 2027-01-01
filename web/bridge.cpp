@@ -51,6 +51,18 @@ std::string numbersJson(const std::vector<Player>& players, const std::function<
     return (out.empty() ? "[" : out) + "]";
 }
 
+// Error ratio at each lineup spot, by batter and then reserve; 0 if out of position.
+std::string glovesJson(const Team& team) {
+    std::string out = "[";
+    for (const auto& man : team.gloves) {
+        out += out.size() > 1 ? ",[" : "[";
+        for (int b = 0; b < 9; ++b)
+            out += (b ? "," : "") + std::to_string(man[b] >= kOutOfPosition ? 0.0 : man[b]);
+        out += "]";
+    }
+    return out + "]";
+}
+
 double worth(const Team& team) {
     double runs = 0;
     for (const Player& p : team.batters) runs += runsPerGame(p);
@@ -156,7 +168,7 @@ EMSCRIPTEN_KEEPALIVE const char* pr_clubs() {
 }
 
 // One game. Plays are [kind, inning, side, player, pitcher, on1, on2, on3,
-// outs, awayRuns, homeRuns, pitches, moment, bunt], with pitches as in Pitches.h.
+// outs, awayRuns, homeRuns, pitches, moment, bunt, reserve], with pitches as in Pitches.h.
 // `sides` are managed by hand, as in Manager, with calls like "12:1:0,40:4:2":
 // moment, Call::What and argument. Moments have the fields of Moment, in order.
 EMSCRIPTEN_KEEPALIVE const char* pr_game(const char* away, const char* home, unsigned seed, int sides,
@@ -169,9 +181,14 @@ EMSCRIPTEN_KEEPALIVE const char* pr_game(const char* away, const char* home, uns
         std::istringstream list(calls);
         for (std::string one; std::getline(list, one, ',');) {
             int at = 0, what = 0, arg = 0;
-            if (std::sscanf(one.c_str(), "%d:%d:%d", &at, &what, &arg) != 3 || what < 0 || what > Call::HAND_OVER)
+            if (std::sscanf(one.c_str(), "%d:%d:%d", &at, &what, &arg) != 3 || what < 0 || what > Call::FIELDER)
                 throw std::runtime_error("bad call: " + one);
             said[at] = {static_cast<Call::What>(what), arg};
+        }
+        std::vector<Player> roster[2];  // batters, then the bench
+        for (int s = 0; s < 2; ++s) {
+            roster[s] = teams[s].batters;
+            roster[s].insert(roster[s].end(), teams[s].bench.begin(), teams[s].bench.end());
         }
         std::string moments;
         const Manager manager{sides, [&](const Moment& m) {
@@ -189,8 +206,11 @@ EMSCRIPTEN_KEEPALIVE const char* pr_game(const char* away, const char* home, uns
             out += (s ? ",{\"lineup\":" : "{\"lineup\":") + playersJson(teams[s].batters, teams[s].positions) +
                    ",\"staff\":" + playersJson(teams[s].pitchers, {}) + ",\"limits\":" +
                    numbersJson(teams[s].pitchers, [](const Player& p) { return battersPerGame(p); }) + ",\"steals\":[" +
-                   numbersJson(teams[s].batters, [](const Player& p) { return stealChance(p, 0); }) + "," +
-                   numbersJson(teams[s].batters, [](const Player& p) { return stealChance(p, 1); }) + "]}";
+                   numbersJson(roster[s], [](const Player& p) { return stealChance(p, 0); }) + "," +
+                   numbersJson(roster[s], [](const Player& p) { return stealChance(p, 1); }) +
+                   "],\"bench\":" + playersJson(teams[s].bench, {}) + ",\"worth\":" +
+                   numbersJson(roster[s], [](const Player& p) { return runsPerGame(p); }) + ",\"gloves\":" +
+                   glovesJson(teams[s]) + "}";
         out += "],\"moments\":[" + moments + "],\"plays\":[";
         for (size_t i = 0; i < plays.size(); ++i) {
             const Play& p = plays[i];
@@ -199,7 +219,7 @@ EMSCRIPTEN_KEEPALIVE const char* pr_game(const char* away, const char* home, uns
                           p.outs, p.runs[0]})
                 out += std::to_string(v) + ",";
             out += std::to_string(p.runs[1]) + ",\"" + p.pitches + "\"," + std::to_string(p.moment) + "," +
-                   std::to_string(p.bunt) + "]";
+                   std::to_string(p.bunt) + "," + std::to_string(p.reserve) + "]";
         }
         return out + "]}";
     });
