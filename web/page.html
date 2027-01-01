@@ -37,7 +37,7 @@ button[aria-pressed=true]{background:var(--ink);color:#fff}
 .view{position:relative}
 canvas{display:block;width:100%;image-rendering:pixelated;background:#3f9b45}
 #shout{position:absolute;inset:16% 0 auto;text-align:center;font-size:clamp(18px,5.2vw,44px);line-height:1.3;color:#fff;text-shadow:3px 3px 0 var(--ink),-2px -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 2px 0 var(--ink);pointer-events:none}
-#calls{background:#ffd23e;border:3px solid var(--ink);padding:10px;margin-top:10px}#calls p{margin:0 0 8px;font-size:24px;line-height:1.1}#calls button{box-shadow:none}#calls small{display:block;font:18px/1 VT323,"Courier New",monospace;margin-top:3px}
+#calls{background:#ffd23e;border:3px solid var(--ink);padding:10px;margin-top:10px}#calls .row button{flex:0 1 auto}#calls p{margin:0 0 8px;font-size:24px;line-height:1.1}#calls button{box-shadow:none}#calls small{display:block;font:18px/1 VT323,"Courier New",monospace;margin-top:3px}
 #count{position:absolute;left:0;top:0;background:var(--screen);padding:5px 9px 6px;font-size:clamp(20px,3.6vw,28px);line-height:1;white-space:nowrap}
 #count i{display:inline-block;width:.5em;height:.5em;margin-left:.16em;border:2px solid #fff;border-radius:50%}
 #count span+span{margin-left:.6em}#count .b i.on{background:#5fd068;border-color:#5fd068}#count .s i.on{background:#ff6b5e;border-color:#ff6b5e}
@@ -58,7 +58,7 @@ th,td{padding:3px 7px;text-align:right;font-weight:400}
 th:first-child,td:first-child{text-align:left}
 thead{background:#2c7434}
 tbody tr+tr{border-top:2px solid #57ae5c}
-table.arms{margin-top:14px}
+td.sub{padding-left:1.2em}table.arms{margin-top:14px}
 td small{display:block;font-size:18px;color:#d9f2d4;line-height:1}
 tr.up{background:#ffd23e;color:var(--ink)}tr.up small{color:var(--ink)}
 .line td:nth-last-child(-n+2){font-size:24px;background:#2c7434}
@@ -247,7 +247,7 @@ input{height:46px;width:100%;font:21px VT323,"Courier New",monospace;color:var(-
 {
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-const OUT=0, SO=1, BB=2, HBP=3, B1=4, B2=5, B3=6, HR=7, STEAL=8, CAUGHT=9, WILD=10, ERROR=11, DP=12, SAC=13, FORCED=14, IBB=15;
+const OUT=0, SO=1, BB=2, HBP=3, B1=4, B2=5, B3=6, HR=7, STEAL=8, CAUGHT=9, WILD=10, ERROR=11, DP=12, SAC=13, FORCED=14, IBB=15, PINCH_HIT=16, PINCH_RUN=17, NEW_FIELDER=18;
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 
 // ---- Teams ----------------------------------------------------------------
@@ -367,11 +367,16 @@ const VERB = {[SO]: 'strikes out', [BB]: 'walks', [HBP]: 'is hit by the pitch', 
 const SHOUT = {[SAC]: 'Nice bunt!', [FORCED]: 'Lead runner out!', [IBB]: 'Take your base', [SO]: 'Strike three!', [BB]: 'Ball four', [HBP]: 'Hit by pitch', [B1]: 'Base hit!', [B2]: 'Double!', [B3]: 'Triple!', [HR]: 'Home run!', [ERROR]: 'Error!', [DP]: 'Double play!', [OUT]: 'Out!', [STEAL]: 'Safe!', [CAUGHT]: 'Caught stealing!', [WILD]: 'Wild pitch!'};
 const chance = (i, salt) => { const x = Math.sin((i + 1) * 127.1 + salt * 311.7 + game.seed % 1000) * 43758.5; return x - Math.floor(x); };
 const pitcherOf = p => game.teams[1 - p.side].staff[p.pitcher] || {name: 'the bullpen', hand: 'R'};
-const batterOf = p => game.teams[p.side].lineup[p.player];
+// Lineup spots keep their number all game; `who` says which man has the spot, 9 and up being the bench.
+const manOf = (side, who) => who > 8 ? game.teams[side].bench[who - 9] : game.teams[side].lineup[who];
+const teamOf = p => p.kind === NEW_FIELDER ? 1 - p.side : p.side;
+const batterOf = p => manOf(teamOf(p), p.who ?? p.player);
+const isSub = p => p.kind >= PINCH_HIT;
 const isGrounder = (p, i) => p.kind === DP || p.bunt && p.kind !== OUT || !p.bunt && (p.kind === ERROR || !p.scored) && chance(i, 1) < .5;
 
 function describe(p, i) {
   const name = batterOf(p).name;
+  if (isSub(p)) return `${name} ${p.kind === PINCH_HIT ? 'bats for' : p.kind === PINCH_RUN ? 'runs for' : `takes over at ${game.teams[teamOf(p)].lineup[p.player].pos || 'a new spot'} for`} ${manOf(teamOf(p), p.out).name}`;
   if (p.kind === STEAL) return `${name} steals ${p.before[1] === p.player ? 'third' : 'second'}`;
   if (p.kind === CAUGHT) return `${name} is caught stealing${p.before[1] === p.player ? ' third' : ''}`;
   if (p.kind === WILD) return `Wild pitch from ${pitcherOf(p).name}, runners move up`;
@@ -410,7 +415,7 @@ function drawChart(i, n) {
     box(PITCH[c][1], clamp((px - x + 9) / 44) * 41 + at + 1, clamp((py - y + 9) / 50) * 47 + top + 1, k === n - 1 ? 4 : 3, k === n - 1 ? 4 : 3); }
 }
 function runnersFor(p) {
-  const list = [], batting = p.kind < STEAL || p.kind >= ERROR;
+  const list = [], batting = (p.kind < STEAL || p.kind >= ERROR) && !isSub(p);
   p.before.forEach((who, b) => {
     if (who < 0) return;
     const now = p.bases.indexOf(who);
@@ -436,6 +441,11 @@ function scenesFor(i) {
   if (previous && previous.pitcher !== p.pitcher) out.push([1.4, u => drawPlate(p.side, bat.hand, arm.hand, 0, false), () => { shout('New pitcher'); say(`Now pitching: ${arm.name}`, arm.line || ''); }]);
   const lands = () => { finish(i); $('count').hidden = true; shout(SHOUT[p.kind]); };
 
+  if (isSub(p)) {
+    const word = p.kind === PINCH_HIT ? 'Pinch hitter' : p.kind === PINCH_RUN ? 'Pinch runner' : 'New fielder';
+    out.push([1.5, () => p.kind === PINCH_HIT ? drawPlate(p.side, bat.hand, arm.hand, 0, false) : drawField(p.side, waiting, null, -1), () => { finish(i); say(describe(p, i) + '.', bat.line); shout(word); }]);
+    return out;
+  }
   if (p.kind === STEAL || p.kind === CAUGHT) {
     const third = p.before[1] === p.player, [bx, by] = BASE[third ? 3 : 2];
     out.push([1.1, u => drawField(p.side, runnersFor(p), [mix(160, bx, clamp(u * 1.4 - .3)), mix(168, by, clamp(u * 1.4 - .3)), 8 * Math.sin(Math.PI * clamp(u * 1.4 - .3))], -1, null, u), () => { shout(''); say(`${bat.name} takes off for ${third ? 'third' : 'second'}...`); }]);
@@ -509,11 +519,12 @@ function tables(count) {
   $('how').hidden = !!game.duel;
   if (game.duel) return duelTable(count);
   const seen = game.plays.slice(0, count), innings = Math.max(9, ...seen.map(p => p.inning));
-  const runs = [[], []], hits = [0, 0], box = [0, 1].map(() => Array.from({length: 9}, () => ({ab: 0, h: 0, hr: 0, rbi: 0})));
+  const runs = [[], []], hits = [0, 0], blank = () => ({ab: 0, h: 0, hr: 0, rbi: 0}), box = [0, 1].map(() => Array.from({length: 9}, blank)), spots = [0, 1].map(() => Array.from({length: 9}, (_, b) => [b]));
   for (const p of seen) {
     runs[p.side][p.inning - 1] = (runs[p.side][p.inning - 1] || 0) + p.scored;
-    if (p.kind >= STEAL && p.kind <= WILD) continue;
-    const b = box[p.side][p.player], hit = p.kind >= B1 && p.kind <= HR;
+    if (isSub(p)) { box[teamOf(p)][p.who] = blank(); spots[teamOf(p)][p.player].push(p.who); }
+    if (p.kind >= STEAL && p.kind <= WILD || isSub(p)) continue;
+    const b = box[p.side][p.who], hit = p.kind >= B1 && p.kind <= HR;
     b.ab += ![BB, HBP, SAC, IBB].includes(p.kind); b.h += hit; b.hr += p.kind === HR; b.rbi += p.scored; hits[p.side] += hit;
   }
   const now = seen[seen.length - 1], cols = [...Array(innings).keys()];
@@ -521,8 +532,8 @@ function tables(count) {
     `<tr><td>${esc(match[s].code)}</td>${cols.map(i => `<td>${runs[s][i] ?? ''}</td>`).join('')}<td>${now ? now.runs[s] : 0}</td><td>${hits[s]}</td></tr>`).join('')}</tbody></table>`;
   for (const s of [0, 1]) {
     $('t' + s).textContent = match[s].name;
-    $('b' + s).innerHTML = `<table><thead><tr><th>Batter</th><th>Pos</th><th>AB</th><th>H</th><th>HR</th><th>RBI</th></tr></thead><tbody>${game.teams[s].lineup.map((p, i) => {
-      const b = box[s][i]; return `<tr${count < game.plays.length && now && now.side === s && now.player === i ? ' class="up"' : ''}><td>${esc(p.name)}<small>${esc(p.line)}</small></td><td>${esc(p.pos)}</td><td>${b.ab}</td><td>${b.h}</td><td>${b.hr}</td><td>${b.rbi}</td></tr>`; }).join('')}</tbody></table>`;
+    $('b' + s).innerHTML = `<table><thead><tr><th>Batter</th><th>Pos</th><th>AB</th><th>H</th><th>HR</th><th>RBI</th></tr></thead><tbody>${spots[s].flatMap((men, i) => men.map((who, turn) => {
+      const b = box[s][who], p = {...manOf(s, who), pos: turn ? '' : game.teams[s].lineup[i].pos}; return `<tr${count < game.plays.length && now && !isSub(now) && now.side === s && now.who === who ? ' class="up"' : ''}><td${turn ? ' class="sub"' : ''}>${esc(p.name)}<small>${esc(p.line)}</small></td><td>${esc(p.pos)}</td><td>${b.ab}</td><td>${b.h}</td><td>${b.hr}</td><td>${b.rbi}</td></tr>`; })).join('')}</tbody></table>`;
   }
   for (const s of [0, 1]) {   // who pitched for team s
     const arms = [];
@@ -552,7 +563,7 @@ function final() {
   over = true; $('pause').textContent = 'Replay'; $('skip').disabled = $('nextbat').disabled = true; $('count').hidden = true; closeCalls(); showManager();
   if (game.duel) return finalDuel();
   const p = game.plays[game.plays.length - 1], won = +(p.runs[1] > p.runs[0]), box = tables(done);
-  const stars = box.flatMap((t, s) => t.map((b, i) => ({...b, name: game.teams[s].lineup[i].name, v: b.h + 2 * b.hr + b.rbi + (s === won)}))).sort((a, b) => b.v - a.v);
+  const stars = box.flatMap((t, s) => t.map((b, i) => ({...b, name: manOf(s, i).name, v: b.h + 2 * b.hr + b.rbi + (s === won)}))).sort((a, b) => b.v - a.v);
   hud(p); shout('Final'); drawField(won, [1, 2, 3].map(b => ({from: b, to: b})), null, -1);
   const s = stars[0];
   say(`${match[won].name} win ${p.runs[won]}-${p.runs[1 - won]}.`, `Star of the game: ${s.name}, ${s.h} for ${s.ab}${s.hr ? `, ${s.hr} HR` : ''}${s.rbi ? `, ${s.rbi} RBI` : ''}${series(won)}`);
@@ -596,18 +607,22 @@ function startGame(seed, from = 0, specs = [$('away').value, $('home').value], c
 const simulate = (specs, seed, sides = 0, calls = []) => call('pr_game', ['string', 'string', 'number', 'number', 'string'], ...specs, seed, sides, calls.map(c => c.join(':')).join(','));
 function playOut() {
   const raw = simulate(match.map(t => t.spec), game.seed, game.sides, game.calls);
+  const at = [0, 1].map(() => [0, 1, 2, 3, 4, 5, 6, 7, 8]);
   game.teams = raw.teams; game.plays = [];
   game.moments = raw.moments.map(([index, inning, side, batter, pitcher, faced, a, b, c, outs, r0, r1]) => ({index, inning, side, batter, pitcher, faced, bases: [a, b, c], outs, runs: [r0, r1]}));
-  for (const [kind, inning, side, player, pitcher, a, b, c, outs, r0, r1, pitches, moment, bunt] of raw.plays) {
+  for (const [kind, inning, side, player, pitcher, a, b, c, outs, r0, r1, pitches, moment, bunt, reserve] of raw.plays) {
+    const owner = kind === NEW_FIELDER ? 1 - side : side, out = at[owner][player];
+    if (reserve >= 0) at[owner][player] = 9 + reserve;
     const last = game.plays[game.plays.length - 1], same = last && last.side === side && last.inning === inning, runsBefore = last ? last.runs : [0, 0];
-    game.plays.push({kind, inning, side, player, pitcher, pitches, moment, bunt, bases: [a, b, c], outs, runs: [r0, r1], runsBefore, scored: r0 + r1 - runsBefore[0] - runsBefore[1],
+    game.plays.push({kind, inning, side, player, who: at[owner][player], out, at: at.map(a => a.slice()), pitcher, pitches, moment, bunt, bases: [a, b, c], outs, runs: [r0, r1], runsBefore, scored: r0 + r1 - runsBefore[0] - runsBefore[1],
       before: same ? last.bases : [-1, -1, -1], outsBefore: same ? last.outs : 0});
   }
 }
 const keepGame = () => ({seed: game.seed, done, teams: match.map(t => t.spec), sides: game.sides, calls: game.calls, replay: game.replay});
 
 // ---- Managing ----------------------------------------------------------------------
-const PLAY_ON = 0, STEAL_BASE = 1, BUNT = 2, WALK_HIM = 3, NEW_PITCHER = 4, HAND_OVER = 5;   // Call::What in src/Sim.h
+const PLAY_ON = 0, STEAL_BASE = 1, BUNT = 2, WALK_HIM = 3, NEW_PITCHER = 4, HAND_OVER = 5, PINCH_HITTER = 6, PINCH_RUNNER = 7, FIELDER = 8;   // Call::What in src/Sim.h
+const BENCH = 4;   // kBench
 let asking = null, decided = -1, started = -1, wanted = false, asked = new Set();
 let askAll = false; try { askAll = localStorage.getItem('platerunner-asks') === 'all'; } catch {}
 const managing = () => !!game && !game.duel && !!game.sides && !game.replay && !over && game.calls[game.calls.length - 1]?.[1] !== HAND_OVER;
@@ -621,14 +636,17 @@ const armsLeft = m => {   // pitchers who have not been in yet, then the nameles
   const s = 1 - m.side, used = new Set([0, m.pitcher, ...game.moments.slice(0, m.index).filter(o => o.side === m.side).map(o => o.pitcher)]);
   return [...game.teams[s].staff.map((p, arm) => ({arm, name: p.name, line: p.line})), {arm: game.teams[s].staff.length, name: 'the bullpen', line: 'An average reliever who never tires'}].filter(a => !used.has(a.arm));
 };
+const spotsAt = i => i ? game.plays[i - 1].at : [0, 1].map(() => [0, 1, 2, 3, 4, 5, 6, 7, 8]);   // who has each spot before play i
+const reserves = (s, i) => { const used = new Set(game.plays.slice(0, i).filter(p => isSub(p) && teamOf(p) === s).map(p => p.who)); return game.teams[s].bench.map((p, k) => ({...p, k, who: 9 + k})).filter(p => !used.has(p.who)); };
 // Why play i is worth stopping for, or '' to carry on.
 function whyAsk(i) {
   const p = game.plays[i], m = managing() && p && game.moments[p.moment];
   if (!m || started === i || decided >= m.index || i && game.plays[i - 1].moment === p.moment) return '';
-  const batting = game.sides >> m.side & 1, [first, second, third] = m.bases, names = game.teams[m.side], lead = m.runs[m.side] - m.runs[1 - m.side], late = m.inning >= 7 && Math.abs(lead) <= 1;
-  const who = names.lineup[m.batter].name, tag = `${m.inning}|${m.side}|`;
+  const batting = game.sides >> m.side & 1, [first, second, third] = m.bases, names = game.teams[m.side], at = spotsAt(i)[m.side], lead = m.runs[m.side] - m.runs[1 - m.side], late = m.inning >= 7 && Math.abs(lead) <= 1;
+  const who = manOf(m.side, at[m.batter]).name, tag = `${m.inning}|${m.side}|`;
   if (batting) {
-    for (const b of [0, 1]) if (m.bases[b] >= 0 && m.bases[b + 1] < 0 && names.steals[b][m.bases[b]] >= .7 && !asked.has(tag + b + m.bases[b])) { asked.add(tag + b + m.bases[b]); return `${names.lineup[m.bases[b]].name} is on ${b ? 'second' : 'first'} and likes to run.`; }
+    for (const b of [0, 1]) if (m.bases[b] >= 0 && m.bases[b + 1] < 0 && names.steals[b][at[m.bases[b]]] >= .7 && !asked.has(tag + b + at[m.bases[b]])) { asked.add(tag + b + at[m.bases[b]]); return `${manOf(m.side, at[m.bases[b]]).name} is on ${b ? 'second' : 'first'} and likes to run.`; }
+    if (m.inning >= 7 && lead <= 1 && lead >= -4 && !asked.has('ph' + m.inning + at[m.batter]) && reserves(m.side, i).some(r => names.worth[r.who] - names.worth[at[m.batter]] >= .1)) { asked.add('ph' + m.inning + at[m.batter]); return `${who} is up, and you have a better bat on the bench.`; }
     if (late && !m.outs && third < 0 && (first >= 0 || second >= 0)) return `Late and close, nobody out, ${who} up.`;
   }
   if (game.sides >> (1 - m.side) & 1) {
@@ -639,32 +657,52 @@ function whyAsk(i) {
   return wanted || askAll ? `${who} is up.` : '';
 }
 function openCalls(why) {
-  const m = asking = game.moments[game.plays[done].moment], s = m.side, out = [], names = game.teams[s], bat = names.lineup[m.batter], arm = pitcherOf(m), limit = game.teams[1 - s].limits[m.pitcher];
-  const add = (what, arg, text, small = '') => out.push(`<button type="button" data-what="${what}" data-arg="${arg}"${out.length ? '' : ' class="go"'}>${esc(text)}${small ? `<small>${esc(small)}</small>` : ''}</button>`);
+  const m = asking = game.moments[game.plays[done].moment], s = m.side, names = game.teams[s], at = spotsAt(done)[s], man = b => manOf(s, at[b]), bat = man(m.batter), arm = pitcherOf(m), limit = game.teams[1 - s].limits[m.pitcher];
+  menus = {'': []};   // by name; '' is the first thing you see
+  const add = (what, arg, text, small = '', menu = '') => (menus[menu] ||= []).push({what, arg, text, small});
+  const open = (menu, text, small) => menus[menu]?.length && menus[''].push({menu, text, small});
   const batting = game.sides >> s & 1, pitching = game.sides >> (1 - s) & 1;
   wanted = false; showManager();
   add(PLAY_ON, 0, batting && pitching ? 'Play on' : batting ? 'Swing away' : `Pitch to ${bat.name}`);
   if (batting) {
-    for (const b of [1, 0]) if (m.bases[b] >= 0 && m.bases[b + 1] < 0) add(STEAL_BASE, b, `Steal ${b ? 'third' : 'second'}`, `${names.lineup[m.bases[b]].name}, ${Math.round(names.steals[b][m.bases[b]] * 100)}% to make it`);
+    for (const b of [1, 0]) if (m.bases[b] >= 0 && m.bases[b + 1] < 0) add(STEAL_BASE, b, `Steal ${b ? 'third' : 'second'}`, `${man(m.bases[b]).name}, ${Math.round(names.steals[b][at[m.bases[b]]] * 100)}% to make it`);
     if (m.outs < 2 && m.bases.some(r => r >= 0)) add(BUNT, 0, m.bases[2] >= 0 ? 'Squeeze bunt' : 'Bunt');
+    // Filling in where he cannot field costs errors, so say so.
+    const lost = (r, spot) => names.gloves.length && !names.gloves[r.who][spot] ? `. Out of position at ${names.lineup[spot].pos}` : '', free = reserves(s, done);
+    for (const r of free) add(PINCH_HITTER, r.k, r.name, r.line + lost(r, m.batter), 'hit');
+    for (const b of [0, 1]) if (m.bases[b] >= 0 && m.bases[b + 1] < 0) for (const r of free) if (names.steals[b][r.who] - names.steals[b][at[m.bases[b]]] >= .05)
+      add(PINCH_RUNNER, b * BENCH + r.k, `${r.name} for ${man(m.bases[b]).name}`, `${Math.round(names.steals[b][r.who] * 100)}% to steal ${b ? 'third' : 'second'}${lost(r, m.bases[b])}`, 'run');
+    open('hit', `Pinch hit for ${bat.name}`, bat.line); open('run', 'Pinch run');
   }
   if (pitching) {
     add(WALK_HIM, 0, `Walk ${bat.name}`);
-    for (const a of armsLeft(m)) add(NEW_PITCHER, a.arm, `Bring in ${a.name}`, a.line);
+    for (const a of armsLeft(m)) add(NEW_PITCHER, a.arm, a.arm === game.teams[1 - s].staff.length ? 'The bullpen' : a.name, a.line, 'arm');
+    const field = game.teams[1 - s], now = spotsAt(done)[1 - s], better = [];
+    if (field.gloves.length) for (const r of reserves(1 - s, done)) for (let b = 0; b < 9; b++) {
+      const his = field.gloves[now[b]][b] || 2.5, mine = field.gloves[r.who][b];   // kOutOfPosition
+      if (!['', 'DH'].includes(field.lineup[b].pos) && mine && his - mine >= .1) better.push({r, b, less: 1 - mine / his});
+    }
+    for (const {r, b, less} of better.sort((x, y) => y.less - x.less).slice(0, 5)) add(FIELDER, b * BENCH + r.k, `${r.name} at ${field.lineup[b].pos}`, `For ${manOf(1 - s, now[b]).name}, ${Math.round(less * 100)}% fewer errors`, 'glove');
+    open('arm', 'Change pitcher'); open('glove', 'Swap a fielder');
   }
   add(HAND_OVER, 0, 'Let the computer finish');
   const on = ['first', 'second', 'third'].filter((_, b) => m.bases[b] >= 0), score = `${match[0].code} ${m.runs[0]}, ${match[1].code} ${m.runs[1]}`;
   $('ask').textContent = `${why} ${s ? 'Bottom' : 'Top'} ${m.inning}, ${m.outs} out, ${on.length === 3 ? 'bases loaded' : on.length ? `runner${on.length > 1 ? 's' : ''} on ${on.join(' and ')}` : 'nobody on'}. ${score}.`;
-  $('opts').innerHTML = out.join(''); $('calls').hidden = false; $('count').hidden = true;
+  showMenu(''); $('calls').hidden = false; $('count').hidden = true;
   hud(m); shout('Your call'); beep(880, .1);
   drawField(s, m.bases.flatMap((r, b) => r < 0 ? [] : [{from: b + 1, to: b + 1}]), null, -1);
   say(`${bat.name} vs ${arm.name}`, `${arm.name} has faced ${m.faced} batter${m.faced === 1 ? '' : 's'}${limit ? ` and is good for about ${limit}` : ''}`);
+}
+let menus = {};
+function showMenu(name) {
+  $('opts').innerHTML = menus[name].map((o, n) => `<button type="button"${o.menu ? ` data-menu="${o.menu}"` : ` data-what="${o.what}" data-arg="${o.arg}"`}${n || name ? '' : ' class="go"'}>${esc(o.text)}${o.menu ? '...' : ''}${o.small ? `<small>${esc(o.small)}</small>` : ''}</button>`).join('') + (name ? '<button type="button" data-menu="">Back</button>' : '');
 }
 function choose(what, arg) {
   const m = asking; closeCalls(); shout('');
   decided = m.index;
   if (what === PLAY_ON) return;
   game.calls.push([m.index, what, arg]); playOut();
+  if (what === PINCH_HITTER || what === PINCH_RUNNER || what === FIELDER) wanted = true;   // and now what?
   if (what === NEW_PITCHER) decided++;   // the same batter is still up
   // A wild pitch came first: ask about the bunt or walk again.
   if ((what === BUNT || what === WALK_HIM) && game.plays[done].kind === WILD) wanted = true;
@@ -680,7 +718,7 @@ function keepLive() {   // a managed playoff game survives a reload
   s.live = {n: game.cup.n, done, sides: game.sides, calls: game.calls};
   try { localStorage.setItem('platerunner-cup', JSON.stringify(cup)); } catch {}
 }
-$('opts').addEventListener('click', e => { const b = e.target.closest('button'); if (b && asking) { choose(+b.dataset.what, +b.dataset.arg); if (paused) $('pause').click(); $('pause').focus({preventScroll: true}); } });
+$('opts').addEventListener('click', e => { const b = e.target.closest('button'); if (b && asking && 'menu' in b.dataset) { showMenu(b.dataset.menu); return $('opts').querySelector('button').focus({preventScroll: true}); } if (b && asking) { choose(+b.dataset.what, +b.dataset.arg); if (paused) $('pause').click(); $('pause').focus({preventScroll: true}); } });
 $('mycall').addEventListener('click', () => { if (asking) return; wanted = !wanted; showManager(); });
 $('asks').addEventListener('click', () => { askAll = !askAll; showManager(); try { localStorage.setItem('platerunner-asks', askAll ? 'all' : 'key'); } catch {} });
 function tick(now) {
@@ -708,14 +746,14 @@ function beep(freq, len, delay = 0) {
 const newSeed = () => Math.random() * 2 ** 31 | 0;
 const save = () => { try { localStorage.setItem('platerunner', JSON.stringify([$('away').value, $('home').value, $('manage').value])); } catch {} };
 // ---- Draft ------------------------------------------------------------------------------
-const SLOTS = ['C', '1B', '2B', '3B', 'SS', 'OF', 'OF', 'OF', 'DH', 'SP', 'RP', 'RP'], PLACES = [...new Set(SLOTS)];
+const SLOTS = ['C', '1B', '2B', '3B', 'SS', 'OF', 'OF', 'OF', 'DH', 'SP', 'RP', 'RP', 'BN', 'BN'], PLACES = [...new Set(SLOTS)];
 const DRAFTED = ['teams/draft-0.txt', 'teams/draft-1.txt'], TEAM_COLORS = ['#c22a34', '#1d62b8'];
 let pool = null, draft = null, drafted = null, tally = [0, 0], counted = null, place = 'All', timer = 0;
 
 function loadPool() {
   if (pool) return;
   const all = call('pr_pool', []).map(([id, year, role, name, club, at, line, worth, regular]) => ({key: `${role === 'bat' ? 'b' : 'p'}|${id}|${year}`, id, year, role, name, club, line, worth, regular,
-    places: role === 'bat' ? [...at.split(' ').filter(Boolean), 'DH'] : [role], text: `${name} ${club} ${CLUBS[`${club} ${year}`] || ''} ${year}`.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()}));
+    places: role === 'bat' ? [...at.split(' ').filter(Boolean), 'DH', 'BN'] : [role], text: `${name} ${club} ${CLUBS[`${club} ${year}`] || ''} ${year}`.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()}));
   all.sort((a, b) => b.worth - a.worth);
   pool = all.filter(p => p.regular);   // the draft uses regulars, duels and the index use everyone
   pool.all = all; pool.byKey = new Map(all.map(p => [p.key, p]));
@@ -748,7 +786,7 @@ function suggest(side) {
     const seen = new Set(), here = free.filter(p => p.places.includes(slot) && !seen.has(p.id) && seen.add(p.id));
     if (!here.length) continue;
     const need = [...open, ...others].filter(s => s === slot).length, spare = here[Math.min(need, here.length - 1)];
-    const edge = here[0].worth - spare.worth - (slot === 'DH' ? .15 : 0);
+    const edge = here[0].worth - spare.worth - (slot === 'DH' ? .15 : slot === 'BN' ? 9 : 0);   // the bench comes last
     if (!best || edge > best.edge) best = {edge, key: here[0].key, slot};
   }
   return best;
@@ -758,6 +796,7 @@ function step() {   // let the computer pick when it is its turn
   clearTimeout(timer); showDraft();
   if (!isDone() && drafting && isCpu(sideAt(draft.picks.length))) timer = setTimeout(() => { const s = suggest(1); take(s.key, s.slot, 'cpu'); step(); }, 650);
 }
+const fieldOf = p => p.places.filter(s => s !== 'DH' && s !== 'BN').join('/') || p.places[0];   // where he plays
 const signed = n => (n < 0 ? '-' : '+') + Math.abs(n).toFixed(2);
 function showDraft() {
   $('deal').hidden = !!draft; $('room').hidden = !draft;
@@ -768,7 +807,7 @@ function showDraft() {
   if (last) { const p = pool.byKey.get(last.key); $('news').textContent = `${draft.names[last.side]} took ${p.name} ${p.year} at ${last.slot}.`; }
   else $('news').textContent = `${draft.names[side]} won the coin toss and picks first.`;
   for (const s of [0, 1]) {
-    const own = draft.picks.filter(p => p.side === s), total = own.reduce((n, p) => n + pool.byKey.get(p.key).worth, 0);
+    const own = draft.picks.filter(p => p.side === s), total = own.reduce((n, p) => n + (p.slot === 'BN' ? 0 : pool.byKey.get(p.key).worth), 0);
     $('r' + s).textContent = `${draft.names[s]} ${signed(total)}`; $('r' + s).style.background = TEAM_COLORS[s];
     $('s' + s).innerHTML = SLOTS.map(slot => { const i = own.findIndex(p => p.slot === slot), p = i < 0 ? null : pool.byKey.get(own.splice(i, 1)[0].key);
       return `<li><b>${slot}</b><span>${p ? esc(`${p.name} ${p.year}`) : '...'}</span></li>`; }).join('');
@@ -784,14 +823,14 @@ function showPool(side, mine) {
   $('where').innerHTML = ['All', ...PLACES].map(s => `<button type="button" data-place="${s}" aria-pressed="${s === place}"${s !== 'All' && !open.includes(s) ? ' disabled' : ''}>${s}</button>`).join('');
   const words = $('find').value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().split(/\s+/).filter(Boolean);
   const list = available().filter(p => (place === 'All' ? p.places.some(s => open.includes(s)) : p.places.includes(place)) && words.every(w => p.text.includes(w)));
-  $('pool').innerHTML = list.slice(0, 80).map(p => `<li><div>${esc(p.name)} ${p.year}<small>${esc(p.club)}, ${p.places.length > 1 ? p.places.filter(s => s !== 'DH').join('/') : p.places[0]}. ${esc(p.line)}</small></div><span class="worth">${signed(p.worth)}</span><button type="button" data-key="${esc(p.key)}" aria-label="Draft ${esc(p.name)} ${p.year}"${mine ? '' : ' disabled'}>Draft</button></li>`).join('')
+  $('pool').innerHTML = list.slice(0, 80).map(p => `<li><div>${esc(p.name)} ${p.year}<small>${esc(p.club)}, ${fieldOf(p)}. ${esc(p.line)}</small></div><span class="worth">${signed(p.worth)}</span><button type="button" data-key="${esc(p.key)}" aria-label="Draft ${esc(p.name)} ${p.year}"${mine ? '' : ' disabled'}>Draft</button></li>`).join('')
     + (list.length > 80 ? `<li>${list.length - 80} more. Search or choose a position to narrow it down.</li>` : list.length ? '' : '<li>Nobody left matches that.</li>');
 }
 function saveDraft() {   // turn the picks into two team files the engine can read
   const files = [0, 1].map(s => {
     const own = draft.picks.filter(p => p.side === s).map(p => ({...pool.byKey.get(p.key), slot: p.slot}));
-    const bats = own.filter(p => !/P$/.test(p.slot)).sort((a, b) => b.worth - a.worth), arms = own.filter(p => /P$/.test(p.slot)).sort((a, b) => (b.slot === 'SP') - (a.slot === 'SP') || b.worth - a.worth);
-    return `name: Drafted team ${s + 1}\n` + bats.map(p => `${p.slot}: id:${p.id} ${p.year}\n`).join('') + arms.map(p => `pit: id:${p.id} ${p.year}\n`).join('');
+    const bats = own.filter(p => !/P$|BN/.test(p.slot)).sort((a, b) => b.worth - a.worth), arms = own.filter(p => /P$/.test(p.slot)).sort((a, b) => (b.slot === 'SP') - (a.slot === 'SP') || b.worth - a.worth);
+    return `name: Drafted team ${s + 1}\n` + bats.map(p => `${p.slot}: id:${p.id} ${p.year}\n`).join('') + arms.map(p => `pit: id:${p.id} ${p.year}\n`).join('') + own.filter(p => p.slot === 'BN').map(p => `bench: id:${p.id} ${p.year}\n`).join('');
   });
   const codes = draft.names.map(n => (n.replace(/[^\p{L}\p{N}]/gu, '').slice(0, 3) || 'TM').toUpperCase());
   if (codes[0] === codes[1]) codes[1] = codes[1].slice(0, 2) + '2';
@@ -933,7 +972,7 @@ function numbers(p, full) {
 }
 function card(key, full) {
   const p = pool.byKey.get(key), season = seasonsOf(p.id).find(s => s[0] === p.year && s[1] === p.role), bat = p.role === 'bat';
-  const hand = {L: 'left', R: 'right', S: 'both ways'}[season[3]], at = bat ? p.places.filter(s => s !== 'DH' || p.places.length === 1).join('/') : p.role === 'SP' ? 'starter' : 'reliever';
+  const hand = {L: 'left', R: 'right', S: 'both ways'}[season[3]], at = bat ? fieldOf(p) : p.role === 'SP' ? 'starter' : 'reliever';
   return `<div class="card"><h3>${esc(p.name)} ${p.year}</h3><p>${esc(clubOf(p))}, ${at}. ${bat ? 'Bats' : 'Throws'} ${hand}.</p>
     <dl class="nums">${numbers(p, full).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
     <ul class="bars">${SKILLS[bat ? 'bat' : 'arm'].map((s, i) => `<li><span>${s}</span><i style="--w:${season[9][i]}%"></i><b>${season[9][i]}</b></li>`).join('')}</ul></div>`;
@@ -972,7 +1011,7 @@ function showIndex() {
   $('icount').textContent = list.length ? `${list.length.toLocaleString('en')} player season${list.length > 1 ? 's' : ''}${regular ? ', regulars only' : ''}. ${look.sort === 'worth' || digits === undefined ? 'The number is runs per game better than an average player in that role.' : ''}` : '';
   const show = v => digits === undefined ? signed(v) : digits === 3 ? v.toFixed(3).replace(/^0/, '') : v.toFixed(digits);
   $('ilist').innerHTML = list.slice(0, look.shown).map(p => { const open = p.key === look.open;
-    return `<li><button type="button" data-row="${esc(p.key)}" aria-expanded="${open}"><span>${esc(p.name)} ${p.year}<small>${esc(clubOf(p))}, ${p.role === 'bat' ? p.places.filter(s => s !== 'DH' || p.places.length === 1).join('/') : p.role}. ${esc(p.line)}</small></span><span class="key">${show(value(p))}</span><span aria-hidden="true">${open ? '-' : '+'}</span></button>${open ? details(p) : ''}</li>`; }).join('') || `<li class="empty">${missing()}</li>`;
+    return `<li><button type="button" data-row="${esc(p.key)}" aria-expanded="${open}"><span>${esc(p.name)} ${p.year}<small>${esc(clubOf(p))}, ${p.role === 'bat' ? fieldOf(p) : p.role}. ${esc(p.line)}</small></span><span class="key">${show(value(p))}</span><span aria-hidden="true">${open ? '-' : '+'}</span></button>${open ? details(p) : ''}</li>`; }).join('') || `<li class="empty">${missing()}</li>`;
   $('imore').hidden = list.length <= look.shown;
 }
 function details(p) {
@@ -1180,7 +1219,7 @@ function noteUpset(won, detail) {   // one entry per winner and loser
 function noteDrafts(files) {
   files.forEach((file, s) => {
     if (s && draft.foe === 'cpu') return;
-    const own = draft.picks.filter(p => p.side === s).map(p => pool.byKey.get(p.key)).sort((a, b) => b.worth - a.worth), worth = own.reduce((n, p) => n + p.worth, 0);
+    const own = draft.picks.filter(p => p.side === s && p.slot !== 'BN').map(p => pool.byKey.get(p.key)).sort((a, b) => b.worth - a.worth), worth = own.reduce((n, p) => n + p.worth, 0);
     const best = ofKind('draft').sort((a, b) => b.worth - a.worth);
     if (best.length < 10 || worth > best[9].worth) award(draftKey(draft.names[s], file), {kind: 'draft', name: draft.names[s], worth, stars: own.slice(0, 3).map(p => `${p.name} ${p.year}`)});
   });

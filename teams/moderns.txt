@@ -1,4 +1,4 @@
-# Nine batters in order, then the starter and any relievers.
+# Nine batters in order, then the starter and any relievers, then up to four reserves.
 name: Moderns
 bat: Shohei Ohtani 2024
 bat: Juan Soto 2024
@@ -12,3 +12,7 @@ bat: Jose Altuve 2022
 pit: Pedro Martinez 2000
 pit: Emmanuel Clase 2024
 pit: Mariano Rivera 2000
+bench: Ivan Rodriguez 1999
+bench: Mookie Betts 2024
+bench: Ichiro Suzuki 2004
+bench: Mark McGwire 1998
