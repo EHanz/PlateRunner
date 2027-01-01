@@ -75503,7 +75503,14 @@ function recordCup(i, home, runs) {
 function simCup(i) {
   const s = cup.series[i], {home, specs} = cupSpecs(i);
   const plays = call('pr_game', ['string', 'string', 'number'], specs[0], specs[1], s.seeds[s.games.length]).plays;
-  recordCup(i, home, plays[plays.length - 1].slice(-2));
+  recordCup(i, home, plays[plays.length - 1].slice(9, 11));
+}
+// Brackets from a version that misread the scores: play the same games again.
+function repairCup() {
+  if (cup.series.every(s => s.games.every(g => g.runs.every(Number.isInteger)))) return;
+  const counts = cup.series.map(s => s.games.length), first = cup.teams.length / 2;
+  cup.series.forEach((s, i) => { s.games = []; if (i >= first) s.teams = [null, null]; });
+  counts.forEach((n, i) => { for (let k = 0; k < n && tieReady(cup.series[i]); k++) simCup(i); });
 }
 const simSeries = i => { while (tieReady(cup.series[i])) simCup(i); };
 function standing(s) {
@@ -75725,7 +75732,7 @@ function start(state) {
     if (old.turns) $('turns').value = old.turns;
     if (old.kept) kept = old.kept;
     cup = old.cup || null; if (!cup) try { cup = JSON.parse(localStorage.getItem('platerunner-cup')); } catch {}
-    if (cup) { if (cup.teams?.every(t => t.file ? playable(t.spec, t.file) : t.spec in strength)) useCup(); else cup = null; }
+    if (cup) { if (cup.teams?.every(t => t.file ? playable(t.spec, t.file) : t.spec in strength)) { useCup(); repairCup(); } else cup = null; }
     if (cup && !cup.counted) { noteRun(); try { localStorage.setItem('platerunner-cup', JSON.stringify(cup)); } catch {} }
     loadPool();
     if (!Array.isArray(picked) || !picked.every(k => pool.byKey.has(k))) picked = ['b|judgeaa01|2024', 'p|skubata01|2024'];
