@@ -308,6 +308,66 @@ static void testPitches() {
     }
 }
 
+static void testManager() {
+    const Team a = averageTeam(), b = averageTeam();
+    const Matchup m(a, b);
+    int kinds[INTENTIONAL_WALK + 1] = {}, changes = 0;
+    for (uint64_t seed = 0; seed < 400; ++seed) {
+        // Handing over at once is the same as never managing.
+        Rng r1(seed), r2(seed);
+        std::vector<Play> plain, handed;
+        m.play(r1, nullptr, &plain);
+        const Manager gone{3, [](const Moment&) { return Call{Call::HAND_OVER, 0}; }};
+        m.play(r2, nullptr, &handed, nullptr, &gone);
+        CHECK(r1.next() == r2.next() && plain.size() == handed.size());
+
+        // Any calls at all, sensible or not, give a legal game.
+        Rng dice(seed + 1000), r3(seed);
+        std::vector<Moment> moments;
+        std::vector<Call> calls;
+        const Manager wild{3, [&](const Moment& x) {
+            moments.push_back(x);
+            calls.push_back({static_cast<Call::What>(dice.next() % 5), static_cast<int>(dice.next() % 6) - 1});
+            return calls.back();
+        }};
+        std::vector<Play> plays;
+        Rng p3 = pitchRng(seed);
+        const GameResult g = m.play(r3, nullptr, &plays, &p3, &wild);
+        CHECK(g.runs[0] != g.runs[1] && g.innings >= 9);
+        for (size_t i = 0; i < moments.size(); ++i) CHECK(moments[i].index == static_cast<int>(i));
+        for (size_t i = 0; i < plays.size(); ++i) {
+            const Play& p = plays[i];
+            ++kinds[p.kind];
+            CHECK(p.outs <= 3 && p.runs[0] >= 0 && p.moment < static_cast<int>(moments.size()));
+            for (int x = 0; x < 3; ++x)
+                for (int y = 0; y < x; ++y) CHECK(p.bases[x] < 0 || p.bases[x] != p.bases[y]);
+            if (!i || plays[i - 1].inning != p.inning || plays[i - 1].side != p.side) continue;
+            const Play& q = plays[i - 1];
+            // Everyone is accounted for: on base, in, or out.
+            auto on = [](const Play& x) { return (x.bases[0] >= 0) + (x.bases[1] >= 0) + (x.bases[2] >= 0); };
+            const bool batted = p.kind != STEAL && p.kind != CAUGHT && p.kind != WILD_PITCH;
+            const int scored = p.runs[p.side] - q.runs[p.side];
+            const bool last = i + 1 == plays.size();
+            if (!last) CHECK(on(q) + batted == on(p) + scored + p.outs - q.outs);
+            changes += p.pitcher != q.pitcher;
+            if (p.kind == SACRIFICE || p.kind == FORCED) CHECK(p.bunt && p.outs == q.outs + 1);
+            CHECK((p.kind == INTENTIONAL_WALK || !batted) == p.pitches.empty());
+        }
+
+        // A new call never changes what came before it.
+        const int stop = static_cast<int>(moments.size()) / 2;
+        Rng r4(seed), p4 = pitchRng(seed);
+        std::vector<Play> again;
+        const Manager half{3, [&](const Moment& x) { return x.index < stop ? calls[x.index] : Call{}; }};
+        m.play(r4, nullptr, &again, &p4, &half);
+        for (size_t i = 0; i < plays.size() && plays[i].moment < stop; ++i)
+            CHECK(again[i].kind == plays[i].kind && again[i].player == plays[i].player &&
+                  again[i].bases == plays[i].bases && again[i].pitches == plays[i].pitches);
+    }
+    for (int k : {STEAL, CAUGHT, WILD_PITCH, SACRIFICE, FORCED, INTENTIONAL_WALK}) CHECK(kinds[k] > 50);
+    CHECK(changes > 100);
+}
+
 int main() {
     try {
         testImport();
@@ -315,6 +375,7 @@ int main() {
         testDuel();
         testGames();
         testPitches();
+        testManager();
         testSkills();
         testShippedData();
     } catch (const std::exception& e) {

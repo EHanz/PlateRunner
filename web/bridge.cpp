@@ -4,7 +4,9 @@
 
 #include <algorithm>
 #include <functional>
+#include <cstdio>
 #include <map>
+#include <sstream>
 #include <stdexcept>
 
 #include "Pitches.h"
@@ -41,6 +43,12 @@ std::string playersJson(const std::vector<Player>& players, const std::vector<st
                "\",\"pos\":" + quote(i < positions.size() ? positions[i] : "") + ",\"line\":" + quote(p.line) + "}";
     }
     return out + "]";
+}
+
+std::string numbersJson(const std::vector<Player>& players, const std::function<double(const Player&)>& number) {
+    std::string out;
+    for (const Player& p : players) out += (out.empty() ? "[" : ",") + std::to_string(number(p));
+    return (out.empty() ? "[" : out) + "]";
 }
 
 double worth(const Team& team) {
@@ -148,25 +156,50 @@ EMSCRIPTEN_KEEPALIVE const char* pr_clubs() {
 }
 
 // One game. Plays are [kind, inning, side, player, pitcher, on1, on2, on3,
-// outs, awayRuns, homeRuns, pitches], with pitches as in Pitches.h.
-EMSCRIPTEN_KEEPALIVE const char* pr_game(const char* away, const char* home, unsigned seed) {
+// outs, awayRuns, homeRuns, pitches, moment, bunt], with pitches as in Pitches.h.
+// `sides` are managed by hand, as in Manager, with calls like "12:1:0,40:4:2":
+// moment, Call::What and argument. Moments have the fields of Moment, in order.
+EMSCRIPTEN_KEEPALIVE const char* pr_game(const char* away, const char* home, unsigned seed, int sides,
+                                         const char* calls) {
     return answer([&] {
         const Team teams[2] = {loadTeam(db(), away), loadTeam(db(), home)};
         std::vector<Play> plays;
         Rng rng(seed), pitches = pitchRng(seed);
-        Matchup(teams[0], teams[1]).play(rng, nullptr, &plays, &pitches);
+        std::map<int, Call> said;
+        std::istringstream list(calls);
+        for (std::string one; std::getline(list, one, ',');) {
+            int at = 0, what = 0, arg = 0;
+            if (std::sscanf(one.c_str(), "%d:%d:%d", &at, &what, &arg) != 3 || what < 0 || what > Call::HAND_OVER)
+                throw std::runtime_error("bad call: " + one);
+            said[at] = {static_cast<Call::What>(what), arg};
+        }
+        std::string moments;
+        const Manager manager{sides, [&](const Moment& m) {
+            moments += moments.empty() ? "[" : ",[";
+            for (int v : {m.index, m.inning, m.side, m.batter, m.pitcher, m.faced, m.bases[0], m.bases[1],
+                          m.bases[2], m.outs, m.runs[0]})
+                moments += std::to_string(v) + ",";
+            moments += std::to_string(m.runs[1]) + "]";
+            const auto it = said.find(m.index);
+            return it == said.end() ? Call{} : it->second;
+        }};
+        Matchup(teams[0], teams[1]).play(rng, nullptr, &plays, &pitches, sides ? &manager : nullptr);
         std::string out = "{\"teams\":[";
         for (int s = 0; s < 2; ++s)
             out += (s ? ",{\"lineup\":" : "{\"lineup\":") + playersJson(teams[s].batters, teams[s].positions) +
-                   ",\"staff\":" + playersJson(teams[s].pitchers, {}) + "}";
-        out += "],\"plays\":[";
+                   ",\"staff\":" + playersJson(teams[s].pitchers, {}) + ",\"limits\":" +
+                   numbersJson(teams[s].pitchers, [](const Player& p) { return battersPerGame(p); }) + ",\"steals\":[" +
+                   numbersJson(teams[s].batters, [](const Player& p) { return stealChance(p, 0); }) + "," +
+                   numbersJson(teams[s].batters, [](const Player& p) { return stealChance(p, 1); }) + "]}";
+        out += "],\"moments\":[" + moments + "],\"plays\":[";
         for (size_t i = 0; i < plays.size(); ++i) {
             const Play& p = plays[i];
             out += i ? ",[" : "[";
             for (int v : {p.kind, p.inning, p.side, p.player, p.pitcher, p.bases[0], p.bases[1], p.bases[2],
                           p.outs, p.runs[0]})
                 out += std::to_string(v) + ",";
-            out += std::to_string(p.runs[1]) + ",\"" + p.pitches + "\"]";
+            out += std::to_string(p.runs[1]) + ",\"" + p.pitches + "\"," + std::to_string(p.moment) + "," +
+                   std::to_string(p.bunt) + "]";
         }
         return out + "]}";
     });
